@@ -68,6 +68,10 @@ export async function GET(
         email: application.student?.email || "email@example.com",
         college: application.college || "N/A",
         currentYear: application.currentYear || "N/A",
+        course: application.course || "",
+        branch: application.branch || "",
+        rollNumber: application.rollNumber || "",
+        phone: application.phone || application.student?.phone || "",
       },
       internship: {
         title: application.internship?.title || "Internship Position",

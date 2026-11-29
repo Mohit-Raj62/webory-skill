@@ -31,6 +31,10 @@ export async function POST(req: Request) {
       linkedin,
       college,
       collegeApprovalLetter,
+      course,
+      branch,
+      rollNumber,
+      phone,
       currentYear,
       startDate,
       preferredDuration,
@@ -110,6 +114,10 @@ export async function POST(req: Request) {
         application.linkedin = linkedin;
         application.college = college;
         application.collegeApprovalLetter = collegeApprovalLetter;
+        application.course = course;
+        application.branch = branch;
+        application.rollNumber = rollNumber;
+        application.phone = phone;
         application.currentYear = currentYear;
         application.startDate = startDate;
         application.preferredDuration = preferredDuration;
@@ -137,6 +145,10 @@ export async function POST(req: Request) {
         linkedin,
         college,
         collegeApprovalLetter,
+        course,
+        branch,
+        rollNumber,
+        phone,
         currentYear,
         startDate,
         preferredDuration,

@@ -27,7 +27,7 @@ export async function GET(req: Request) {
     }
 
     const applications = await Application.find()
-      .populate("student", "firstName lastName email")
+      .populate("student", "firstName lastName email phone")
       .populate("internship", "title company price")
       .populate("assignedExam", "title duration totalMarks passingPercentage status")
       .sort({ appliedAt: -1 })

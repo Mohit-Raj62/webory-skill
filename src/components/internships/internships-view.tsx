@@ -44,10 +44,14 @@ export function InternshipsView({ internships, user, userApplications }: Interns
         phone: user?.phone || "",
         college: "",
         currentYear: "",
+        course: "",
+        branch: "",
+        rollNumber: "",
         startDate: "",
         preferredDuration: "",
         referralCode: ""
     });
+    const [customCourse, setCustomCourse] = useState("");
     const [submitting, setSubmitting] = useState(false);
     const [showPayment, setShowPayment] = useState(false);
     const [showInvoice, setShowInvoice] = useState(false);
@@ -205,9 +209,15 @@ export function InternshipsView({ internships, user, userApplications }: Interns
             return;
         }
 
+        if (formData.course === "Others" && !customCourse.trim()) {
+            toast.error("Please enter your course / degree name");
+            return;
+        }
+
         setSubmitting(true);
         let resumeUrl = formData.resume;
         let collegeApprovalLetterUrl = "";
+        const finalCourse = formData.course === "Others" ? customCourse.trim() : formData.course;
 
         try {
              // Upload File if selected
@@ -265,7 +275,11 @@ export function InternshipsView({ internships, user, userApplications }: Interns
                     coverLetter: formData.coverLetter,
                     portfolio: formData.portfolio,
                     linkedin: formData.linkedin,
+                    phone: formData.phone,
                     college: formData.college,
+                    course: finalCourse,
+                    branch: formData.branch,
+                    rollNumber: formData.rollNumber,
                     collegeApprovalLetter: collegeApprovalLetterUrl,
                     currentYear: formData.currentYear,
                     startDate: formData.startDate,
@@ -1223,23 +1237,23 @@ export function InternshipsView({ internships, user, userApplications }: Interns
                                         <div className="space-y-4">
                                             <div className="flex items-center gap-2 mb-2">
                                                  <div className="w-1 h-4 bg-emerald-500 rounded-full" />
-                                                 <h3 className="text-xs font-bold text-gray-300 uppercase tracking-widest">Academic Details</h3>
+                                                 <h3 className="text-xs font-bold text-gray-300 uppercase tracking-widest">Academic & Contact Details</h3>
                                             </div>
                                            
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                                 <div className="space-y-2">
-                                                    <label className="text-xs font-medium text-gray-400">College / University</label>
+                                                    <label className="text-xs font-medium text-gray-400">College / University <span className="text-red-500">*</span></label>
                                                     <input
                                                         type="text"
                                                         required
-                                                        placeholder="e.g. IIT Bombay"
+                                                        placeholder="e.g. IIT Bombay / University Name"
                                                         className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-3 text-sm text-white focus:border-emerald-500/50 outline-none transition-colors"
                                                         value={formData.college}
                                                         onChange={(e) => setFormData({ ...formData, college: e.target.value })}
                                                     />
                                                 </div>
                                                 <div className="space-y-2">
-                                                    <label className="text-xs font-medium text-gray-400">Current Year</label>
+                                                    <label className="text-xs font-medium text-gray-400">Current Year <span className="text-red-500">*</span></label>
                                                     <select
                                                         required
                                                         className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-3 text-sm text-white focus:border-emerald-500/50 outline-none transition-colors [&>option]:text-black"
@@ -1254,6 +1268,81 @@ export function InternshipsView({ internships, user, userApplications }: Interns
                                                         <option value="Final Year">Final Year</option>
                                                         <option value="Graduated">Graduated</option>
                                                     </select>
+                                                </div>
+                                            </div>
+
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                <div className="space-y-2">
+                                                    <label className="text-xs font-medium text-gray-400">Course / Degree <span className="text-red-500">*</span></label>
+                                                    <select
+                                                        required
+                                                        className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-3 text-sm text-white focus:border-emerald-500/50 outline-none transition-colors [&>option]:text-black"
+                                                        value={formData.course}
+                                                        onChange={(e) => {
+                                                            setFormData({ ...formData, course: e.target.value });
+                                                            if (e.target.value !== "Others") {
+                                                                setCustomCourse("");
+                                                            }
+                                                        }}
+                                                    >
+                                                        <option value="">Select Course / Degree...</option>
+                                                        <option value="B.Tech">B.Tech</option>
+                                                        <option value="BCA">BCA</option>
+                                                        <option value="MCA">MCA</option>
+                                                        <option value="B.Sc">B.Sc</option>
+                                                        <option value="Diploma">Diploma</option>
+                                                        <option value="M.Tech">M.Tech</option>
+                                                        <option value="BBA / MBA">BBA / MBA</option>
+                                                        <option value="Others">Others</option>
+                                                    </select>
+                                                    {formData.course === "Others" && (
+                                                        <div className="pt-1">
+                                                            <input
+                                                                type="text"
+                                                                required
+                                                                placeholder="Type your Course / Degree name..."
+                                                                className="w-full bg-white/10 border border-emerald-500/60 rounded-xl px-3 py-2.5 text-sm text-white placeholder-gray-400 focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 outline-none transition-all"
+                                                                value={customCourse}
+                                                                onChange={(e) => setCustomCourse(e.target.value)}
+                                                                autoFocus
+                                                            />
+                                                        </div>
+                                                    )}
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <label className="text-xs font-medium text-gray-400">Branch / Specialization <span className="text-red-500">*</span></label>
+                                                    <input
+                                                        type="text"
+                                                        required
+                                                        placeholder="e.g. Computer Science, IT, AI & ML, ECE"
+                                                        className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-3 text-sm text-white focus:border-emerald-500/50 outline-none transition-colors"
+                                                        value={formData.branch}
+                                                        onChange={(e) => setFormData({ ...formData, branch: e.target.value })}
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                <div className="space-y-2">
+                                                    <label className="text-xs font-medium text-gray-400">College Roll No. / Student ID <span className="text-gray-500">(Optional)</span></label>
+                                                    <input
+                                                        type="text"
+                                                        placeholder="e.g. 21BCSE102 / Univ Roll No."
+                                                        className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-3 text-sm text-white focus:border-emerald-500/50 outline-none transition-colors"
+                                                        value={formData.rollNumber}
+                                                        onChange={(e) => setFormData({ ...formData, rollNumber: e.target.value })}
+                                                    />
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <label className="text-xs font-medium text-gray-400">Contact / WhatsApp Phone <span className="text-red-500">*</span></label>
+                                                    <input
+                                                        type="tel"
+                                                        required
+                                                        placeholder="e.g. +91 98765 43210"
+                                                        className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-3 text-sm text-white focus:border-emerald-500/50 outline-none transition-colors"
+                                                        value={formData.phone}
+                                                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                                                    />
                                                 </div>
                                             </div>
                                             

@@ -22,6 +22,10 @@ const ApplicationSchema = new Schema({
   },
   college: String,
   collegeApprovalLetter: String,
+  course: String,
+  branch: String,
+  rollNumber: String,
+  phone: String,
   currentYear: String,
   startDate: Date,
   preferredDuration: String,
@@ -169,7 +173,7 @@ ApplicationSchema.index({ student: 1, status: 1 }); // For filtered queries (exc
 ApplicationSchema.index({ internship: 1 }); // For internship-related queries
 ApplicationSchema.index({ status: 1 }); // For admin panel filtering
 
-if (models.Application && (!models.Application.schema?.paths?.assignedExam || !models.Application.schema?.paths?.isRevoked)) {
+if (models.Application && (!models.Application.schema?.paths?.assignedExam || !models.Application.schema?.paths?.isRevoked || !models.Application.schema?.paths?.course)) {
   delete (models as any).Application;
 }
 

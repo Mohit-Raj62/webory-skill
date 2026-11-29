@@ -39,11 +39,17 @@ interface Application {
     interviewLink?: string;
     college?: string;
     currentYear?: string;
+    course?: string;
+    branch?: string;
+    rollNumber?: string;
+    phone?: string;
     linkedin?: string;
     portfolio?: string;
     preferredDuration?: string;
     referralCode?: string;
     collegeApprovalLetter?: string;
+    transactionId?: string;
+    amountPaid?: number;
 }
 
 export default function ApplicationsPage() {
@@ -494,10 +500,19 @@ export default function ApplicationsPage() {
                                         }
                                     </span>
                                 </div>
-                                <p className="text-gray-400 text-sm mb-1">{app.student?.email}</p>
+                                <p className="text-gray-400 text-sm mb-1">
+                                    {app.student?.email}
+                                    {app.phone ? ` • 📞 ${app.phone}` : ""}
+                                </p>
                                 <p className="text-white font-medium">
                                     Applied for: {app.internship?.title} at {app.internship?.company}
                                 </p>
+                                {(app.course || app.college) && (
+                                    <p className="text-emerald-400/90 text-xs mt-1 font-medium">
+                                        🎓 {[app.course, app.branch, app.college].filter(Boolean).join(" • ")}
+                                        {app.rollNumber ? ` (Roll: ${app.rollNumber})` : ""}
+                                    </p>
+                                )}
                                 <p className="text-gray-500 text-sm mt-1">
                                     Applied on {new Date(app.appliedAt).toLocaleDateString()}
                                 </p>
@@ -640,11 +655,23 @@ export default function ApplicationsPage() {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             {/* Academic Info */}
                             <div className="space-y-4">
-                                <h3 className="text-emerald-400 text-xs font-bold uppercase tracking-wider">Academic Profile</h3>
+                                <h3 className="text-emerald-400 text-xs font-bold uppercase tracking-wider">Academic & Contact Profile</h3>
                                 <div className="space-y-3">
                                     <div className="bg-black/20 p-3 rounded-lg border border-white/5">
                                         <p className="text-xs text-gray-500 mb-1">College/University</p>
                                         <p className="text-white font-medium">{viewApp.college || "N/A"}</p>
+                                    </div>
+                                    <div className="bg-black/20 p-3 rounded-lg border border-white/5">
+                                        <p className="text-xs text-gray-500 mb-1">Course & Branch</p>
+                                        <p className="text-white font-medium">{[viewApp.course, viewApp.branch].filter(Boolean).join(" - ") || "N/A"}</p>
+                                    </div>
+                                    <div className="bg-black/20 p-3 rounded-lg border border-white/5">
+                                        <p className="text-xs text-gray-500 mb-1">Roll / Student ID</p>
+                                        <p className="text-white font-medium">{viewApp.rollNumber || "N/A"}</p>
+                                    </div>
+                                    <div className="bg-black/20 p-3 rounded-lg border border-white/5">
+                                        <p className="text-xs text-gray-500 mb-1">Contact Phone</p>
+                                        <p className="text-white font-medium">{viewApp.phone || (viewApp.student as any)?.phone || "N/A"}</p>
                                     </div>
                                     <div className="bg-black/20 p-3 rounded-lg border border-white/5">
                                         <p className="text-xs text-gray-500 mb-1">Current Year</p>
