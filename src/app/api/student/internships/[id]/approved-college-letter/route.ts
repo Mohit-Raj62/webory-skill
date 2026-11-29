@@ -35,7 +35,7 @@ export async function GET(
     try {
       const decoded = jwt.verify(token, process.env.JWT_SECRET!) as { userId: string };
       userId = decoded.userId;
-    } catch (err) {
+    } catch {
       return NextResponse.json({ error: "Invalid session" }, { status: 401 });
     }
 
@@ -53,7 +53,9 @@ export async function GET(
         actualInternshipId = intDoc._id.toString();
     }
 
-    const application = await Application.findOne({ student: userId, internship: actualInternshipId });
+    const application = await Application.findOne({ student: userId, internship: actualInternshipId })
+      .populate({ path: "student", model: User })
+      .populate({ path: "internship", model: Internship });
 
     if (!application) {
       return NextResponse.json(
@@ -61,24 +63,6 @@ export async function GET(
         { status: 404 }
       );
     }
-
-    if (!application.collegeApprovalLetter) {
-        return NextResponse.json({ error: "No college approval letter uploaded" }, { status: 404 });
-    }
-
-    if (application.status !== "accepted") {
-        return NextResponse.json({ error: "Application is not accepted yet" }, { status: 403 });
-    }
-
-    // Fetch the actual file
-    const fileResponse = await fetch(application.collegeApprovalLetter);
-    if (!fileResponse.ok) {
-        return NextResponse.json({ error: "Failed to download original document" }, { status: 500 });
-    }
-
-    const arrayBuffer = await fileResponse.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-    const contentType = fileResponse.headers.get("content-type") || "";
 
     // Generate PNG buffers for stamps by dynamically reading the JSON files to bypass webpack import cache
     const topStampRaw = fs.readFileSync(path.join(process.cwd(), 'src/lib/top_stamp.json'), 'utf8');
@@ -92,8 +76,25 @@ export async function GET(
     const bottomStampPng = Buffer.from(bottomStampStr, "base64");
 
     let finalFileBuffer: Buffer;
-    let finalContentType = contentType;
+    let finalContentType = "application/pdf";
     let extension = "pdf";
+
+    if (!application.collegeApprovalLetter) {
+      return NextResponse.json(
+        { error: "No college approval letter was uploaded during application. Please download your official Webory Company NOC Letter instead." },
+        { status: 404 }
+      );
+    }
+
+    // Fetch the actual uploaded file
+    const fileResponse = await fetch(application.collegeApprovalLetter);
+    if (!fileResponse.ok) {
+        return NextResponse.json({ error: "Failed to download original document" }, { status: 500 });
+    }
+
+    const arrayBuffer = await fileResponse.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+    const contentType = fileResponse.headers.get("content-type") || "";
 
     // Detect if it's a PDF or Image
     if (contentType.includes("pdf") || application.collegeApprovalLetter.toLowerCase().endsWith(".pdf")) {
@@ -110,20 +111,22 @@ export async function GET(
             const firstPage = pages[0];
             const { width, height } = firstPage.getSize();
             
-            // Draw top stamp (top right)
+            // Draw top "APPROVED" stamp (top right, 100% transparent authentic ink stamp)
             firstPage.drawImage(topStampImage, {
-                x: width - 240,
-                y: height - 130,
-                width: 220,
-                height: 110,
+                x: Math.max(20, width - 245),
+                y: Math.max(20, height - 118),
+                width: 225,
+                height: 99,
+                opacity: 0.94,
             });
 
-            // Draw bottom stamp (bottom right)
+            // Draw bottom "OFFICIAL SEAL & CEO SIGNATURE" stamp (bottom right, transparent ink blend)
             firstPage.drawImage(bottomStampImage, {
-                x: width - 380,
-                y: 180,
-                width: 350,
-                height: 150,
+                x: Math.max(20, width - 305),
+                y: 35,
+                width: 285,
+                height: 93,
+                opacity: 0.94,
             });
         }
 
@@ -137,17 +140,26 @@ export async function GET(
         finalContentType = "image/png";
         extension = "png";
 
-        // Get original dimensions to calculate positions
-        // Composite stamps
+        const metadata = await sharp(buffer).metadata();
+        const imgWidth = metadata.width || 1200;
+        const scale = Math.max(0.6, Math.min(2.0, imgWidth / 1200));
+
+        const scaledTop = await sharp(topStampPng)
+            .resize(Math.round(420 * scale))
+            .toBuffer();
+        const scaledBottom = await sharp(bottomStampPng)
+            .resize(Math.round(480 * scale))
+            .toBuffer();
+
         finalFileBuffer = await sharp(buffer)
             .composite([
                 {
-                    input: topStampPng,
-                    gravity: "northeast", // Top right
+                    input: scaledTop,
+                    gravity: "northeast",
                 },
                 {
-                    input: bottomStampPng,
-                    gravity: "southeast", // Bottom right
+                    input: scaledBottom,
+                    gravity: "southeast",
                 }
             ])
             .png()
@@ -155,9 +167,14 @@ export async function GET(
     }
 
     // Return the modified file as an attachment
+    const studentIdentifier = application.student?._id 
+        ? application.student._id.toString() 
+        : (typeof application.student === "string" ? application.student : application._id.toString());
+    const safeStudentId = studentIdentifier.replace(/[^a-zA-Z0-9_-]/g, "").slice(-6);
+
     const headers = new Headers();
     headers.set("Content-Type", finalContentType);
-    headers.set("Content-Disposition", `attachment; filename="Approved_NOC_${application.student.toString()}.${extension}"`);
+    headers.set("Content-Disposition", `inline; filename="Approved_College_Letter_NOC_${safeStudentId}.${extension}"`);
 
     return new NextResponse(finalFileBuffer, {
         status: 200,

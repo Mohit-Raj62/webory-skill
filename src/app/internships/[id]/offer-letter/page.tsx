@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Printer, MapPin, Mail, Globe, ShieldCheck, Award, Phone, Download } from "lucide-react";
+import { Printer, MapPin, Mail, Globe, ShieldCheck, Award, Phone, Download, FileText } from "lucide-react";
+import { toast } from "sonner";
 
 interface OfferLetterData {
     student: {
@@ -70,6 +71,18 @@ export default function OfferLetterPage() {
 
     const handlePrint = () => {
         window.print();
+    };
+
+    const handleDownloadApprovalLetter = () => {
+        if (!data?.hasApprovedCollegeLetter) {
+            toast.error("No college approval letter was uploaded during application. Please download your official Webory Company NOC Letter instead.");
+            return;
+        }
+        window.open(`/api/student/internships/${params.id}/approved-college-letter`, '_blank');
+    };
+
+    const handleDownloadNocLetter = () => {
+        window.open(`/api/student/internships/${params.id}/noc-letter`, '_blank');
     };
 
     if (loading) {
@@ -147,24 +160,39 @@ export default function OfferLetterPage() {
                     }
                 }
             `}} />
-            {/* Print Button - Hidden when printing */}
-            <div className="print:hidden fixed top-6 right-6 z-50 flex gap-3 shadow-2xl">
-                <Button onClick={() => router.push("/profile")} variant="outline" className="bg-white/90 backdrop-blur shadow-sm border-gray-200 text-black hover:bg-gray-100">
-                    Back to Profile
+            {/* Top Action Bar (Mobile & Desktop) */}
+            <div className="print:hidden max-w-[210mm] mx-auto mb-4 px-4 sm:px-0 flex flex-wrap items-center justify-between gap-3">
+                <Button 
+                    onClick={() => router.push("/profile")} 
+                    variant="outline" 
+                    size="sm" 
+                    className="bg-white hover:bg-gray-50 border-gray-200 text-gray-700 shadow-sm"
+                >
+                    ← Back to Profile
                 </Button>
-                {data.hasApprovedCollegeLetter && (
+                <div className="flex flex-wrap items-center gap-2">
                     <Button 
-                        onClick={() => window.open(`/api/student/internships/${params.id}/approved-college-letter`, '_blank')} 
-                        className="bg-green-600 hover:bg-green-700 text-white shadow-lg"
+                        onClick={handleDownloadNocLetter} 
+                        className="bg-[#0b1c3d] hover:bg-[#152e60] text-white shadow-sm font-medium text-xs sm:text-sm flex items-center gap-1.5"
                     >
-                        <Download className="mr-2 h-4 w-4" />
-                        Approved NOC
+                        <FileText className="h-4 w-4 text-[#c5a059]" />
+                        Official Company NOC
                     </Button>
-                )}
-                <Button onClick={handlePrint} className="bg-[#1a237e] hover:bg-[#1a237e]/90 text-white shadow-lg">
-                    <Printer className="mr-2 h-4 w-4" />
-                    Print Offer Letter
-                </Button>
+                    <Button 
+                        onClick={handleDownloadApprovalLetter} 
+                        className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm font-medium text-xs sm:text-sm flex items-center gap-1.5"
+                    >
+                        <Download className="h-4 w-4" />
+                        Stamped College Letter
+                    </Button>
+                    <Button 
+                        onClick={handlePrint} 
+                        className="bg-[#1a237e] hover:bg-[#1a237e]/90 text-white shadow-sm font-medium text-xs sm:text-sm flex items-center gap-1.5"
+                    >
+                        <Printer className="h-4 w-4" />
+                        Print Offer Letter
+                    </Button>
+                </div>
             </div>
 
             {/* Offer Letter - A4 Size */}
@@ -292,7 +320,9 @@ export default function OfferLetterPage() {
                                 </div>
                                 <div className="flex flex-col border-b border-gray-100 pb-1.5">
                                     <span className="text-[9.5px] print:text-[8.5px] uppercase font-bold text-gray-500 tracking-widest">Location & Model</span>
-                                    <span className="font-medium text-gray-800 text-xs sm:text-sm print:text-xs mt-0.5">{data.internship.location} ({data.internship.type})</span>
+                                    <span className="font-medium text-gray-800 text-xs sm:text-sm print:text-xs mt-0.5">
+                                        {data.internship.location} ({data.internship.type?.toLowerCase() === 'internship' ? 'Virtual / Remote' : data.internship.type})
+                                    </span>
                                 </div>
                                 <div className="flex flex-col border-b border-gray-100 pb-1.5">
                                     <span className="text-[9.5px] print:text-[8.5px] uppercase font-bold text-gray-500 tracking-widest">Duration</span>
