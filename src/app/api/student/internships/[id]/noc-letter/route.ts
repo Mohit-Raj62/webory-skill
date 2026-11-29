@@ -95,8 +95,8 @@ export async function GET(
     // Load Image Assets
     const sealPath = path.join(process.cwd(), "public/assets/webory-official-seal.png");
     const sigPath = path.join(process.cwd(), "public/signatures/ceo-signature.png");
-    const skillIndiaPath = path.join(process.cwd(), "public/assets/skill-india.png");
-    const msmeLogoPath = path.join(process.cwd(), "public/assets/msme-logo.jpg");
+    const skillIndiaPath = path.join(process.cwd(), "public/assets/skill-india-clean.png");
+    const msmeLogoPath = path.join(process.cwd(), "public/assets/msme-clean.png");
     const watermarkPath = path.join(process.cwd(), "public/assets/webory-watermark.png");
 
     // Optional Security Background Watermark
@@ -428,11 +428,11 @@ export async function GET(
       const siImage = await pdfDoc.embedPng(siPng);
       page.drawImage(siImage, {
         x: logoX,
-        y: signSectionY + 20,
-        width: 70,
-        height: 35,
+        y: signSectionY + 15,
+        width: 75,
+        height: 38,
       });
-      logoX += 80;
+      logoX += 85;
     }
 
     const msmePng = await getPngBuffer(msmeLogoPath);
@@ -440,9 +440,9 @@ export async function GET(
       const msmeImage = await pdfDoc.embedPng(msmePng);
       page.drawImage(msmeImage, {
         x: logoX,
-        y: signSectionY + 20,
-        width: 70,
-        height: 35,
+        y: signSectionY + 15,
+        width: 75,
+        height: 38,
       });
     }
 
