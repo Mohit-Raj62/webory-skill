@@ -1,69 +1,43 @@
 import { NextRequest, NextResponse } from "next/server";
-import dbConnect from "@/lib/db";
-import Blog from "@/models/Blog";
+import {
+  getMergedPublishedBlogs,
+  filterBlogs,
+  getPublishedBlogBySlug,
+} from "@/lib/blog-queries";
 
-// GET: Fetch published blogs for public website
+// GET: Fetch published blogs (DB + curated editorial posts) for public website
 export async function GET(request: NextRequest) {
   try {
-    await dbConnect();
-
     const { searchParams } = new URL(request.url);
     const category = searchParams.get("category");
     const search = searchParams.get("search");
     const featured = searchParams.get("featured");
     const slug = searchParams.get("slug");
-    const page = parseInt(searchParams.get("page") || "1");
-    const limit = parseInt(searchParams.get("limit") || "12");
+    const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10));
+    const limit = Math.max(1, parseInt(searchParams.get("limit") || "12", 10));
 
-    // Fetch single blog by slug
     if (slug) {
-      const blog = await Blog.findOne({ slug, status: "published" })
-        .populate("author", "firstName lastName avatar bio expertise")
-        .lean();
-
+      const { blog, related } = await getPublishedBlogBySlug(slug);
       if (!blog) {
         return NextResponse.json({ error: "Blog not found" }, { status: 404 });
       }
-
-      // Fetch related blogs (same category, exclude current)
-      const relatedBlogs = await Blog.find({
-        status: "published",
-        category: blog.category,
-        _id: { $ne: blog._id },
-      })
-        .populate("author", "firstName lastName avatar")
-        .sort({ publishedAt: -1 })
-        .limit(3)
-        .lean();
-
-      return NextResponse.json({ data: blog, related: relatedBlogs });
+      return NextResponse.json({ data: blog, related });
     }
 
-    // Fetch list of published blogs
-    const query: any = { status: "published" };
-    if (category && category !== "all") query.category = category;
-    if (featured === "true") query.isFeatured = true;
-    if (search) {
-      query.$or = [
-        { title: { $regex: search, $options: "i" } },
-        { excerpt: { $regex: search, $options: "i" } },
-        { tags: { $regex: search, $options: "i" } },
-      ];
-    }
+    const allBlogs = await getMergedPublishedBlogs();
+    const categories = Array.from(new Set(allBlogs.map((b) => b.category)));
 
-    const total = await Blog.countDocuments(query);
-    const blogs = await Blog.find(query)
-      .populate("author", "firstName lastName avatar")
-      .sort({ isFeatured: -1, publishedAt: -1 })
-      .skip((page - 1) * limit)
-      .limit(limit)
-      .lean();
+    const filtered = filterBlogs(allBlogs, {
+      category,
+      search,
+      featured: featured === "true",
+    });
 
-    // Get unique categories for filter
-    const categories = await Blog.distinct("category", { status: "published" });
+    const total = filtered.length;
+    const paginated = filtered.slice((page - 1) * limit, page * limit);
 
     return NextResponse.json({
-      data: blogs,
+      data: paginated,
       categories,
       pagination: {
         total,
@@ -72,7 +46,8 @@ export async function GET(request: NextRequest) {
         pages: Math.ceil(total / limit),
       },
     });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Failed to fetch blogs";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

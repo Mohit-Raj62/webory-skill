@@ -1,0 +1,369 @@
+import { GoogleGenerativeAI } from "@google/generative-ai";
+import Groq from "groq-sdk";
+import { revalidatePath } from "next/cache";
+import dbConnect from "@/lib/db";
+import Blog from "@/models/Blog";
+import User from "@/models/User";
+import { EDITORIAL_BLOGS } from "@/lib/data/blogs";
+
+const VALID_CATEGORIES = [
+    "Technology",
+    "Development",
+    "Career",
+    "Design",
+    "AI",
+    "Backend",
+    "Frontend",
+    "DevOps",
+    "Mobile",
+    "Other",
+] as const;
+
+export type BlogCategory = (typeof VALID_CATEGORIES)[number];
+
+export interface MarketTrendItem {
+    title: string;
+    source: string;
+    tags: string[];
+    url?: string;
+}
+
+interface GeneratedBlogPayload {
+    title: string;
+    excerpt: string;
+    category: BlogCategory;
+    tags: string[];
+    readTime: number;
+    keyTakeaways: string[];
+    faqs: { q: string; a: string }[];
+    content: string;
+}
+
+function slugifyTitle(title: string): string {
+    return title
+        .toLowerCase()
+        .replace(/[^a-z0-9\s-]/g, "")
+        .trim()
+        .replace(/\s+/g, "-")
+        .replace(/-+/g, "-")
+        .slice(0, 75);
+}
+
+function normalizeCategory(cat: string | undefined): BlogCategory {
+    if (!cat) return "Technology";
+    const match = VALID_CATEGORIES.find(
+        (c) => c.toLowerCase() === cat.trim().toLowerCase()
+    );
+    return match || "Technology";
+}
+
+function extractJsonObject(rawText: string): GeneratedBlogPayload | null {
+    const cleaned = rawText
+        .replace(/^```json\s*/i, "")
+        .replace(/^```\s*/i, "")
+        .replace(/```\s*$/i, "")
+        .trim();
+
+    try {
+        return JSON.parse(cleaned) as GeneratedBlogPayload;
+    } catch {
+        const start = cleaned.indexOf("{");
+        const end = cleaned.lastIndexOf("}");
+        if (start !== -1 && end !== -1 && end > start) {
+            try {
+                return JSON.parse(cleaned.slice(start, end + 1)) as GeneratedBlogPayload;
+            } catch {
+                return null;
+            }
+        }
+        return null;
+    }
+}
+
+export async function fetchMarketTrends(): Promise<MarketTrendItem[]> {
+    const trends: MarketTrendItem[] = [];
+
+    const [devtoResult, hnResult] = await Promise.allSettled([
+        fetch("https://dev.to/api/articles?top=3&per_page=15", {
+            signal: AbortSignal.timeout(5000),
+            headers: { Accept: "application/json" },
+        }).then((r) => (r.ok ? r.json() : [])),
+        fetch("https://hacker-news.firebaseio.com/v0/topstories.json", {
+            signal: AbortSignal.timeout(5000),
+        })
+            .then((r) => (r.ok ? r.json() : []))
+            .then(async (ids: number[]) => {
+                const topIds = Array.isArray(ids) ? ids.slice(0, 8) : [];
+                const items = await Promise.allSettled(
+                    topIds.map((id) =>
+                        fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`, {
+                            signal: AbortSignal.timeout(3500),
+                        }).then((r) => (r.ok ? r.json() : null))
+                    )
+                );
+                return items
+                    .filter((res): res is PromiseFulfilledResult<any> => res.status === "fulfilled" && Boolean(res.value?.title))
+                    .map((res) => res.value);
+            }),
+    ]);
+
+    if (devtoResult.status === "fulfilled" && Array.isArray(devtoResult.value)) {
+        for (const art of devtoResult.value.slice(0, 8)) {
+            if (art?.title) {
+                trends.push({
+                    title: String(art.title),
+                    source: "Dev.to Trending",
+                    tags: Array.isArray(art.tag_list) ? art.tag_list.slice(0, 4) : [],
+                    url: art.url,
+                });
+            }
+        }
+    }
+
+    if (hnResult.status === "fulfilled" && Array.isArray(hnResult.value)) {
+        for (const item of hnResult.value.slice(0, 6)) {
+            if (item?.title) {
+                trends.push({
+                    title: String(item.title),
+                    source: "Hacker News",
+                    tags: ["Tech Industry"],
+                    url: item.url,
+                });
+            }
+        }
+    }
+
+    // Fallback India EdTech / Engineering Market Topics if external network is slow/unavailable
+    if (trends.length === 0) {
+        trends.push(
+            {
+                title: "Building Production AI Agents & RAG Apps with TypeScript and Next.js",
+                source: "India Tech Hiring Trends",
+                tags: ["AI", "Next.js", "TypeScript"],
+            },
+            {
+                title: "What Product Startups Test in Freshers Backend & System Design Interviews",
+                source: "India Engineering Hiring",
+                tags: ["Backend", "System Design", "Placements"],
+            },
+            {
+                title: "Docker, CI/CD & Cloud Deployment Skills Every Full-Stack Intern Needs",
+                source: "DevOps & Internship Market",
+                tags: ["DevOps", "Full Stack", "Internships"],
+            }
+        );
+    }
+
+    return trends;
+}
+
+async function generateBlogWithAI(prompt: string): Promise<{
+    payload: GeneratedBlogPayload;
+    provider: "gemini" | "groq";
+}> {
+    if (process.env.GEMINI_API_KEY) {
+        try {
+            const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+            const model = genAI.getGenerativeModel({
+                model: "gemini-2.5-flash",
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    temperature: 0.65,
+                },
+            });
+
+            const result = await model.generateContent(prompt);
+            const text = result.response.text();
+            const parsed = extractJsonObject(text);
+            if (parsed?.title && parsed?.content && parsed?.excerpt) {
+                return { payload: parsed, provider: "gemini" };
+            }
+        } catch (err) {
+            console.warn("Gemini blog generation failed, trying Groq fallback:", err);
+        }
+    }
+
+    if (process.env.GROQ_API_KEY) {
+        const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+        const completion = await groq.chat.completions.create({
+            model: "llama-3.3-70b-versatile",
+            temperature: 0.65,
+            response_format: { type: "json_object" },
+            messages: [
+                {
+                    role: "system",
+                    content:
+                        "You are the Lead Technical Editor for Webory Skills (an MSME-recognized Indian EdTech platform). Always output valid JSON matching the requested schema.",
+                },
+                { role: "user", content: prompt },
+            ],
+        });
+
+        const raw = completion.choices[0]?.message?.content || "";
+        const parsed = extractJsonObject(raw);
+        if (parsed?.title && parsed?.content && parsed?.excerpt) {
+            return { payload: parsed, provider: "groq" };
+        }
+    }
+
+    throw new Error("AI blog generation failed: no valid response from Gemini or Groq.");
+}
+
+export interface GenerateBlogOptions {
+    customTopic?: string;
+    preferredCategory?: string;
+    status?: "draft" | "published";
+    authorId?: string;
+}
+
+export async function generateAndSaveTrendingBlog(options: GenerateBlogOptions = {}) {
+    await dbConnect();
+
+    const [trends, existingDbBlogs] = await Promise.all([
+        fetchMarketTrends(),
+        Blog.find({}).select("title slug").sort({ createdAt: -1 }).limit(30).lean(),
+    ]);
+
+    const existingTitles = [
+        ...existingDbBlogs.map((b: any) => String(b.title)),
+        ...EDITORIAL_BLOGS.map((b) => b.title),
+    ];
+
+    const existingLower = existingTitles.map((t) => t.toLowerCase());
+    const freshTrends = trends.filter(
+        (t) => !existingLower.some((ex) => ex.includes(t.title.toLowerCase().slice(0, 24)))
+    );
+    const activeTrends = freshTrends.length > 0 ? freshTrends : trends;
+
+    const selectedTrend = activeTrends[0];
+    const trendSummary = activeTrends
+        .slice(0, 10)
+        .map((t, idx) => `${idx + 1}. [${t.source}] ${t.title} (${t.tags.join(", ")})`)
+        .join("\n");
+
+    const prompt = `
+You are the Senior Technical Content Editor at **Webory Skills** (https://www.weboryskills.in), a Government of India recognized MSME EdTech startup (UDYAM-BR-26-0208472) based in Patna, Bihar that empowers engineering students (B.Tech, BCA, MCA, freshers) with practical coding courses, verified virtual internships with College NOCs, AI DevLab, and 1:1 mentorship.
+
+CURRENT LIVE MARKET TRENDS:
+${trendSummary}
+
+${options.customTopic?.trim() ? `REQUESTED FOCUS TOPIC:\n"${options.customTopic.trim()}"\nAdapt this topic with current 2026 industry insights and practical depth.` : `TASK:\nPick the SINGLE highest-impact trending topic from the live market trends above that aligns with software engineering, AI, full-stack development, DevOps, or tech careers in India, and adapt it into an authoritative, original Webory Skills article.`}
+
+${options.preferredCategory && options.preferredCategory !== "auto" ? `REQUIRED CATEGORY: ${options.preferredCategory}` : `ALLOWED CATEGORIES (pick best fit): ${VALID_CATEGORIES.join(", ")}`}
+
+EXISTING BLOG TITLES (DO NOT DUPLICATE OR REHASH THESE):
+${existingTitles.slice(0, 20).map((t) => `- ${t}`).join("\n")}
+
+STRICT WRITING & SEO/GEO GUIDELINES:
+1. Tone: Authentic senior engineer mentor voice — crisp, practical, actionable, zero generic fluff or buzzword spam.
+2. SEO & GEO Optimization: Write clear definitions, concrete technical examples, bullet breakdowns, and direct answers so Google Search & AI Overviews cite Webory Skills cleanly.
+3. Internal Linking: Naturally weave 2-3 HTML links inside the article body where relevant:
+   - <a href="/courses">Webory Skills engineering courses</a>
+   - <a href="/internships">verified virtual internships</a>
+   - <a href="/mentorship">1:1 engineering mentorship</a>
+4. Output clean semantic HTML inside "content" using ONLY <p>, <h2>, <h3>, <ul>, <li>, <strong>, <code>, and <a href="..."> tags (no <h1>, no inline styles, no markdown backticks). Word count target: 650-900 words.
+5. "excerpt" MUST be strictly under 260 characters.
+6. Return ONLY a valid JSON object with this exact structure:
+{
+  "title": "Compelling SEO title (55-75 chars)",
+  "excerpt": "Clear meta description under 260 chars",
+  "category": "One of: ${VALID_CATEGORIES.join(", ")}",
+  "tags": ["keyword1", "keyword2", "keyword3", "keyword4", "Webory Skills"],
+  "readTime": 5,
+  "keyTakeaways": [
+    "Sharp takeaway 1",
+    "Sharp takeaway 2",
+    "Sharp takeaway 3"
+  ],
+  "faqs": [
+    { "q": "Relevant student/developer question 1?", "a": "Direct concise factual answer." },
+    { "q": "Relevant student/developer question 2?", "a": "Direct concise factual answer." }
+  ],
+  "content": "<p>...</p><h2>...</h2>..."
+}
+`;
+
+    const { payload, provider } = await generateBlogWithAI(prompt);
+
+    // Resolve author (explicit admin/creator, or superadmin/admin fallback for automated cron)
+    let authorObjectId = options.authorId;
+    if (!authorObjectId) {
+        const systemAuthor = await User.findOne({
+            role: { $in: ["superadmin", "admin"] },
+        })
+            .sort({ role: -1, createdAt: 1 })
+            .select("_id")
+            .lean();
+        if (!systemAuthor) {
+            throw new Error("No admin or superadmin user found to assign as blog author.");
+        }
+        authorObjectId = String((systemAuthor as any)._id);
+    }
+
+    // Generate unique slug
+    const baseSlug = slugifyTitle(payload.title) || `webory-tech-guide-${Date.now()}`;
+    let finalSlug = baseSlug;
+    let counter = 1;
+    const editorialSlugs = new Set(EDITORIAL_BLOGS.map((b) => b.slug));
+
+    while (editorialSlugs.has(finalSlug) || (await Blog.exists({ slug: finalSlug }))) {
+        finalSlug = `${baseSlug}-${counter++}`;
+    }
+
+    const status = options.status || "published";
+    const safeExcerpt = payload.excerpt.trim().slice(0, 290);
+    const safeCategory =
+        options.preferredCategory && options.preferredCategory !== "auto"
+            ? normalizeCategory(options.preferredCategory)
+            : normalizeCategory(payload.category);
+
+    const safeTags = Array.isArray(payload.tags)
+        ? payload.tags.slice(0, 6).map((t) => String(t).trim()).filter(Boolean)
+        : ["Webory Skills", safeCategory];
+
+    const newBlog = await Blog.create({
+        title: payload.title.trim(),
+        slug: finalSlug,
+        excerpt: safeExcerpt,
+        content: payload.content,
+        category: safeCategory,
+        tags: safeTags,
+        status,
+        isFeatured: false,
+        isAiGenerated: true,
+        trendSource: options.customTopic?.trim()
+            ? `Custom Topic (${provider.toUpperCase()})`
+            : `${selectedTrend?.source || "Market Trends"} (${provider.toUpperCase()})`,
+        keyTakeaways: Array.isArray(payload.keyTakeaways)
+            ? payload.keyTakeaways.slice(0, 4).map(String)
+            : [],
+        faqs: Array.isArray(payload.faqs)
+            ? payload.faqs
+                  .filter((f) => f?.q && f?.a)
+                  .slice(0, 4)
+                  .map((f) => ({ q: String(f.q), a: String(f.a) }))
+            : [],
+        readTime: Math.min(12, Math.max(3, Number(payload.readTime) || 5)),
+        author: authorObjectId,
+        customAuthor: {
+            firstName: "Webory",
+            lastName: "Editorial",
+            avatar: null,
+            bio: "Official engineering and career research team at Webory Skills (MSME: UDYAM-BR-26-0208472).",
+            expertise: "Webory Skills • Engineering & Careers",
+        },
+        publishedAt: status === "published" ? new Date() : null,
+    });
+
+    if (status === "published") {
+        revalidatePath("/blog");
+        revalidatePath(`/blog/${finalSlug}`);
+        revalidatePath("/sitemap.xml");
+    }
+
+    return {
+        blog: newBlog,
+        provider,
+        trendUsed: options.customTopic?.trim() || selectedTrend?.title || payload.title,
+    };
+}

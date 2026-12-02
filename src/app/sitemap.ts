@@ -2,6 +2,7 @@ import { MetadataRoute } from "next";
 import dbConnect from "@/lib/db";
 import Course from "@/models/Course";
 import Internship from "@/models/Internship";
+import { getMergedPublishedBlogs } from "@/lib/blog-queries";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://www.weboryskills.in"; // Using your production domain
@@ -9,14 +10,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Connect to database
   await dbConnect();
 
-  // Fetch all courses
-  // Fetch all courses
+  // Fetch all courses, internships, and blogs
   const courses = await Course.find({}).select("_id title slug updatedAt").lean();
 
-  // Fetch all internships
   const internships = await Internship.find({ isActive: { $ne: false } })
     .select("_id title slug updatedAt")
     .lean();
+
+  const blogs = await getMergedPublishedBlogs();
 
   const courseUrls = courses.map((course) => ({
     url: `${baseUrl}/courses/${course.slug || course._id}`,
@@ -30,6 +31,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: internship.updatedAt || new Date(),
     changeFrequency: "weekly" as const,
     priority: 0.8,
+  }));
+
+  const blogUrls = blogs.map((post) => ({
+    url: `${baseUrl}/blog/${post.slug}`,
+    lastModified: new Date(post.publishedAt),
+    changeFrequency: "monthly" as const,
+    priority: 0.75,
   }));
 
   return [
@@ -52,6 +60,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     },
     {
+      url: `${baseUrl}/mentorship`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/blog`,
+      lastModified: new Date(),
+      changeFrequency: "daily",
+      priority: 0.85,
+    },
+    {
       url: `${baseUrl}/about`,
       lastModified: new Date(),
       changeFrequency: "monthly",
@@ -65,5 +85,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     ...courseUrls,
     ...internshipUrls,
+    ...blogUrls,
   ];
 }

@@ -1,12 +1,12 @@
 "use client";
 
-import { Navbar } from "@/components/ui/navbar";
-import { Footer } from "@/components/ui/footer";
+import { AuthLayout } from "@/components/auth/AuthLayout";
+import { OAuthButtons } from "@/components/auth/OAuthButtons";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useState, useEffect, Suspense, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Eye, EyeOff, Lock, Mail, Shield, ArrowRight, Loader2, Sparkles } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, Shield, ArrowRight, Loader2, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/components/auth/session-provider";
 import { motion } from "framer-motion";
 
@@ -255,556 +255,357 @@ function LoginContent() {
 
     const startTimer = () => setTimer(60);
 
-    const onOtpSent = () => {
-        setOtpSent(true);
-        startTimer();
-    };
-
     const originalHandleSendOtp = handleSendOtp;
     const wrappedHandleSendOtp = async (e: React.FormEvent) => {
         await originalHandleSendOtp(e);
         if (!error) startTimer();
     };
 
+    const renderOtpInputs = () => (
+        <div className="w-full max-w-[340px] mx-auto flex justify-center items-center gap-2 sm:gap-3">
+            {[[0, 1, 2], [3, 4, 5]].map((group, groupIdx) => (
+                <div key={groupIdx} className="contents">
+                    {groupIdx === 1 && (
+                        <div className="w-2 sm:w-2.5 h-0.5 bg-white/20 rounded-full shrink-0" />
+                    )}
+                    <div className="flex flex-1 gap-1.5 sm:gap-2">
+                        {group.map((idx) => (
+                            <input
+                                key={idx}
+                                ref={otpRefs[idx]}
+                                type="text"
+                                inputMode="numeric"
+                                maxLength={1}
+                                value={otp[idx]}
+                                onChange={(e) => handleOtpChange(idx, e.target.value)}
+                                onKeyDown={(e) => handleKeyDown(idx, e)}
+                                onFocus={() => setFocusedField(`otp-${idx}`)}
+                                onBlur={() => setFocusedField(null)}
+                                className={`flex-1 min-w-0 max-w-[46px] h-12 sm:h-14 text-lg sm:text-xl font-bold bg-[#06080c] border rounded-xl text-white outline-none transition-all duration-200 text-center selection:bg-blue-500/40 ${
+                                    otp[idx]
+                                        ? "border-blue-500/70 bg-blue-500/[0.04]"
+                                        : focusedField === `otp-${idx}`
+                                            ? "border-blue-500 ring-2 ring-blue-500/20"
+                                            : "border-white/10 hover:border-white/20"
+                                }`}
+                            />
+                        ))}
+                    </div>
+                </div>
+            ))}
+        </div>
+    );
+
     return (
-        <main className="min-h-screen bg-[#050505] flex flex-col selection:bg-blue-500/30 font-sans">
-            <Navbar />
+        <AuthLayout mode="login">
+            <div>
+                <div className="mb-5 sm:mb-6 text-center sm:text-left">
+                    <h1 className="text-xl min-[400px]:text-2xl sm:text-3xl font-bold text-white tracking-tight">Welcome back</h1>
+                    <p className="text-zinc-400 text-xs sm:text-sm mt-1">Log in to continue your journey with Webory</p>
+                </div>
 
-            {/* Background Effects */}
-            <div className="fixed inset-0 z-0 pointer-events-none">
-                <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-blue-600/10 rounded-full blur-[120px] opacity-30 animate-pulse"></div>
-                <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-purple-600/10 rounded-full blur-[120px] opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
-                <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]"></div>
-            </div>
+                {/* Login Method Toggle */}
+                {!require2FA && (
+                    <div className="grid grid-cols-2 gap-1.5 mb-5 sm:mb-6 p-1 bg-[#06080c] rounded-xl border border-white/10">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setLoginMethod("password");
+                                setError("");
+                                setSuccess("");
+                                setOtpSent(false);
+                                setOtp(["", "", "", "", "", ""]);
+                            }}
+                            className={`h-10 sm:h-9 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 flex items-center justify-center gap-1.5 ${loginMethod === "password"
+                                ? "bg-white/[0.08] text-white border border-white/10 shadow-sm"
+                                : "text-zinc-400 hover:text-zinc-200"
+                                }`}
+                        >
+                            <Lock size={14} />
+                            Password
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setLoginMethod("otp");
+                                setError("");
+                                setSuccess("");
+                                setOtpSent(false);
+                                setOtp(["", "", "", "", "", ""]);
+                            }}
+                            className={`h-10 sm:h-9 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 flex items-center justify-center gap-1.5 ${loginMethod === "otp"
+                                ? "bg-white/[0.08] text-white border border-white/10 shadow-sm"
+                                : "text-zinc-400 hover:text-zinc-200"
+                                }`}
+                        >
+                            <Shield size={14} />
+                            OTP Login
+                        </button>
+                    </div>
+                )}
 
-            <div className="flex-grow flex items-center justify-center pt-24 pb-10 px-4 relative z-10">
-                <motion.div 
-                    initial={{ opacity: 0, scale: 0.95, y: 20 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    transition={{ duration: 0.4 }}
-                    className="w-full max-w-md"
-                >
-                    <div className="bg-white/5 backdrop-blur-xl border border-white/10 p-8 rounded-3xl shadow-2xl relative overflow-hidden">
-                         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 opacity-50"></div>
-                        
-                        <div className="text-center mb-8">
-                            <h1 className="text-3xl font-bold text-white mb-2 tracking-tight">Welcome Back</h1>
-                            <p className="text-gray-400 text-sm">Log in to continue your journey with Webory</p>
+                {error && (
+                    <motion.div
+                        initial={{ opacity: 0, y: -6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="bg-red-500/10 border border-red-500/25 text-red-300 px-4 py-3 rounded-xl mb-5 text-xs sm:text-sm flex items-center gap-2.5"
+                    >
+                        <Shield size={15} className="text-red-400 shrink-0" />
+                        <span>{error}</span>
+                    </motion.div>
+                )}
+
+                {success && (
+                    <motion.div
+                        initial={{ opacity: 0, y: -6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 px-4 py-3 rounded-xl mb-5 text-xs sm:text-sm flex items-center gap-2.5"
+                    >
+                        <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
+                        <span>{success}</span>
+                    </motion.div>
+                )}
+
+                {/* Password Login Form */}
+                {!require2FA && loginMethod === "password" && (
+                    <form onSubmit={handlePasswordLogin} className="space-y-4">
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-medium text-zinc-300 block">Email Address</label>
+                            <div className={`relative transition-all duration-200 rounded-xl bg-[#06080c] border ${focusedField === 'email' ? 'border-blue-500/70 ring-2 ring-blue-500/15' : 'border-white/10 hover:border-white/20'}`}>
+                                <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500">
+                                    <Mail size={16} />
+                                </div>
+                                <input
+                                    type="email"
+                                    required
+                                    value={email}
+                                    onFocus={() => setFocusedField('email')}
+                                    onBlur={() => setFocusedField(null)}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    className="w-full h-12 sm:h-11 bg-transparent border-none pl-10 pr-4 text-white placeholder-zinc-600 focus:outline-none focus:ring-0 text-base sm:text-sm"
+                                    placeholder="you@example.com"
+                                />
+                            </div>
                         </div>
 
-                        {/* Login Method Toggle */}
-                        {!require2FA && (
-                            <div className="flex gap-2 mb-8 p-1.5 bg-black/40 rounded-xl border border-white/5">
+                        <div className="space-y-1.5">
+                            <div className="flex justify-between items-center">
+                                <label className="text-xs font-medium text-zinc-300">Password</label>
+                                <Link href="/forgot-password" className="text-xs text-blue-400 hover:text-blue-300 transition-colors">
+                                    Forgot password?
+                                </Link>
+                            </div>
+                            <div className={`relative transition-all duration-200 rounded-xl bg-[#06080c] border ${focusedField === 'password' ? 'border-blue-500/70 ring-2 ring-blue-500/15' : 'border-white/10 hover:border-white/20'}`}>
+                                <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500">
+                                    <Lock size={16} />
+                                </div>
+                                <input
+                                    type={showPassword ? "text" : "password"}
+                                    required
+                                    value={password}
+                                    onFocus={() => setFocusedField('password')}
+                                    onBlur={() => setFocusedField(null)}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    className="w-full h-12 sm:h-11 bg-transparent border-none pl-10 pr-10 text-white placeholder-zinc-600 focus:outline-none focus:ring-0 text-base sm:text-sm"
+                                    placeholder="••••••••"
+                                />
                                 <button
                                     type="button"
-                                    onClick={() => {
-                                        setLoginMethod("password");
-                                        setError("");
-                                        setSuccess("");
-                                        setSuccess("");
-                                        setOtpSent(false);
-                                        setOtp(["", "", "", "", "", ""]);
-                                    }}
-                                    className={`flex-1 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${loginMethod === "password"
-                                        ? "bg-white/10 text-white shadow-lg border border-white/10"
-                                        : "text-gray-400 hover:text-gray-300"
-                                        }`}
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 p-1.5"
                                 >
-                                    <Lock className="inline mr-2 mb-0.5" size={14} />
-                                    Password
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setLoginMethod("otp");
-                                        setError("");
-                                        setSuccess("");
-                                        setSuccess("");
-                                        setOtpSent(false);
-                                        setOtp(["", "", "", "", "", ""]);
-                                    }}
-                                    className={`flex-1 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${loginMethod === "otp"
-                                        ? "bg-white/10 text-white shadow-lg border border-white/10"
-                                        : "text-gray-400 hover:text-gray-300"
-                                        }`}
-                                >
-                                    <Shield className="inline mr-2 mb-0.5" size={14} />
-                                    OTP Login
+                                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                                 </button>
                             </div>
-                        )}
+                        </div>
 
-                        {error && (
-                            <motion.div 
-                                initial={{ opacity: 0, y: -20, scale: 0.95 }}
-                                animate={{ opacity: 1, y: 0, scale: 1 }}
-                                className="relative group mb-6"
+                        <div className="pt-1">
+                            <Button
+                                type="submit"
+                                disabled={loading}
+                                className="group w-full h-12 sm:h-11 bg-blue-600 hover:bg-blue-500 text-white border border-blue-500/40 shadow-[0_1px_2px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.18)] text-sm font-semibold rounded-xl transition-all duration-200 active:scale-[0.99]"
                             >
-                                <div className="absolute -inset-0.5 bg-red-500/20 rounded-2xl blur opacity-0 group-hover:opacity-100 transition duration-500"></div>
-                                <div className="relative bg-red-500/10 backdrop-blur-xl border border-red-500/20 text-red-100 px-5 py-4 rounded-2xl text-xs flex items-center gap-4 shadow-2xl">
-                                    <div className="w-8 h-8 rounded-full bg-red-500/20 flex items-center justify-center shrink-0">
-                                        <Shield size={16} className="text-red-400" />
-                                    </div>
-                                    <span className="font-medium">{error}</span>
-                                </div>
-                            </motion.div>
-                        )}
+                                {loading ? (
+                                    <span className="flex items-center justify-center gap-2">
+                                        <Loader2 className="animate-spin" size={16} /> Logging in...
+                                    </span>
+                                ) : (
+                                    <span className="flex items-center justify-center gap-2">
+                                        Log In
+                                        <ArrowRight size={15} className="text-blue-100 group-hover:translate-x-0.5 transition-transform duration-200" />
+                                    </span>
+                                )}
+                            </Button>
+                        </div>
+                    </form>
+                )}
 
-                        {success && (
-                            <motion.div 
-                                initial={{ opacity: 0, y: -20, scale: 0.95 }}
-                                animate={{ opacity: 1, y: 0, scale: 1 }}
-                                className="relative group mb-6"
-                            >
-                                <div className="absolute -inset-0.5 bg-green-500/20 rounded-2xl blur opacity-0 group-hover:opacity-100 transition duration-500"></div>
-                                <div className="relative bg-green-500/10 backdrop-blur-xl border border-green-500/20 text-green-100 px-5 py-4 rounded-2xl text-xs flex items-center gap-4 shadow-2xl">
-                                    <div className="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center shrink-0">
-                                        <Sparkles size={16} className="text-green-400" />
-                                    </div>
-                                    <span className="font-medium">{success}</span>
+                {/* 2FA Verification Form */}
+                {require2FA && (
+                    <form onSubmit={handleVerify2FA} className="space-y-6">
+                        <div className="space-y-6">
+                            <div className="text-center">
+                                <p className="text-[11px] text-zinc-400 mb-2 uppercase tracking-wider font-semibold">Two-Factor Authentication</p>
+                                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10">
+                                    <Shield size={13} className="text-blue-400" />
+                                    <span className="text-xs text-zinc-200 font-medium">Enter 6-digit Authenticator Code</span>
                                 </div>
-                            </motion.div>
-                        )}
+                            </div>
 
-                        {/* Password Login Form */}
-                        {!require2FA && loginMethod === "password" && (
-                            <form onSubmit={handlePasswordLogin} className="space-y-5">
+                            {renderOtpInputs()}
+
+                            <div className="space-y-3 pt-1">
+                                <Button
+                                    type="submit"
+                                    disabled={loading || otp.some(v => !v)}
+                                    className="group w-full h-12 sm:h-11 bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-500/40 shadow-[0_1px_2px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.18)] text-sm font-semibold rounded-xl transition-all duration-200 active:scale-[0.99] disabled:opacity-45"
+                                >
+                                    {loading ? (
+                                        <span className="flex items-center justify-center gap-2">
+                                            <Loader2 className="animate-spin" size={16} /> Verifying...
+                                        </span>
+                                    ) : (
+                                        <span className="flex items-center justify-center gap-2">
+                                            Verify Code <ArrowRight className="group-hover:translate-x-0.5 transition-transform duration-200" size={15} />
+                                        </span>
+                                    )}
+                                </Button>
+                                <div className="text-center">
+                                    <button type="button" onClick={() => setRequire2FA(false)} className="text-zinc-400 hover:text-zinc-200 text-xs font-medium transition-colors">
+                                        Cancel and go back
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                )}
+
+                {/* OTP Login Form */}
+                {!require2FA && loginMethod === "otp" && (
+                    <div className="space-y-5">
+                        {!otpSent ? (
+                            <form onSubmit={handleSendOtp} className="space-y-4">
                                 <div className="space-y-1.5">
-                                    <label className="text-xs font-medium text-gray-400 ml-1">Email Address</label>
-                                    <div className={`relative transition-all duration-300 rounded-xl bg-black/20 border ${focusedField === 'email' ? 'border-blue-500/50 shadow-[0_0_0_4px_rgba(59,130,246,0.1)]' : 'border-white/10 hover:border-white/20'}`}>
-                                        <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">
-                                            <Mail size={18} />
+                                    <label className="text-xs font-medium text-zinc-300 block">Email Address</label>
+                                    <div className={`relative transition-all duration-200 rounded-xl bg-[#06080c] border ${focusedField === 'email-otp' ? 'border-blue-500/70 ring-2 ring-blue-500/15' : 'border-white/10 hover:border-white/20'}`}>
+                                        <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500">
+                                            <Mail size={16} />
                                         </div>
                                         <input
                                             type="email"
                                             required
                                             value={email}
-                                            onFocus={() => setFocusedField('email')}
+                                            onFocus={() => setFocusedField('email-otp')}
                                             onBlur={() => setFocusedField(null)}
                                             onChange={(e) => setEmail(e.target.value)}
-                                            className="w-full bg-transparent border-none py-3.5 pl-11 pr-4 text-white placeholder-gray-600 focus:ring-0 text-sm"
+                                            className="w-full h-12 sm:h-11 bg-transparent border-none pl-10 pr-4 text-white placeholder-zinc-600 focus:outline-none focus:ring-0 text-base sm:text-sm"
                                             placeholder="you@example.com"
                                         />
                                     </div>
                                 </div>
 
-                                <div className="space-y-1.5">
-                                    <div className="flex justify-between items-center px-1">
-                                        <label className="text-xs font-medium text-gray-400">Password</label>
-                                        <Link href="/forgot-password" className="text-xs text-blue-400 hover:text-blue-300 transition-colors">
-                                            Forgot password?
-                                        </Link>
-                                    </div>
-                                    <div className={`relative transition-all duration-300 rounded-xl bg-black/20 border ${focusedField === 'password' ? 'border-blue-500/50 shadow-[0_0_0_4px_rgba(59,130,246,0.1)]' : 'border-white/10 hover:border-white/20'}`}>
-                                        <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">
-                                            <Lock size={18} />
+                                <div className="bg-blue-500/[0.06] border border-blue-500/15 rounded-xl p-3.5">
+                                    <div className="flex items-start gap-2.5">
+                                        <Shield className="text-blue-400 mt-0.5 shrink-0" size={16} />
+                                        <div className="text-xs text-zinc-300 leading-relaxed">
+                                            <span className="text-white font-medium block mb-0.5">Passwordless Login</span>
+                                            We&apos;ll email a 6-digit verification code directly to your inbox.
                                         </div>
-                                        <input
-                                            type={showPassword ? "text" : "password"}
-                                            required
-                                            value={password}
-                                            onFocus={() => setFocusedField('password')}
-                                            onBlur={() => setFocusedField(null)}
-                                            onChange={(e) => setPassword(e.target.value)}
-                                            className="w-full bg-transparent border-none py-3.5 pl-11 pr-11 text-white placeholder-gray-600 focus:ring-0 text-sm"
-                                            placeholder="••••••••"
-                                        />
-                                        <button
-                                            type="button"
-                                            onClick={() => setShowPassword(!showPassword)}
-                                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300 p-1"
-                                        >
-                                            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                                        </button>
                                     </div>
                                 </div>
 
                                 <Button
                                     type="submit"
                                     disabled={loading}
-                                    className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 border-0 py-6 text-base font-semibold shadow-lg shadow-blue-500/20 rounded-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
+                                    onClick={wrappedHandleSendOtp as any}
+                                    className="group w-full h-12 sm:h-11 bg-blue-600 hover:bg-blue-500 text-white border border-blue-500/40 shadow-[0_1px_2px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.18)] text-sm font-semibold rounded-xl transition-all duration-200 active:scale-[0.99]"
                                 >
                                     {loading ? (
-                                        <span className="flex items-center gap-2">
-                                            <Loader2 className="animate-spin" size={18} /> Logging in...
+                                        <span className="flex items-center justify-center gap-2">
+                                            <Loader2 className="animate-spin" size={16} /> Sending...
                                         </span>
-                                    ) : "Log In"}
+                                    ) : (
+                                        <span className="flex items-center justify-center gap-2">
+                                            Send OTP <ArrowRight className="text-blue-100 group-hover:translate-x-0.5 transition-transform duration-200" size={15} />
+                                        </span>
+                                    )}
                                 </Button>
                             </form>
-                        )}
-
-                        {/* 2FA Verification Form */}
-                        {require2FA && (
-                            <form onSubmit={handleVerify2FA} className="space-y-6">
-                                <div className="space-y-10">
-                                    <div className="text-center group">
-                                        <p className="text-xs text-gray-500 mb-2 uppercase tracking-[0.2em] font-black opacity-60">Two-Factor Auth</p>
-                                        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.03] border border-white/10 group-hover:border-blue-500/30 transition-colors">
-                                            <Shield size={12} className="text-blue-400" />
-                                            <span className="text-xs text-white/80 font-bold">Authenticator Code</span>
-                                        </div>
-                                    </div>
-                                    
-                                    <div className="flex justify-center items-center gap-3 sm:gap-4">
-                                        <div className="flex gap-2 sm:gap-3">
-                                            {[0, 1, 2].map((idx) => (
-                                                <motion.div
-                                                    key={idx}
-                                                    initial={{ opacity: 0, scale: 0.8, y: 10 }}
-                                                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                                                    transition={{ delay: idx * 0.05, type: "spring", stiffness: 200 }}
-                                                    className="relative"
-                                                >
-                                                    <input
-                                                        ref={otpRefs[idx]}
-                                                        type="text"
-                                                        maxLength={1}
-                                                        value={otp[idx]}
-                                                        onChange={(e) => handleOtpChange(idx, e.target.value)}
-                                                        onKeyDown={(e) => handleKeyDown(idx, e)}
-                                                        onFocus={() => setFocusedField(`otp-${idx}`)}
-                                                        onBlur={() => setFocusedField(null)}
-                                                        className={`w-11 h-14 sm:w-14 sm:h-18 text-2xl sm:text-3xl font-black bg-white/[0.02] border rounded-2xl text-white outline-none transition-all duration-500 text-center selection:bg-blue-500/50 ${
-                                                            otp[idx] 
-                                                                ? 'border-blue-500/60 shadow-[0_0_30px_-5px_rgba(59,130,246,0.3)] bg-blue-500/[0.03]' 
-                                                                : focusedField === `otp-${idx}`
-                                                                    ? 'border-purple-500 shadow-[0_0_40px_-5px_rgba(168,85,247,0.4)] bg-white/10 scale-105'
-                                                                    : 'border-white/10 hover:border-white/20'
-                                                        }`}
-                                                    />
-                                                    {otp[idx] && (
-                                                        <motion.div 
-                                                            initial={{ scale: 0 }}
-                                                            animate={{ scale: 1 }}
-                                                            className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)]"
-                                                        />
-                                                    )}
-                                                </motion.div>
-                                            ))}
-                                        </div>
-
-                                        <div className="w-px h-10 bg-white/10 rounded-full shrink-0 mx-1 opacity-40 shadow-[0_0_10px_rgba(255,255,255,0.1)]" />
-
-                                        <div className="flex gap-2 sm:gap-3">
-                                            {[3, 4, 5].map((idx) => (
-                                                <motion.div
-                                                    key={idx}
-                                                    initial={{ opacity: 0, scale: 0.8, y: 10 }}
-                                                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                                                    transition={{ delay: idx * 0.05, type: "spring", stiffness: 200 }}
-                                                    className="relative"
-                                                >
-                                                    <input
-                                                        ref={otpRefs[idx]}
-                                                        type="text"
-                                                        maxLength={1}
-                                                        value={otp[idx]}
-                                                        onChange={(e) => handleOtpChange(idx, e.target.value)}
-                                                        onKeyDown={(e) => handleKeyDown(idx, e)}
-                                                        onFocus={() => setFocusedField(`otp-${idx}`)}
-                                                        onBlur={() => setFocusedField(null)}
-                                                        className={`w-11 h-14 sm:w-14 sm:h-18 text-2xl sm:text-3xl font-black bg-white/[0.02] border rounded-2xl text-white outline-none transition-all duration-500 text-center selection:bg-blue-500/50 ${
-                                                            otp[idx] 
-                                                                ? 'border-blue-500/60 shadow-[0_0_30px_-5px_rgba(59,130,246,0.3)] bg-blue-500/[0.03]' 
-                                                                : focusedField === `otp-${idx}`
-                                                                    ? 'border-purple-500 shadow-[0_0_40px_-5px_rgba(168,85,247,0.4)] bg-white/10 scale-105'
-                                                                    : 'border-white/10 hover:border-white/20'
-                                                        }`}
-                                                    />
-                                                    {otp[idx] && (
-                                                        <motion.div 
-                                                            initial={{ scale: 0 }}
-                                                            animate={{ scale: 1 }}
-                                                            className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)]"
-                                                        />
-                                                    )}
-                                                </motion.div>
-                                            ))}
+                        ) : (
+                            <form onSubmit={handleVerifyOtp} className="space-y-6">
+                                <div className="space-y-6">
+                                    <div className="text-center">
+                                        <p className="text-[11px] text-zinc-400 mb-2 uppercase tracking-wider font-semibold">Verification Code</p>
+                                        <div className="inline-flex max-w-full items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10">
+                                            <Mail size={12} className="text-blue-400 shrink-0" />
+                                            <span className="text-xs text-zinc-200 font-medium truncate">{email}</span>
                                         </div>
                                     </div>
 
-                                    <div className="space-y-4 pt-4">
-                                        <motion.div
-                                            whileHover={{ scale: 1.01 }}
-                                            whileTap={{ scale: 0.98 }}
+                                    {renderOtpInputs()}
+
+                                    <div className="space-y-3 pt-1">
+                                        <Button
+                                            type="submit"
+                                            disabled={loading || otp.some(v => !v)}
+                                            className="group w-full h-12 sm:h-11 bg-blue-600 hover:bg-blue-500 text-white border border-blue-500/40 shadow-[0_1px_2px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.18)] text-sm font-semibold rounded-xl transition-all duration-200 active:scale-[0.99] disabled:opacity-45"
                                         >
-                                            <Button
-                                                type="submit"
-                                                disabled={loading || otp.some(v => !v)}
-                                                className="w-full relative group overflow-hidden bg-gradient-to-br from-emerald-600 via-teal-600 to-emerald-600 hover:from-emerald-500 hover:via-teal-500 hover:to-emerald-500 border-0 py-7 text-sm font-black uppercase tracking-[0.2em] shadow-[0_20px_50px_rgba(16,185,129,0.2)] rounded-2xl transition-all duration-500 disabled:opacity-50 disabled:scale-100"
+                                            {loading ? (
+                                                <span className="flex items-center justify-center gap-2">
+                                                    <Loader2 className="animate-spin" size={16} /> Verifying...
+                                                </span>
+                                            ) : (
+                                                <span className="flex items-center justify-center gap-2">
+                                                    Verify & Login <ArrowRight className="text-blue-100 group-hover:translate-x-0.5 transition-transform duration-200" size={15} />
+                                                </span>
+                                            )}
+                                        </Button>
+
+                                        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 py-1 text-xs">
+                                            <button
+                                                type="button"
+                                                disabled={timer > 0 || loading}
+                                                onClick={(e) => {
+                                                    handleSendOtp(e);
+                                                    startTimer();
+                                                }}
+                                                className="font-medium text-blue-400 hover:text-blue-300 disabled:text-zinc-600 transition-colors"
                                             >
-                                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out" />
-                                                
-                                                {loading ? (
-                                                    <span className="flex items-center justify-center gap-3">
-                                                        <Loader2 className="animate-spin" size={20} /> Verifying...
-                                                    </span>
-                                                ) : (
-                                                    <span className="flex items-center justify-center gap-2">
-                                                        Verify Code <ArrowRight className="inline group-hover:translate-x-1 transition-transform" size={18} />
-                                                    </span>
-                                                )}
-                                            </Button>
-                                        </motion.div>
-                                        <div className="text-center mt-4">
-                                            <button type="button" onClick={() => setRequire2FA(false)} className="text-gray-500 hover:text-gray-400 text-xs uppercase tracking-widest font-bold">Cancel</button>
+                                                Resend OTP {timer > 0 && <span className="text-zinc-500">({timer}s)</span>}
+                                            </button>
+                                            <span className="text-zinc-700">•</span>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setOtpSent(false);
+                                                    setOtp(["", "", "", "", "", ""]);
+                                                    setError("");
+                                                    setSuccess("");
+                                                }}
+                                                className="font-medium text-zinc-400 hover:text-zinc-200 transition-colors"
+                                            >
+                                                Change Email
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
                             </form>
                         )}
-
-                        {/* OTP Login Form */}
-                        {!require2FA && loginMethod === "otp" && (
-                            <div className="space-y-6">
-                                {!otpSent ? (
-                                    <form onSubmit={handleSendOtp} className="space-y-5">
-                                        <div className="space-y-1.5">
-                                            <label className="text-xs font-medium text-gray-400 ml-1">Email Address</label>
-                                            <div className={`relative transition-all duration-300 rounded-xl bg-black/20 border ${focusedField === 'email-otp' ? 'border-blue-500/50 shadow-[0_0_0_4px_rgba(59,130,246,0.1)]' : 'border-white/10 hover:border-white/20'}`}>
-                                                <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">
-                                                    <Mail size={18} />
-                                                </div>
-                                                <input
-                                                    type="email"
-                                                    required
-                                                    value={email}
-                                                    onFocus={() => setFocusedField('email-otp')}
-                                                    onBlur={() => setFocusedField(null)}
-                                                    onChange={(e) => setEmail(e.target.value)}
-                                                    className="w-full bg-transparent border-none py-3.5 pl-11 pr-4 text-white placeholder-gray-600 focus:ring-0 text-sm"
-                                                    placeholder="you@example.com"
-                                                />
-                                            </div>
-                                        </div>
-
-                                        <div className="bg-blue-500/5 border border-blue-500/10 rounded-xl p-4">
-                                            <div className="flex items-start gap-3">
-                                                <Shield className="text-blue-400 mt-0.5 shrink-0" size={18} />
-                                                <div className="text-xs text-blue-300/80 leading-relaxed">
-                                                    <span className="text-blue-300 font-medium block mb-0.5">Secure Passwordless Login</span>
-                                                    We'll send a 6-digit code to your email. No password required.
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <Button
-                                            type="submit"
-                                            disabled={loading}
-                                            onClick={wrappedHandleSendOtp as any}
-                                            className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 border-0 py-6 text-base font-semibold shadow-lg shadow-blue-500/20 rounded-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
-                                        >
-                                            {loading ? (
-                                                <span className="flex items-center gap-2">
-                                                     <Loader2 className="animate-spin" size={18} /> Sending...
-                                                </span>
-                                            ) : (
-                                                <>
-                                                    Send OTP <ArrowRight className="inline ml-2" size={18} />
-                                                </>
-                                            )}
-                                        </Button>
-                                    </form>
-                                ) : (
-                                    <form onSubmit={handleVerifyOtp} className="space-y-6">
-                                        <div className="space-y-10">
-                                            <div className="text-center group">
-                                                <p className="text-xs text-gray-500 mb-2 uppercase tracking-[0.2em] font-black opacity-60">Verification Code</p>
-                                                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.03] border border-white/10 group-hover:border-blue-500/30 transition-colors">
-                                                    <Mail size={12} className="text-blue-400" />
-                                                    <span className="text-xs text-white/80 font-bold">{email}</span>
-                                                </div>
-                                            </div>
-                                            
-                                            <div className="flex justify-center items-center gap-3 sm:gap-4">
-                                                <div className="flex gap-2 sm:gap-3">
-                                                    {[0, 1, 2].map((idx) => (
-                                                        <motion.div
-                                                            key={idx}
-                                                            initial={{ opacity: 0, scale: 0.8, y: 10 }}
-                                                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                                                            transition={{ delay: idx * 0.05, type: "spring", stiffness: 200 }}
-                                                            className="relative"
-                                                        >
-                                                            <input
-                                                                ref={otpRefs[idx]}
-                                                                type="text"
-                                                                maxLength={1}
-                                                                value={otp[idx]}
-                                                                onChange={(e) => handleOtpChange(idx, e.target.value)}
-                                                                onKeyDown={(e) => handleKeyDown(idx, e)}
-                                                                onFocus={() => setFocusedField(`otp-${idx}`)}
-                                                                onBlur={() => setFocusedField(null)}
-                                                                inputMode="numeric"
-                                                                className={`w-11 h-14 sm:w-14 sm:h-18 text-2xl sm:text-3xl font-black bg-white/[0.02] border rounded-2xl text-white outline-none transition-all duration-500 text-center selection:bg-blue-500/50 ${
-                                                                    otp[idx] 
-                                                                        ? 'border-blue-500/60 shadow-[0_0_30px_-5px_rgba(59,130,246,0.3)] bg-blue-500/[0.03]' 
-                                                                        : focusedField === `otp-${idx}`
-                                                                            ? 'border-purple-500 shadow-[0_0_40px_-5px_rgba(168,85,247,0.4)] bg-white/10 scale-105'
-                                                                            : 'border-white/10 hover:border-white/20'
-                                                                }`}
-                                                            />
-                                                            {otp[idx] && (
-                                                                <motion.div 
-                                                                    initial={{ scale: 0 }}
-                                                                    animate={{ scale: 1 }}
-                                                                    className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)]"
-                                                                />
-                                                            )}
-                                                        </motion.div>
-                                                    ))}
-                                                </div>
-
-                                                <div className="w-px h-10 bg-white/10 rounded-full shrink-0 mx-1 opacity-40 shadow-[0_0_10px_rgba(255,255,255,0.1)]" />
-
-                                                <div className="flex gap-2 sm:gap-3">
-                                                    {[3, 4, 5].map((idx) => (
-                                                        <motion.div
-                                                            key={idx}
-                                                            initial={{ opacity: 0, scale: 0.8, y: 10 }}
-                                                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                                                            transition={{ delay: idx * 0.05, type: "spring", stiffness: 200 }}
-                                                            className="relative"
-                                                        >
-                                                            <input
-                                                                ref={otpRefs[idx]}
-                                                                type="text"
-                                                                maxLength={1}
-                                                                value={otp[idx]}
-                                                                onChange={(e) => handleOtpChange(idx, e.target.value)}
-                                                                onKeyDown={(e) => handleKeyDown(idx, e)}
-                                                                onFocus={() => setFocusedField(`otp-${idx}`)}
-                                                                onBlur={() => setFocusedField(null)}
-                                                                inputMode="numeric"
-                                                                className={`w-11 h-14 sm:w-14 sm:h-18 text-2xl sm:text-3xl font-black bg-white/[0.02] border rounded-2xl text-white outline-none transition-all duration-500 text-center selection:bg-blue-500/50 ${
-                                                                    otp[idx] 
-                                                                        ? 'border-blue-500/60 shadow-[0_0_30px_-5px_rgba(59,130,246,0.3)] bg-blue-500/[0.03]' 
-                                                                        : focusedField === `otp-${idx}`
-                                                                            ? 'border-purple-500 shadow-[0_0_40px_-5px_rgba(168,85,247,0.4)] bg-white/10 scale-105'
-                                                                            : 'border-white/10 hover:border-white/20'
-                                                                }`}
-                                                            />
-                                                            {otp[idx] && (
-                                                                <motion.div 
-                                                                    initial={{ scale: 0 }}
-                                                                    animate={{ scale: 1 }}
-                                                                    className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)]"
-                                                                />
-                                                            )}
-                                                        </motion.div>
-                                                    ))}
-                                                </div>
-                                            </div>
-
-                                            <div className="space-y-4 pt-4">
-                                                <motion.div
-                                                    whileHover={{ scale: 1.01 }}
-                                                    whileTap={{ scale: 0.98 }}
-                                                >
-                                                    <Button
-                                                        type="submit"
-                                                        disabled={loading || otp.some(v => !v)}
-                                                        className="w-full relative group overflow-hidden bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:via-indigo-500 hover:to-purple-500 border-0 py-7 text-sm font-black uppercase tracking-[0.2em] shadow-[0_20px_50px_rgba(37,99,235,0.2)] rounded-2xl transition-all duration-500 disabled:opacity-50 disabled:scale-100"
-                                                    >
-                                                        {/* High-end Shine Effect */}
-                                                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out" />
-                                                        
-                                                        {loading ? (
-                                                            <span className="flex items-center justify-center gap-3">
-                                                                <Loader2 className="animate-spin" size={20} /> Verifying...
-                                                            </span>
-                                                        ) : (
-                                                            <span className="flex items-center justify-center gap-2">
-                                                                Verify & Login <ArrowRight className="inline group-hover:translate-x-1 transition-transform" size={18} />
-                                                            </span>
-                                                        )}
-                                                    </Button>
-                                                </motion.div>
-
-                                                <div className="flex items-center justify-center gap-6">
-                                                   <button 
-                                                        type="button"
-                                                        disabled={timer > 0 || loading}
-                                                        onClick={(e) => {
-                                                            handleSendOtp(e);
-                                                            startTimer();
-                                                        }}
-                                                        className="text-[10px] font-black uppercase tracking-widest text-blue-400 hover:text-blue-300 disabled:text-gray-600 transition-colors flex items-center gap-2"
-                                                    >
-                                                        Resend OTP {timer > 0 && <span className="text-gray-500 text-[9px] lowercase font-medium italic opacity-60">in {timer}s</span>}
-                                                    </button>
-                                                    <div className="w-1 h-1 rounded-full bg-white/10" />
-                                                    <button 
-                                                        type="button"
-                                                        onClick={() => {
-                                                            setOtpSent(false);
-                                                            setOtp(["", "", "", "", "", ""]);
-                                                            setError("");
-                                                            setSuccess("");
-                                                        }}
-                                                        className="text-[10px] font-black uppercase tracking-widest text-gray-500 hover:text-gray-300 transition-colors"
-                                                    >
-                                                        Change Email
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </form>
-                                )}
-                            </div>
-                        )}
-
-                        <div className="relative my-8">
-                            <div className="absolute inset-0 flex items-center">
-                                <div className="w-full border-t border-white/10"></div>
-                            </div>
-                            <div className="relative flex justify-center text-xs uppercase tracking-widest">
-                                <span className="px-4 bg-[#0a0a0a] text-gray-600 backdrop-blur-xl">Or continue with</span>
-                            </div>
-                        </div>
-
-                        {/* OAuth Provider Buttons */}
-                        <div className="grid grid-cols-2 gap-4 mb-8">
-                            <button
-                                type="button"
-                                onClick={() => window.location.href = '/api/auth/google'}
-                                className="flex items-center justify-center gap-3 bg-white hover:bg-gray-100 text-gray-900 font-medium py-3 px-4 rounded-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
-                            >
-                                <svg className="w-5 h-5" viewBox="0 0 24 24">
-                                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-                                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
-                                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
-                                </svg>
-                                Google
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={() => window.location.href = '/api/auth/github'}
-                                className="flex items-center justify-center gap-3 bg-[#24292e] hover:bg-[#2f363d] text-white font-medium py-3 px-4 rounded-xl border border-white/10 transition-all hover:scale-[1.02] active:scale-[0.98]"
-                            >
-                                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-                                </svg>
-                                GitHub
-                            </button>
-                        </div>
-
-                        <div className="text-center">
-                            <p className="text-gray-500 text-sm">
-                                Don&apos;t have an account?{" "}
-                                <Link href="/signup" className="text-blue-400 hover:text-blue-300 font-medium transition-colors hover:underline">
-                                    Create one now
-                                </Link>
-                            </p>
-                        </div>
                     </div>
-                </motion.div>
-            </div>
+                )}
 
-            <Footer />
-        </main>
+                <OAuthButtons />
+
+                <div className="text-center">
+                    <p className="text-zinc-400 text-sm">
+                        Don&apos;t have an account?{" "}
+                        <Link href="/signup" className="text-blue-400 hover:text-blue-300 font-medium transition-colors hover:underline">
+                            Create one now
+                        </Link>
+                    </p>
+                </div>
+            </div>
+        </AuthLayout>
     );
 }
 

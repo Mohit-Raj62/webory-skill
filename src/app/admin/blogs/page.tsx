@@ -18,7 +18,21 @@ import {
     Clock,
     AlertCircle,
     User,
+    Bot,
+    TrendingUp,
+    Loader2,
+    RefreshCw,
+    Pencil,
+    Plus,
+    ExternalLink,
 } from "lucide-react";
+import { toast } from "sonner";
+
+interface MarketTrendItem {
+    title: string;
+    source: string;
+    tags: string[];
+}
 
 interface Blog {
     _id: string;
@@ -30,6 +44,9 @@ interface Blog {
     coverImage: string | null;
     readTime: number;
     isFeatured: boolean;
+    isAiGenerated?: boolean;
+    trendSource?: string | null;
+    keyTakeaways?: string[];
     rejectionReason: string | null;
     author: {
         _id: string;
@@ -69,17 +86,183 @@ export default function AdminBlogsPage() {
     const [actionLoading, setActionLoading] = useState<string | null>(null);
     const [selectedBlog, setSelectedBlog] = useState<Blog | null>(null);
 
+    // AI Trend Blog Generator state
+    const [showAiPanel, setShowAiPanel] = useState(false);
+    const [aiTopic, setAiTopic] = useState("");
+    const [aiCategory, setAiCategory] = useState("auto");
+    const [aiGenerating, setAiGenerating] = useState(false);
+    const [trends, setTrends] = useState<MarketTrendItem[]>([]);
+    const [trendsLoading, setTrendsLoading] = useState(false);
+
+    // Create / Edit Blog Modal state
+    const [editingBlog, setEditingBlog] = useState<Blog | null>(null);
+    const [isCreateMode, setIsCreateMode] = useState(false);
+    const [editSaving, setEditSaving] = useState(false);
+    const [formState, setFormState] = useState({
+        title: "",
+        excerpt: "",
+        content: "",
+        category: "Technology",
+        status: "published" as "draft" | "pending" | "published" | "rejected",
+        authorDisplayName: "Webory Skills",
+        tagsText: "",
+        keyTakeawaysText: "",
+        coverImage: "",
+    });
+
+    const openCreateModal = () => {
+        setEditingBlog(null);
+        setIsCreateMode(true);
+        setFormState({
+            title: "",
+            excerpt: "",
+            content: "<p>Write your article content here...</p>",
+            category: "Technology",
+            status: "published",
+            authorDisplayName: "Webory Skills",
+            tagsText: "Webory Skills, Engineering",
+            keyTakeawaysText: "",
+            coverImage: "",
+        });
+    };
+
+    const openEditModal = (blog: Blog) => {
+        setSelectedBlog(null);
+        setIsCreateMode(false);
+        setEditingBlog(blog);
+        const currentAuthor = `${blog.author?.firstName || ""} ${blog.author?.lastName || ""}`.trim() || "Webory Skills";
+        setFormState({
+            title: blog.title || "",
+            excerpt: blog.excerpt || "",
+            content: blog.content || "",
+            category: blog.category || "Technology",
+            status: blog.status || "published",
+            authorDisplayName: currentAuthor,
+            tagsText: (blog.tags || []).join(", "),
+            keyTakeawaysText: (blog.keyTakeaways || []).join("\n"),
+            coverImage: blog.coverImage || "",
+        });
+    };
+
+    const closeFormModal = () => {
+        setEditingBlog(null);
+        setIsCreateMode(false);
+    };
+
+    const handleSaveBlogForm = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setEditSaving(true);
+        try {
+            const payload = {
+                title: formState.title.trim(),
+                excerpt: formState.excerpt.trim(),
+                content: formState.content,
+                category: formState.category,
+                status: formState.status,
+                authorDisplayName: formState.authorDisplayName.trim(),
+                coverImage: formState.coverImage.trim() || null,
+                tags: formState.tagsText
+                    .split(",")
+                    .map((t) => t.trim())
+                    .filter(Boolean),
+                keyTakeaways: formState.keyTakeawaysText
+                    .split("\n")
+                    .map((t) => t.trim())
+                    .filter(Boolean),
+            };
+
+            const url = isCreateMode
+                ? "/api/admin/blogs"
+                : `/api/admin/blogs/${editingBlog?._id}`;
+            const method = isCreateMode ? "POST" : "PUT";
+
+            const res = await fetch(url, {
+                method,
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                throw new Error(data.error || "Failed to save blog");
+            }
+            toast.success(isCreateMode ? "New blog created!" : "Blog updated successfully!");
+            closeFormModal();
+            await fetchBlogs();
+        } catch (err: unknown) {
+            toast.error(err instanceof Error ? err.message : "Failed to save blog");
+        } finally {
+            setEditSaving(false);
+        }
+    };
+
+    const fetchMarketTrends = async () => {
+        setTrendsLoading(true);
+        try {
+            const res = await fetch("/api/admin/blogs/ai-generate");
+            const data = await res.json();
+            if (res.ok && Array.isArray(data.trends)) {
+                setTrends(data.trends);
+            }
+        } catch (err) {
+            console.error("Failed to fetch market trends:", err);
+        } finally {
+            setTrendsLoading(false);
+        }
+    };
+
+    const handleToggleAiPanel = () => {
+        const next = !showAiPanel;
+        setShowAiPanel(next);
+        if (next && trends.length === 0) {
+            fetchMarketTrends();
+        }
+    };
+
+    const handleGenerateAiBlog = async (publishNow: boolean) => {
+        setAiGenerating(true);
+        try {
+            const res = await fetch("/api/admin/blogs/ai-generate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    topic: aiTopic.trim() || undefined,
+                    category: aiCategory,
+                    status: publishNow ? "published" : "draft",
+                }),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                throw new Error(data.error || "Failed to generate AI blog");
+            }
+            toast.success(
+                publishNow
+                    ? `Published "${data.blog?.title}" via ${data.provider?.toUpperCase()}!`
+                    : `Draft created: "${data.blog?.title}" via ${data.provider?.toUpperCase()}`
+            );
+            setAiTopic("");
+            await fetchBlogs();
+        } catch (err: unknown) {
+            const message = err instanceof Error ? err.message : "AI generation failed";
+            toast.error(message);
+        } finally {
+            setAiGenerating(false);
+        }
+    };
+
     const fetchBlogs = async () => {
         try {
             const params = new URLSearchParams();
+            params.set("limit", "100");
             if (statusFilter !== "all") params.set("status", statusFilter);
             if (searchQuery) params.set("search", searchQuery);
 
             const res = await fetch(`/api/admin/blogs?${params}`);
             const data = await res.json();
             if (res.ok) {
-                setBlogs(data.data);
-                setStats(data.stats);
+                setBlogs(Array.isArray(data.data) ? data.data : []);
+                if (data.stats) setStats(data.stats);
+            } else {
+                toast.error(data.error || "Failed to load blogs");
             }
         } catch (error) {
             console.error("Failed to fetch blogs:", error);
@@ -108,7 +291,19 @@ export default function AdminBlogsPage() {
             });
             if (res.ok) {
                 if (action === "reject") setRejectingId(null);
+                const labelMap: Record<string, string> = {
+                    approve: "Blog published live!",
+                    publish: "Blog published live!",
+                    unpublish: "Blog moved to draft",
+                    reject: "Blog rejected",
+                    toggleFeatured: "Featured status updated",
+                    delete: "Blog deleted permanently",
+                };
+                toast.success(labelMap[action] || "Action completed");
                 fetchBlogs();
+            } else {
+                const errData = await res.json().catch(() => ({}));
+                toast.error(errData.error || "Action failed");
             }
         } catch (error) {
             console.error("Action failed:", error);
@@ -120,10 +315,143 @@ export default function AdminBlogsPage() {
     return (
         <div className="p-6 md:p-8 max-w-7xl mx-auto w-full">
             {/* Header */}
-            <div className="mb-8">
-                <h1 className="text-3xl font-bold text-white">Blog Management</h1>
-                <p className="text-gray-400 mt-1">Review, approve, and manage all blog posts</p>
+            <div className="mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <h1 className="text-3xl font-bold text-white">Blog Management</h1>
+                    <p className="text-gray-400 mt-1">Review, approve, or auto-generate trending SEO &amp; GEO articles</p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                    <div className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-medium">
+                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                        <span>Auto-Pilot: Every 3 Days</span>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={openCreateModal}
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white text-sm font-medium transition-all"
+                    >
+                        <Plus size={16} />
+                        <span>New Blog</span>
+                    </button>
+                    <button
+                        type="button"
+                        onClick={handleToggleAiPanel}
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-b from-green-500 to-emerald-600 hover:from-green-400 hover:to-emerald-500 text-white text-sm font-semibold border border-emerald-400/35 shadow-sm transition-all"
+                    >
+                        <Bot size={17} />
+                        <span>{showAiPanel ? "Close AI Studio" : "AI Trend Blog Studio"}</span>
+                    </button>
+                </div>
             </div>
+
+            {/* AI Trend Blog Studio Panel */}
+            {showAiPanel && (
+                <div className="mb-8">
+                    <div className="bg-[#07130e] border border-emerald-500/30 rounded-2xl p-5 sm:p-6 space-y-5">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-emerald-500/15 pb-4">
+                                <div>
+                                    <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                                        <TrendingUp size={18} className="text-emerald-400" />
+                                        <span>AI Market-Trend Blog Generator</span>
+                                    </h2>
+                                    <p className="text-xs sm:text-sm text-zinc-400 mt-0.5">
+                                        Pulls live software engineering &amp; AI trends and writes Webory-branded SEO articles with Key Takeaways &amp; FAQs.
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={fetchMarketTrends}
+                                    disabled={trendsLoading}
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-xs text-zinc-200 self-start sm:self-auto"
+                                >
+                                    <RefreshCw size={13} className={trendsLoading ? "animate-spin" : ""} />
+                                    <span>Refresh Live Trends</span>
+                                </button>
+                            </div>
+
+                            {/* Live Market Trend Chips */}
+                            <div>
+                                <p className="text-xs font-medium text-emerald-300 mb-2">
+                                    Live Market Trends (click any to use as topic, or leave input blank for auto-pick):
+                                </p>
+                                {trendsLoading ? (
+                                    <div className="text-xs text-zinc-400 flex items-center gap-2 py-2">
+                                        <Loader2 size={14} className="animate-spin text-emerald-400" /> Fetching live market trends...
+                                    </div>
+                                ) : (
+                                    <div className="flex flex-wrap gap-2">
+                                        {trends.slice(0, 6).map((t) => (
+                                            <button
+                                                key={t.title}
+                                                type="button"
+                                                onClick={() => setAiTopic(t.title)}
+                                                className={`text-left px-3 py-1.5 rounded-lg text-xs border transition-colors ${
+                                                    aiTopic === t.title
+                                                        ? "bg-emerald-500/20 border-emerald-400 text-white"
+                                                        : "bg-black/30 border-white/10 text-zinc-300 hover:border-emerald-500/40"
+                                                }`}
+                                            >
+                                                <span className="text-emerald-400 font-semibold mr-1.5">[{t.source}]</span>
+                                                <span className="line-clamp-1 inline">{t.title}</span>
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Custom Topic & Controls */}
+                            <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+                                <div className="md:col-span-6">
+                                    <input
+                                        type="text"
+                                        placeholder="Optional: Enter custom topic or leave blank for auto-trend..."
+                                        value={aiTopic}
+                                        onChange={(e) => setAiTopic(e.target.value)}
+                                        className="w-full h-11 px-4 bg-black/40 border border-white/15 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500"
+                                    />
+                                </div>
+                                <div className="md:col-span-2">
+                                    <select
+                                        value={aiCategory}
+                                        onChange={(e) => setAiCategory(e.target.value)}
+                                        aria-label="Blog category"
+                                        className="w-full h-11 px-3 bg-[#0a0e13] border border-white/15 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500"
+                                    >
+                                        <option value="auto">Auto Category</option>
+                                        <option value="AI">AI</option>
+                                        <option value="Development">Development</option>
+                                        <option value="Career">Career</option>
+                                        <option value="Backend">Backend</option>
+                                        <option value="Frontend">Frontend</option>
+                                        <option value="DevOps">DevOps</option>
+                                        <option value="Technology">Technology</option>
+                                    </select>
+                                </div>
+                                <div className="md:col-span-4 flex gap-2">
+                                    <button
+                                        type="button"
+                                        disabled={aiGenerating}
+                                        onClick={() => handleGenerateAiBlog(false)}
+                                        className="flex-1 h-11 px-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-white text-xs sm:text-sm font-medium disabled:opacity-50 flex items-center justify-center gap-1.5"
+                                    >
+                                        {aiGenerating ? <Loader2 size={15} className="animate-spin" /> : null}
+                                        <span>Save Draft</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        disabled={aiGenerating}
+                                        onClick={() => handleGenerateAiBlog(true)}
+                                        className="flex-1 h-11 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold disabled:opacity-50 flex items-center justify-center gap-1.5"
+                                    >
+                                        {aiGenerating ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
+                                        <span>Generate &amp; Publish</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                </div>
+            )}
 
             {/* Stats */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
@@ -205,15 +533,11 @@ export default function AdminBlogsPage() {
                 </div>
             ) : (
                 <div className="space-y-4">
-                    <AnimatePresence>
                         {blogs.map((blog) => {
-                            const statusInfo = statusConfig[blog.status];
+                            const statusInfo = statusConfig[blog.status] || statusConfig.draft;
                             return (
-                                <motion.div
+                                <div
                                     key={blog._id}
-                                    initial={{ opacity: 0, y: 10 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0 }}
                                     className="bg-white/5 border border-white/10 rounded-xl p-5 hover:border-white/20 transition-all"
                                 >
                                     <div className="flex flex-col md:flex-row gap-4">
@@ -243,7 +567,13 @@ export default function AdminBlogsPage() {
                                                                 ⭐ Featured
                                                             </span>
                                                         )}
+                                                        {blog.isAiGenerated && (
+                                                            <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+                                                                🤖 AI Trend
+                                                            </span>
+                                                        )}
                                                         <span className="text-xs text-gray-500">{blog.category}</span>
+                                                        <span className="text-[11px] font-mono text-gray-500 hidden sm:inline">/blog/{blog.slug}</span>
                                                     </div>
                                                 </div>
 
@@ -271,7 +601,15 @@ export default function AdminBlogsPage() {
                                             </div>
 
                                         {/* Actions */}
-                                        <div className="flex md:flex-col items-center gap-2 flex-shrink-0">
+                                        <div className="flex flex-wrap md:justify-end items-center gap-2 flex-shrink-0">
+                                            <button
+                                                type="button"
+                                                onClick={() => openEditModal(blog)}
+                                                disabled={actionLoading === blog._id}
+                                                className="flex items-center gap-1.5 px-3 py-2 bg-white/[0.06] text-gray-200 border border-white/10 rounded-lg text-xs font-medium hover:bg-white/[0.12] transition-all disabled:opacity-50"
+                                            >
+                                                <Pencil size={13} /> Edit
+                                            </button>
                                             {blog.status === "pending" && (
                                                 <>
                                                     <button
@@ -290,14 +628,24 @@ export default function AdminBlogsPage() {
                                                     </button>
                                                 </>
                                             )}
+                                            {(blog.status === "draft" || blog.status === "rejected") && (
+                                                <button
+                                                    onClick={() => handleAction(blog._id, "publish")}
+                                                    disabled={actionLoading === blog._id}
+                                                    className="flex items-center gap-1.5 px-3 py-2 bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 rounded-lg text-xs font-medium hover:bg-emerald-500/25 transition-all disabled:opacity-50"
+                                                >
+                                                    <Check size={14} /> Publish
+                                                </button>
+                                            )}
                                             {blog.status === "published" && (
                                                 <>
                                                     <a
                                                         href={`/blog/${blog.slug}`}
                                                         target="_blank"
+                                                        rel="noopener noreferrer"
                                                         className="flex items-center gap-1.5 px-3 py-2 bg-blue-500/10 text-blue-400 rounded-lg text-xs font-medium hover:bg-blue-500/20 transition-all"
                                                     >
-                                                        <Eye size={14} /> View
+                                                        <ExternalLink size={13} /> View Live
                                                     </a>
                                                     <button
                                                         onClick={() => handleAction(blog._id, "toggleFeatured")}
@@ -312,7 +660,7 @@ export default function AdminBlogsPage() {
                                                     </button>
                                                     <button
                                                         onClick={() => {
-                                                            if (confirm("Unpublish this blog?")) handleAction(blog._id, "unpublish");
+                                                            if (confirm("Unpublish this blog? It will move to Drafts and disappear from /blog.")) handleAction(blog._id, "unpublish");
                                                         }}
                                                         disabled={actionLoading === blog._id}
                                                         className="flex items-center gap-1.5 px-3 py-2 bg-orange-500/10 text-orange-400 rounded-lg text-xs font-medium hover:bg-orange-500/20 transition-all disabled:opacity-50"
@@ -365,10 +713,9 @@ export default function AdminBlogsPage() {
                                             </div>
                                         </div>
                                     )}
-                                </motion.div>
+                                </div >
                             );
                         })}
-                    </AnimatePresence>
                 </div>
             )}
 
@@ -470,8 +817,14 @@ export default function AdminBlogsPage() {
                             </div>
 
                             {/* Modal Footer (Actions) */}
-                            <div className="p-6 bg-black/40 border-t border-white/10 flex items-center justify-between shrink-0">
-                                <div className="flex gap-4">
+                            <div className="p-6 bg-black/40 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                                <div className="flex flex-wrap gap-3">
+                                    <button
+                                        onClick={() => openEditModal(selectedBlog)}
+                                        className="px-5 py-2.5 bg-white/10 hover:bg-white/15 text-white rounded-xl font-bold text-sm transition-all flex items-center gap-2"
+                                    >
+                                        <Pencil size={14} /> Edit Blog
+                                    </button>
                                     {selectedBlog.status === 'pending' && (
                                         <>
                                             <button
@@ -487,6 +840,14 @@ export default function AdminBlogsPage() {
                                                 Reject
                                             </button>
                                         </>
+                                    )}
+                                    {(selectedBlog.status === 'draft' || selectedBlog.status === 'rejected') && (
+                                        <button
+                                            onClick={() => { handleAction(selectedBlog._id, "publish"); setSelectedBlog(null); }}
+                                            className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold text-sm transition-all"
+                                        >
+                                            Publish Live
+                                        </button>
                                     )}
                                     {selectedBlog.status === 'published' && (
                                          <button
@@ -504,6 +865,168 @@ export default function AdminBlogsPage() {
                                     Close Preview
                                 </button>
                             </div>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Create / Edit Blog Modal */}
+            <AnimatePresence>
+                {(isCreateMode || editingBlog) && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+                        onClick={closeFormModal}
+                    >
+                        <motion.div
+                            initial={{ scale: 0.95, opacity: 0, y: 12 }}
+                            animate={{ scale: 1, opacity: 1, y: 0 }}
+                            exit={{ scale: 0.95, opacity: 0, y: 12 }}
+                            className="bg-slate-900 border border-white/15 w-full max-w-3xl max-h-[90vh] rounded-2xl overflow-hidden shadow-2xl flex flex-col"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-black/30">
+                                <h2 className="text-lg sm:text-xl font-bold text-white">
+                                    {isCreateMode ? "Create New Blog Post" : "Edit Blog Post"}
+                                </h2>
+                                <button
+                                    type="button"
+                                    onClick={closeFormModal}
+                                    className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white"
+                                >
+                                    <X size={18} />
+                                </button>
+                            </div>
+
+                            <form onSubmit={handleSaveBlogForm} className="flex-1 overflow-y-auto p-6 space-y-4">
+                                <div>
+                                    <label className="text-xs font-medium text-gray-300 block mb-1.5">Title *</label>
+                                    <input
+                                        type="text"
+                                        required
+                                        value={formState.title}
+                                        onChange={(e) => setFormState({ ...formState, title: e.target.value })}
+                                        className="w-full h-11 px-3.5 bg-black/40 border border-white/15 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500"
+                                        placeholder="Enter SEO blog title"
+                                    />
+                                </div>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                    <div>
+                                        <label className="text-xs font-medium text-gray-300 block mb-1.5">Author Display Name</label>
+                                        <input
+                                            type="text"
+                                            value={formState.authorDisplayName}
+                                            onChange={(e) => setFormState({ ...formState, authorDisplayName: e.target.value })}
+                                            className="w-full h-11 px-3.5 bg-black/40 border border-white/15 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500"
+                                            placeholder="Mohit Sinha / Webory Skills"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="text-xs font-medium text-gray-300 block mb-1.5">Category</label>
+                                        <select
+                                            value={formState.category}
+                                            onChange={(e) => setFormState({ ...formState, category: e.target.value })}
+                                            className="w-full h-11 px-3 bg-[#0a0e13] border border-white/15 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500"
+                                        >
+                                            {["Technology", "Development", "Career", "Design", "AI", "Backend", "Frontend", "DevOps", "Mobile", "Other"].map((c) => (
+                                                <option key={c} value={c}>{c}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="text-xs font-medium text-gray-300 block mb-1.5">Status</label>
+                                        <select
+                                            value={formState.status}
+                                            onChange={(e) => setFormState({ ...formState, status: e.target.value as any })}
+                                            className="w-full h-11 px-3 bg-[#0a0e13] border border-white/15 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500"
+                                        >
+                                            <option value="published">Published (Live)</option>
+                                            <option value="draft">Draft (Hidden)</option>
+                                            <option value="pending">Pending Review</option>
+                                            <option value="rejected">Rejected</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label className="text-xs font-medium text-gray-300 block mb-1.5">Excerpt / Meta Description * (max 295 chars)</label>
+                                    <textarea
+                                        required
+                                        rows={2}
+                                        maxLength={295}
+                                        value={formState.excerpt}
+                                        onChange={(e) => setFormState({ ...formState, excerpt: e.target.value })}
+                                        className="w-full p-3 bg-black/40 border border-white/15 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500 resize-none"
+                                        placeholder="Short summary for Google Search & blog cards"
+                                    />
+                                </div>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="text-xs font-medium text-gray-300 block mb-1.5">Tags (comma separated)</label>
+                                        <input
+                                            type="text"
+                                            value={formState.tagsText}
+                                            onChange={(e) => setFormState({ ...formState, tagsText: e.target.value })}
+                                            className="w-full h-11 px-3.5 bg-black/40 border border-white/15 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500"
+                                            placeholder="MERN, Next.js, Webory Skills"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="text-xs font-medium text-gray-300 block mb-1.5">Cover Image URL (optional)</label>
+                                        <input
+                                            type="text"
+                                            value={formState.coverImage}
+                                            onChange={(e) => setFormState({ ...formState, coverImage: e.target.value })}
+                                            className="w-full h-11 px-3.5 bg-black/40 border border-white/15 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500"
+                                            placeholder="https://..."
+                                        />
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label className="text-xs font-medium text-gray-300 block mb-1.5">Key Takeaways (one bullet per line)</label>
+                                    <textarea
+                                        rows={3}
+                                        value={formState.keyTakeawaysText}
+                                        onChange={(e) => setFormState({ ...formState, keyTakeawaysText: e.target.value })}
+                                        className="w-full p-3 bg-black/40 border border-white/15 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500"
+                                        placeholder="Key point 1&#10;Key point 2"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="text-xs font-medium text-gray-300 block mb-1.5">Article HTML Content *</label>
+                                    <textarea
+                                        required
+                                        rows={9}
+                                        value={formState.content}
+                                        onChange={(e) => setFormState({ ...formState, content: e.target.value })}
+                                        className="w-full p-3 bg-black/40 border border-white/15 rounded-xl text-xs sm:text-sm font-mono text-white focus:outline-none focus:border-emerald-500"
+                                    />
+                                </div>
+
+                                <div className="pt-3 border-t border-white/10 flex justify-end gap-3">
+                                    <button
+                                        type="button"
+                                        onClick={closeFormModal}
+                                        className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 text-sm font-medium"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        disabled={editSaving}
+                                        className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold disabled:opacity-50 flex items-center gap-2"
+                                    >
+                                        {editSaving && <Loader2 size={15} className="animate-spin" />}
+                                        <span>{isCreateMode ? "Create Blog" : "Save Changes"}</span>
+                                    </button>
+                                </div>
+                            </form>
                         </motion.div>
                     </motion.div>
                 )}

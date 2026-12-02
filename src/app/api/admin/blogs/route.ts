@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import dbConnect from "@/lib/db";
 import User from "@/models/User";
 import Blog from "@/models/Blog";
 import { getDataFromToken } from "@/helpers/getDataFromToken";
+import { ensureEditorialBlogsSeeded, attachAuthorsToBlogs } from "@/lib/blog-queries";
 
 // GET: List all blogs (admin)
 export async function GET(request: NextRequest) {
@@ -29,12 +31,14 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Forbidden: Admin access required" }, { status: 403 });
     }
 
+    await ensureEditorialBlogsSeeded(userId);
+
     const { searchParams } = new URL(request.url);
     const status = searchParams.get("status");
     const category = searchParams.get("category");
     const search = searchParams.get("search");
     const page = parseInt(searchParams.get("page") || "1");
-    const limit = parseInt(searchParams.get("limit") || "20");
+    const limit = parseInt(searchParams.get("limit") || "100");
 
     const query: any = {};
     if (status && status !== "all") query.status = status;
@@ -46,10 +50,9 @@ export async function GET(request: NextRequest) {
       ];
     }
 
-    // Run blogs query and stats aggregation in parallel (2 queries instead of 6)
-    const [blogs, statsResult] = await Promise.all([
+    // Run blogs query and stats aggregation in parallel (without brittle Mongoose populate on legacy string authors)
+    const [rawBlogs, statsResult] = await Promise.all([
       Blog.find(query)
-        .populate("author", "firstName lastName email avatar")
         .sort({ createdAt: -1 })
         .skip((page - 1) * limit)
         .limit(limit)
@@ -72,6 +75,8 @@ export async function GET(request: NextRequest) {
         },
       ]),
     ]);
+
+    const blogs = await attachAuthorsToBlogs(rawBlogs || []);
 
     const total =
       blogs.length < limit && page === 1
@@ -96,6 +101,101 @@ export async function GET(request: NextRequest) {
     });
   } catch (error: any) {
     console.error("GET /api/admin/blogs error:", error);
+    return NextResponse.json({ error: error.message || "Internal server error" }, { status: 500 });
+  }
+}
+
+// POST: Create a new blog post as Admin
+export async function POST(request: NextRequest) {
+  try {
+    await dbConnect();
+
+    const userId = await getDataFromToken(request);
+    if (!userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const user = await User.findById(userId).select("role").lean();
+    if (!user || (user.role !== "admin" && user.role !== "superadmin")) {
+      return NextResponse.json({ error: "Forbidden: Admin access required" }, { status: 403 });
+    }
+
+    const body = await request.json();
+    const {
+      title,
+      excerpt,
+      content,
+      category = "Technology",
+      tags = [],
+      coverImage = null,
+      keyTakeaways = [],
+      authorDisplayName,
+      status = "published",
+      isFeatured = false,
+    } = body;
+
+    if (!title?.trim() || !excerpt?.trim() || !content?.trim()) {
+      return NextResponse.json(
+        { error: "Title, excerpt, and content are required" },
+        { status: 400 }
+      );
+    }
+
+    const parsedName = String(authorDisplayName || "Webory Skills").trim();
+    const parts = parsedName.split(/\s+/);
+    const customAuthor = {
+      firstName: parts[0] || "Webory",
+      lastName: parts.slice(1).join(" ") || (parts[0] === "Webory" ? "Skills" : ""),
+      avatar: null,
+      expertise: "Webory Skills Editorial",
+    };
+
+    const baseSlug = title
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, "")
+      .trim()
+      .replace(/\s+/g, "-")
+      .replace(/-+/g, "-")
+      .slice(0, 75) || `blog-${Date.now()}`;
+
+    let slug = baseSlug;
+    let counter = 1;
+    while (await Blog.exists({ slug })) {
+      slug = `${baseSlug}-${counter++}`;
+    }
+
+    const plainText = String(content).replace(/<[^>]*>/g, "");
+    const words = plainText.split(/\s+/).filter(Boolean).length;
+    const readTime = Math.max(1, Math.ceil(words / 200));
+
+    const safeStatus = status === "draft" ? "draft" : "published";
+
+    const blog = await Blog.create({
+      title: String(title).trim(),
+      slug,
+      excerpt: String(excerpt).trim().slice(0, 295),
+      content: String(content),
+      coverImage: coverImage || null,
+      category,
+      tags: Array.isArray(tags) ? tags : [],
+      keyTakeaways: Array.isArray(keyTakeaways) ? keyTakeaways : [],
+      status: safeStatus,
+      isFeatured: Boolean(isFeatured),
+      readTime,
+      author: userId,
+      customAuthor,
+      publishedAt: safeStatus === "published" ? new Date() : null,
+    });
+
+    if (safeStatus === "published") {
+      revalidatePath("/blog");
+      revalidatePath(`/blog/${blog.slug}`);
+      revalidatePath("/sitemap.xml");
+    }
+
+    return NextResponse.json({ message: "Blog created successfully", data: blog }, { status: 201 });
+  } catch (error: any) {
+    console.error("POST /api/admin/blogs error:", error);
     return NextResponse.json({ error: error.message || "Internal server error" }, { status: 500 });
   }
 }

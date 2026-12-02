@@ -292,23 +292,16 @@ export function Navbar() {
                                     </Button>
                                 </Link>
                                 <Link href="/signup">
-                                    <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-                                        <Button
-                                            variant="default"
-                                            size="sm"
-                                            className="h-8 px-3 text-xs xl:text-sm relative bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 border-0 rounded-xl shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40 transition-all duration-300 font-semibold overflow-hidden"
-                                        >
-                                            <motion.div
-                                                className="absolute top-0 bottom-0 w-8 bg-gradient-to-r from-transparent via-white/35 to-transparent skew-x-12 z-0 pointer-events-none"
-                                                animate={{ left: ["-60%", "160%"] }}
-                                                transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut", repeatDelay: 1.5 }}
-                                            />
-                                            <span className="relative z-10 flex items-center whitespace-nowrap">
-                                                <Sparkles size={13} className="mr-1 shrink-0" />
-                                                Get Started
-                                            </span>
-                                        </Button>
-                                    </motion.div>
+                                    <Button
+                                        variant="default"
+                                        size="sm"
+                                        className="group h-8 px-3.5 text-xs xl:text-sm bg-gradient-to-b from-blue-500 to-blue-600 hover:from-blue-400 hover:to-blue-500 text-white border border-blue-400/35 rounded-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_10px_-2px_rgba(37,99,235,0.5)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_4px_14px_-2px_rgba(59,130,246,0.65)] font-semibold transition-all duration-200 active:scale-[0.97]"
+                                    >
+                                        <span className="flex items-center whitespace-nowrap">
+                                            Get Started
+                                            <ArrowRight size={13} className="ml-1.5 text-blue-100 group-hover:translate-x-0.5 transition-transform duration-200 shrink-0" />
+                                        </span>
+                                    </Button>
                                 </Link>
                             </div>
                         )}
@@ -507,9 +500,9 @@ export function Navbar() {
                                                 </Button>
                                             </Link>
                                             <Link href="/signup" onClick={() => setIsOpen(false)} className="flex-1">
-                                                <Button variant="default" className="w-full bg-gradient-to-r from-blue-600 to-purple-600 border-0 rounded-xl shadow-lg shadow-blue-500/20 font-semibold text-xs h-10">
-                                                    <Sparkles size={14} className="mr-1" />
+                                                <Button variant="default" className="group w-full bg-gradient-to-b from-blue-500 to-blue-600 hover:from-blue-400 hover:to-blue-500 text-white border border-blue-400/35 rounded-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_10px_-2px_rgba(37,99,235,0.45)] font-semibold text-xs h-10 transition-all duration-200 active:scale-[0.98]">
                                                     Get Started
+                                                    <ArrowRight size={14} className="ml-1.5 text-blue-100 group-hover:translate-x-0.5 transition-transform duration-200" />
                                                 </Button>
                                             </Link>
                                         </div>

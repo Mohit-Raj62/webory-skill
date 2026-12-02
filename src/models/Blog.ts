@@ -30,6 +30,13 @@ const BlogSchema = new Schema(
       ref: "User",
       required: true,
     },
+    customAuthor: {
+      firstName: { type: String, default: null },
+      lastName: { type: String, default: null },
+      avatar: { type: String, default: null },
+      bio: { type: String, default: null },
+      expertise: { type: String, default: null },
+    },
     category: {
       type: String,
       enum: [
@@ -63,6 +70,27 @@ const BlogSchema = new Schema(
       type: Boolean,
       default: false,
     },
+    isAiGenerated: {
+      type: Boolean,
+      default: false,
+    },
+    trendSource: {
+      type: String,
+      default: null,
+    },
+    keyTakeaways: {
+      type: [String],
+      default: [],
+    },
+    faqs: {
+      type: [
+        {
+          q: { type: String, required: true },
+          a: { type: String, required: true },
+        },
+      ],
+      default: [],
+    },
     readTime: {
       type: Number,
       default: 1,
@@ -80,6 +108,11 @@ const BlogSchema = new Schema(
 // Index for efficient queries
 BlogSchema.index({ author: 1, status: 1 });
 BlogSchema.index({ status: 1, publishedAt: -1 });
+
+// Invalidate stale cached model during Next.js hot reloads when new fields are added
+if (models.Blog && !models.Blog.schema.path("customAuthor.firstName")) {
+  delete models.Blog;
+}
 
 const Blog = models.Blog || model("Blog", BlogSchema);
 
