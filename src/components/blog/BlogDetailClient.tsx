@@ -135,7 +135,7 @@ export function BlogDetailClient({ blog, related }: BlogDetailClientProps) {
                                 )}
                             </div>
                         </div>
-                        <div className="flex items-center gap-4 text-zinc-400 text-xs sm:text-sm">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-zinc-400 text-xs sm:text-sm">
                             <span className="flex items-center gap-1.5">
                                 <Calendar size={14} className="text-emerald-400" />
                                 {new Date(blog.publishedAt).toLocaleDateString("en-IN", {
@@ -246,16 +246,16 @@ export function BlogDetailClient({ blog, related }: BlogDetailClientProps) {
                             Explore our practical courses, virtual internships with College NOCs, or 1:1 mentorship.
                         </p>
                     </div>
-                    <div className="flex flex-wrap gap-2.5 shrink-0">
+                    <div className="flex flex-col min-[380px]:flex-row flex-wrap gap-2.5 w-full md:w-auto shrink-0">
                         <Link
                             href="/internships"
-                            className="px-4 py-2.5 rounded-xl bg-gradient-to-b from-green-500 to-emerald-600 hover:from-green-400 hover:to-emerald-500 text-white text-xs sm:text-sm font-semibold border border-emerald-400/35 shadow-sm transition-all"
+                            className="w-full sm:w-auto text-center px-4 py-2.5 rounded-xl bg-gradient-to-b from-green-500 to-emerald-600 hover:from-green-400 hover:to-emerald-500 text-white text-xs sm:text-sm font-semibold border border-emerald-400/35 shadow-sm transition-all"
                         >
                             Apply for Internship
                         </Link>
                         <Link
                             href="/mentorship"
-                            className="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 text-xs sm:text-sm font-medium border border-white/10 transition-colors"
+                            className="w-full sm:w-auto text-center px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 text-xs sm:text-sm font-medium border border-white/10 transition-colors"
                         >
                             1:1 Mentorship
                         </Link>
@@ -266,7 +266,7 @@ export function BlogDetailClient({ blog, related }: BlogDetailClientProps) {
                 {related.length > 0 && (
                     <div className="mt-14 pt-8 border-t border-white/[0.08]">
                         <h2 className="text-xl sm:text-2xl font-bold text-white mb-6">More From Webory Skills Blog</h2>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                             {related.map((post) => (
                                 <Link
                                     key={post._id}

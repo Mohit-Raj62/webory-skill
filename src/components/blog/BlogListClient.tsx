@@ -83,7 +83,7 @@ export function BlogListClient({ initialBlogs, categories }: BlogListClientProps
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             aria-label="Search Webory Skills blog articles"
-                            className="w-full h-12 sm:h-13 pl-11 pr-10 bg-[#0b0e14] border border-white/10 rounded-xl text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15 text-base sm:text-sm transition-all"
+                            className="w-full h-12 pl-11 pr-10 bg-[#0b0e14] border border-white/10 rounded-xl text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15 text-base sm:text-sm transition-all"
                         />
                         {searchQuery && (
                             <button
@@ -282,7 +282,7 @@ export function BlogListClient({ initialBlogs, categories }: BlogListClientProps
                                             {blog.excerpt}
                                         </p>
 
-                                        <div className="flex items-center justify-between mt-auto pt-4 border-t border-white/[0.07]">
+                                        <div className="flex flex-wrap items-center justify-between gap-2 mt-auto pt-4 border-t border-white/[0.07]">
                                             <div className="flex items-center text-zinc-300 text-xs sm:text-sm gap-2 min-w-0">
                                                 {blog.author?.avatar ? (
                                                     <img

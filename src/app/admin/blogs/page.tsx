@@ -313,11 +313,11 @@ export default function AdminBlogsPage() {
     };
 
     return (
-        <div className="p-6 md:p-8 max-w-7xl mx-auto w-full">
+        <div className="p-4 sm:p-6 md:p-8 max-w-7xl mx-auto w-full">
             {/* Header */}
             <div className="mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-white">Blog Management</h1>
+                    <h1 className="text-2xl sm:text-3xl font-bold text-white">Blog Management</h1>
                     <p className="text-gray-400 mt-1">Review, approve, or auto-generate trending SEO &amp; GEO articles</p>
                 </div>
 
