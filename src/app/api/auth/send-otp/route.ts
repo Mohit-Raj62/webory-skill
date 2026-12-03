@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
-import User from "@/models/User";
 import crypto from "crypto";
 import { sendEmail, emailTemplates } from "@/lib/mail";
+import { pickPrimaryEmailUser } from "@/lib/auth-lookup";
 
 export async function POST(req: Request) {
   try {
@@ -16,12 +16,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // Find user by email (trimmed & case-insensitive)
-    const cleanEmail = String(email).trim();
-    const escapedEmail = cleanEmail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const user = await User.findOne({
-      email: { $regex: new RegExp(`^${escapedEmail}$`, "i") },
-    });
+    const user = await pickPrimaryEmailUser(String(email));
     if (!user) {
       return NextResponse.json(
         { error: "No account found with this email" },

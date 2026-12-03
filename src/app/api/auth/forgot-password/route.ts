@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import dbConnect from "@/lib/db";
-import User from "@/models/User";
 import { sendEmail, emailTemplates } from "@/lib/mail";
+import { pickPrimaryEmailUser } from "@/lib/auth-lookup";
 
 export async function POST(req: Request) {
   try {
@@ -13,10 +13,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Email is required" }, { status: 400 });
     }
 
-    // Case insensitive search
-    const user = await User.findOne({
-      email: { $regex: new RegExp(`^${email}$`, "i") },
-    });
+    const user = await pickPrimaryEmailUser(String(email));
 
     // Always return success to prevent email enumeration
     // Even if user doesn't exist, we return success

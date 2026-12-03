@@ -7,10 +7,7 @@ import User from "@/models/User";
 import EmployeeVerification from "@/models/EmployeeVerification";
 import Settings from "@/models/Settings";
 import crypto from "crypto";
-
-function escapeRegex(str: string) {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
+import { escapeRegex, findEmailCandidates } from "@/lib/auth-lookup";
 
 export async function POST(req: Request) {
   try {
@@ -25,37 +22,69 @@ export async function POST(req: Request) {
       );
     }
 
-    let user = null;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let user: any = null;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let candidates: any[] = [];
+
     if (loginInput.includes("@")) {
-      user = await User.findOne({
-        email: { $regex: new RegExp(`^${escapeRegex(loginInput)}$`, "i") },
-      }).select("+password");
+      candidates = await findEmailCandidates(loginInput, true);
+      for (const candidate of candidates) {
+        if (
+          typeof candidate.password === "string" &&
+          candidate.password.length > 0 &&
+          (await bcrypt.compare(password, candidate.password))
+        ) {
+          user = candidate;
+          break;
+        }
+      }
     } else {
       // Lookup by Employee / Intern ID in User.workProfile.employeeCode or EmployeeVerification.employeeId
       const codeRegex = new RegExp(`^${escapeRegex(loginInput)}$`, "i");
-      user = await User.findOne({ "workProfile.employeeCode": codeRegex }).select("+password");
+      const matched = await User.findOne({ "workProfile.employeeCode": codeRegex }).select("+password");
 
-      if (!user) {
+      if (matched) {
+        candidates = [matched];
+      } else {
         const empVerification = await EmployeeVerification.findOne({
           employeeId: codeRegex,
         })
           .select("userId")
           .lean();
         if (empVerification?.userId) {
-          user = await User.findById(empVerification.userId).select("+password");
+          const fallbackUser = await User.findById(empVerification.userId).select("+password");
+          if (fallbackUser) candidates = [fallbackUser];
         }
+      }
+
+      if (
+        candidates[0] &&
+        typeof candidates[0].password === "string" &&
+        candidates[0].password.length > 0 &&
+        (await bcrypt.compare(password, candidates[0].password))
+      ) {
+        user = candidates[0];
       }
     }
 
     if (!user) {
-      return NextResponse.json(
-        { error: "Invalid credentials" },
-        { status: 401 },
-      );
-    }
+      const primary = candidates[0];
+      if (
+        primary &&
+        primary.oauthProvider &&
+        (!primary.password || !String(primary.password).startsWith("$2"))
+      ) {
+        const providerLabel =
+          primary.oauthProvider.charAt(0).toUpperCase() + primary.oauthProvider.slice(1);
+        return NextResponse.json(
+          {
+            error: `This account uses ${providerLabel} sign-in. Please continue with ${providerLabel}, use OTP Login, or click Forgot Password to set a password.`,
+          },
+          { status: 401 },
+        );
+      }
 
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
       return NextResponse.json(
         { error: "Invalid credentials" },
         { status: 401 },

@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
 import dbConnect from "@/lib/db";
-import User from "@/models/User";
 import crypto from "crypto";
+import { findEmailCandidates } from "@/lib/auth-lookup";
 
 const MAX_OTP_ATTEMPTS = 5;
 
@@ -18,12 +18,12 @@ export async function POST(req: Request) {
       );
     }
 
-    // Find user by email (trimmed & case-insensitive)
-    const cleanEmail = String(email).trim();
-    const escapedEmail = cleanEmail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const user = await User.findOne({
-      email: { $regex: new RegExp(`^${escapedEmail}$`, "i") },
-    });
+    const candidates = await findEmailCandidates(String(email), false);
+    const user =
+      candidates.find((c) => c.loginOtp === otp) ||
+      candidates.find((c) => Boolean(c.loginOtp)) ||
+      candidates[0] ||
+      null;
     if (!user) {
       return NextResponse.json(
         { error: "Invalid credentials" },
