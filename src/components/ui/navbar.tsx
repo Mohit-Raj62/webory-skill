@@ -431,6 +431,9 @@ export function Navbar() {
                                     <MobileNavLink href="/internships" icon={Briefcase} onClick={() => setIsOpen(false)} index={1}>
                                         Internships
                                     </MobileNavLink>
+                                    <MobileNavLink href="/work-os" icon={Monitor} badge="MNC" onClick={() => setIsOpen(false)} index={2}>
+                                        Workforce OS
+                                    </MobileNavLink>
                                     {(examsEnabled || (user && (user.role === 'admin' || user.role === 'superadmin'))) && (
                                         <MobileNavLink href="/exams" icon={CheckSquare} badge="LIVE" onClick={() => setIsOpen(false)} index={2}>
                                             Exams &amp; Tests

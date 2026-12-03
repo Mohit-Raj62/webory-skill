@@ -4,22 +4,49 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import dbConnect from "@/lib/db";
 import User from "@/models/User";
+import EmployeeVerification from "@/models/EmployeeVerification";
 import Settings from "@/models/Settings";
 import crypto from "crypto";
+
+function escapeRegex(str: string) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
 
 export async function POST(req: Request) {
   try {
     await dbConnect();
-    const { email, password } = await req.json();
+    const { email, identifier, password } = await req.json();
+    const loginInput = String(identifier || email || "").trim();
 
-    if (!email || !password) {
+    if (!loginInput || !password) {
       return NextResponse.json(
-        { error: "Missing email or password" },
+        { error: "Missing Email / Employee ID or password" },
         { status: 400 },
       );
     }
 
-    const user = await User.findOne({ email }).select("+password");
+    let user = null;
+    if (loginInput.includes("@")) {
+      user = await User.findOne({
+        email: { $regex: new RegExp(`^${escapeRegex(loginInput)}$`, "i") },
+      }).select("+password");
+    } else {
+      // Lookup by Employee / Intern ID in User.workProfile.employeeCode or EmployeeVerification.employeeId
+      const codeRegex = new RegExp(`^${escapeRegex(loginInput)}$`, "i");
+      user = await User.findOne({ "workProfile.employeeCode": codeRegex }).select("+password");
+
+      if (!user) {
+        const empVerification = await EmployeeVerification.findOne({
+          employeeId: codeRegex,
+        })
+          .select("userId")
+          .lean();
+        if (empVerification?.userId) {
+          user = await User.findById(empVerification.userId).select("+password");
+        }
+      }
+    }
+
     if (!user) {
       return NextResponse.json(
         { error: "Invalid credentials" },
@@ -129,6 +156,7 @@ export async function POST(req: Request) {
           name: user.firstName,
           email: user.email,
           role: user.role,
+          employeeCode: user.workProfile?.employeeCode || null,
         },
       },
       { status: 200 },

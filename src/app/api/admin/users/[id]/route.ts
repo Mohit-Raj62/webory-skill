@@ -126,9 +126,9 @@ export async function PATCH(
     }
 
     const { id } = await params;
-    const { role } = await req.json();
+    const { role, workProfile } = await req.json();
 
-    if (!["student", "teacher", "admin", "superadmin"].includes(role)) {
+    if (!["student", "teacher", "admin", "superadmin", "intern", "employee", "manager"].includes(role)) {
       return NextResponse.json({ error: "Invalid role" }, { status: 400 });
     }
 
@@ -164,9 +164,17 @@ export async function PATCH(
       );
     }
 
+    const updateFields: Record<string, any> = { role };
+    if (workProfile && typeof workProfile === "object") {
+      if (workProfile.department) updateFields["workProfile.department"] = workProfile.department;
+      if (workProfile.designation !== undefined) updateFields["workProfile.designation"] = workProfile.designation;
+      if (workProfile.employmentType) updateFields["workProfile.employmentType"] = workProfile.employmentType;
+      if (workProfile.employeeCode !== undefined) updateFields["workProfile.employeeCode"] = workProfile.employeeCode;
+    }
+
     const user = await User.findByIdAndUpdate(
       id,
-      { role },
+      { $set: updateFields },
       { new: true }
     ).select("-password");
 

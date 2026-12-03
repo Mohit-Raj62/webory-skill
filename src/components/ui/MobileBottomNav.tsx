@@ -128,6 +128,7 @@ export function MobileBottomNav() {
     const isRestrictedPage =
         pathname?.startsWith('/admin') ||
         pathname?.startsWith('/teacher') ||
+        pathname?.startsWith('/work-os') ||
         pathname?.includes('/take');
 
     useEffect(() => {

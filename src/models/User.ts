@@ -25,8 +25,32 @@ const UserSchema = new Schema({
   },
   role: {
     type: String,
-    enum: ["student", "admin", "teacher", "superadmin"],
+    enum: ["student", "admin", "teacher", "superadmin", "intern", "employee", "manager"],
     default: "student",
+  },
+  workProfile: {
+    department: {
+      type: String,
+      enum: ["Tech", "Design", "Marketing", "Sales", "HR", "Operations", "Content", "Support", "Finance", "General"],
+      default: "General",
+    },
+    designation: { type: String, default: "" },
+    employeeCode: { type: String, default: null },
+    employmentType: {
+      type: String,
+      enum: ["full_time", "part_time", "intern", "contract"],
+      default: "intern",
+    },
+    shiftStart: { type: String, default: "10:00" },
+    shiftEnd: { type: String, default: "19:00" },
+    monthlyStipendOrSalary: { type: Number, default: 0 },
+    paidLeaveQuota: { type: Number, default: 2 },
+    reportingManager: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+    isWorkOSActive: { type: Boolean, default: true },
   },
   bio: {
     type: String,
@@ -235,6 +259,7 @@ const UserSchema = new Schema({
 UserSchema.index({ role: 1 });
 UserSchema.index({ xp: -1 });
 UserSchema.index({ createdAt: -1 });
+UserSchema.index({ "workProfile.employeeCode": 1 }, { sparse: true });
 
 const User = models.User || model("User", UserSchema);
 

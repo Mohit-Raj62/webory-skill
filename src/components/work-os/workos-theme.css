@@ -1,0 +1,59 @@
+/* Webory Skills Workforce OS - Adaptive Day/Night Theme Tokens */
+.wos-root[data-wos-theme="dark"] {
+  --wos-bg: #050505;
+  --wos-surface: #0a0c0f;
+  --wos-surface-2: #0e1115;
+  --wos-input: #06080a;
+  --wos-border: rgba(255, 255, 255, 0.08);
+  --wos-border-strong: rgba(255, 255, 255, 0.14);
+  --wos-hover: rgba(255, 255, 255, 0.04);
+  --wos-text: #f4f4f5;
+  --wos-muted: #a1a1aa;
+  --wos-subtle: #71717a;
+  --wos-accent-text: #34d399;
+  --wos-accent-bg: rgba(16, 185, 129, 0.12);
+  --wos-accent-border: rgba(16, 185, 129, 0.28);
+  color-scheme: dark;
+}
+
+.wos-root[data-wos-theme="light"] {
+  --wos-bg: #f4f6f8;
+  --wos-surface: #ffffff;
+  --wos-surface-2: #f8fafc;
+  --wos-input: #f1f5f9;
+  --wos-border: rgba(15, 23, 42, 0.1);
+  --wos-border-strong: rgba(15, 23, 42, 0.18);
+  --wos-hover: rgba(15, 23, 42, 0.04);
+  --wos-text: #0f172a;
+  --wos-muted: #475569;
+  --wos-subtle: #64748b;
+  --wos-accent-text: #047857;
+  --wos-accent-bg: rgba(16, 185, 129, 0.12);
+  --wos-accent-border: rgba(5, 150, 105, 0.3);
+  color-scheme: light;
+}
+
+/* Official Google CSE clean container styling */
+.wos-gcse-shell .gsc-control-cse {
+  background-color: #ffffff !important;
+  border: none !important;
+  padding: 0 !important;
+  font-family: inherit !important;
+}
+
+.wos-gcse-shell .gsc-input-box {
+  border-radius: 9999px !important;
+  border-color: #cbd5e1 !important;
+  padding: 4px 10px !important;
+}
+
+.wos-gcse-shell .gsc-search-button-v2 {
+  border-radius: 9999px !important;
+  background-color: #059669 !important;
+  border-color: #059669 !important;
+  padding: 9px 18px !important;
+}
+
+.wos-gcse-shell .gsc-search-button-v2:hover {
+  background-color: #10b981 !important;
+}

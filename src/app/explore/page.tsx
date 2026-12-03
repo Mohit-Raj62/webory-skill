@@ -116,6 +116,7 @@ const MENU_RAIL_CATEGORIES: Category[] = [
             { label: "AI COPILOT", href: "/ai-weboryskills", icon: Bot, badge: "24/7", description: "Personal AI Mentor & interactive career roadmap", verified: true },
             { label: "AI NEXUS", href: "/ai-prep", icon: BrainCircuit, badge: "PRO", description: "Adaptive AI interview practice & skill evaluation", verified: true },
             { label: "DEVLAB IDE", href: "/playground", icon: Code2, badge: "LIVE", description: "In-browser multi-language compiler & code runner", verified: true },
+            { label: "WORKFORCE OS", href: "/work-os", icon: Briefcase, badge: "MNC", description: "Employee & intern virtual workplace with live shifts & Google search", verified: true },
             { label: "WEBORY OS", href: "/simulator", icon: Monitor, badge: "STABLE", description: "Terminal-based virtual OS environment" },
             { label: "LOGICROOM 3D", href: "/viz", icon: Orbit, badge: "3D", description: "Interactive 3D code & data structure visualizer", verified: true },
             { label: "RESUME AI", href: "/resume-checker", icon: FileText, badge: "NEURAL", description: "AI-powered resume verification & ATS score", verified: true },
