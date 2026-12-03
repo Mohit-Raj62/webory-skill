@@ -161,52 +161,95 @@ async function generateBlogWithAI(prompt: string): Promise<{
     payload: GeneratedBlogPayload;
     provider: "gemini" | "groq";
 }> {
-    if (process.env.GEMINI_API_KEY) {
-        try {
-            const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-            const model = genAI.getGenerativeModel({
-                model: "gemini-2.5-flash",
-                generationConfig: {
-                    responseMimeType: "application/json",
-                    temperature: 0.65,
-                },
-            });
+    const errors: string[] = [];
 
-            const result = await model.generateContent(prompt);
-            const text = result.response.text();
-            const parsed = extractJsonObject(text);
-            if (parsed?.title && parsed?.content && parsed?.excerpt) {
-                return { payload: parsed, provider: "gemini" };
+    if (process.env.GEMINI_API_KEY) {
+        const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+        const geminiModels = Array.from(
+            new Set(
+                [
+                    process.env.GEMINI_MODEL,
+                    "gemini-2.5-flash",
+                    "gemini-2.0-flash",
+                    "gemini-1.5-flash",
+                ].filter(Boolean) as string[]
+            )
+        );
+
+        for (const modelName of geminiModels) {
+            try {
+                const model = genAI.getGenerativeModel({
+                    model: modelName,
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        temperature: 0.65,
+                    },
+                });
+
+                const result = await model.generateContent(prompt);
+                const text = result.response.text();
+                const parsed = extractJsonObject(text);
+                if (parsed?.title && parsed?.content && parsed?.excerpt) {
+                    return { payload: parsed, provider: "gemini" };
+                }
+                errors.push(`Gemini (${modelName}): invalid JSON payload`);
+            } catch (err: unknown) {
+                const msg = err instanceof Error ? err.message : String(err);
+                console.warn(`Gemini blog model ${modelName} failed:`, msg);
+                errors.push(`Gemini (${modelName}): ${msg}`);
             }
-        } catch (err) {
-            console.warn("Gemini blog generation failed, trying Groq fallback:", err);
         }
     }
 
     if (process.env.GROQ_API_KEY) {
         const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
-        const completion = await groq.chat.completions.create({
-            model: "llama-3.3-70b-versatile",
-            temperature: 0.65,
-            response_format: { type: "json_object" },
-            messages: [
-                {
-                    role: "system",
-                    content:
-                        "You are the Lead Technical Editor for Webory Skills (an MSME-recognized Indian EdTech platform). Always output valid JSON matching the requested schema.",
-                },
-                { role: "user", content: prompt },
-            ],
-        });
+        const groqModels = Array.from(
+            new Set(
+                [
+                    process.env.GROQ_MODEL,
+                    "openai/gpt-oss-120b",
+                    "openai/gpt-oss-20b",
+                    "llama-3.1-8b-instant",
+                    "llama-3.3-70b-versatile",
+                    "qwen/qwen3.8-27b",
+                ].filter(Boolean) as string[]
+            )
+        );
 
-        const raw = completion.choices[0]?.message?.content || "";
-        const parsed = extractJsonObject(raw);
-        if (parsed?.title && parsed?.content && parsed?.excerpt) {
-            return { payload: parsed, provider: "groq" };
+        for (const modelName of groqModels) {
+            try {
+                const completion = await groq.chat.completions.create({
+                    model: modelName,
+                    temperature: 0.65,
+                    max_tokens: 4096,
+                    response_format: { type: "json_object" },
+                    messages: [
+                        {
+                            role: "system",
+                            content:
+                                "You are the Lead Technical Editor for Webory Skills (an MSME-recognized Indian EdTech platform). Always output valid JSON matching the requested schema.",
+                        },
+                        { role: "user", content: prompt },
+                    ],
+                });
+
+                const raw = completion.choices[0]?.message?.content || "";
+                const parsed = extractJsonObject(raw);
+                if (parsed?.title && parsed?.content && parsed?.excerpt) {
+                    return { payload: parsed, provider: "groq" };
+                }
+                errors.push(`Groq (${modelName}): invalid JSON payload`);
+            } catch (err: unknown) {
+                const msg = err instanceof Error ? err.message : String(err);
+                console.warn(`Groq blog model ${modelName} failed:`, msg);
+                errors.push(`Groq (${modelName}): ${msg}`);
+            }
         }
     }
 
-    throw new Error("AI blog generation failed: no valid response from Gemini or Groq.");
+    throw new Error(
+        `AI blog generation failed across configured models. ${errors.slice(-2).join(" | ")}`
+    );
 }
 
 export interface GenerateBlogOptions {
