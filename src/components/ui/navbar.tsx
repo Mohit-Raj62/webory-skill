@@ -16,16 +16,12 @@ import {
     Bot, 
     Orbit, 
     ArrowRight, 
-    Trophy, 
     CheckSquare,
-    Video,
     Monitor,
     BookOpen,
-    MessagesSquare,
     ShieldCheck,
     LayoutGrid,
-    Compass,
-    HelpCircle
+    Compass
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/components/auth/session-provider";
@@ -74,25 +70,26 @@ const MobileNavLink = ({ href, children, onClick, badge, icon: Icon, index }: {
     index: number;
 }) => (
     <motion.div
-        initial={{ opacity: 0, x: -16 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: index * 0.04, duration: 0.25 }}
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: Math.min(index * 0.02, 0.18), duration: 0.2 }}
+        className="min-w-0"
     >
         <Link
             href={href}
             onClick={onClick}
-            className="flex items-center justify-between py-2.5 px-3.5 rounded-xl text-gray-300 hover:text-white hover:bg-white/5 active:bg-white/10 active:scale-[0.98] transition-all duration-200 group border border-transparent hover:border-white/5"
+            className="flex items-center justify-between gap-1.5 py-2 px-2.5 rounded-xl bg-white/[0.03] text-gray-300 hover:text-white hover:bg-white/[0.07] active:bg-white/10 active:scale-[0.98] transition-all duration-200 group border border-white/[0.07] hover:border-blue-500/30 min-w-0 h-full"
         >
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 min-w-0">
                 {Icon && (
-                    <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center group-hover:border-blue-500/30 group-hover:bg-blue-500/10 group-active:border-blue-500/50 transition-all shrink-0">
-                        <Icon size={15} className="text-gray-400 group-hover:text-blue-400 transition-colors" />
+                    <div className="w-7 h-7 rounded-lg bg-white/[0.06] border border-white/10 flex items-center justify-center group-hover:border-blue-500/30 group-hover:bg-blue-500/10 group-active:border-blue-500/50 transition-all shrink-0">
+                        <Icon size={14} className="text-gray-400 group-hover:text-blue-400 transition-colors" />
                     </div>
                 )}
-                <span className="text-sm font-medium">{children}</span>
+                <span className="text-xs font-medium truncate">{children}</span>
             </div>
             {badge && (
-                <span className="text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full shrink-0">
+                <span className="text-[8px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-1.5 py-0.5 rounded-full shrink-0 leading-none">
                     {badge}
                 </span>
             )}
@@ -181,12 +178,37 @@ export function Navbar() {
         }
     }, [announcement.enabled, announcement.text, isAnnouncementVisible]);
 
+    useEffect(() => {
+        if (isOpen && !isStandalone) {
+            document.body.classList.add("mobile-menu-open");
+        } else {
+            document.body.classList.remove("mobile-menu-open");
+        }
+        return () => {
+            document.body.classList.remove("mobile-menu-open");
+        };
+    }, [isOpen, isStandalone]);
+
     return (
         <>
+            <AnimatePresence>
+                {isOpen && !isStandalone && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                        onClick={() => setIsOpen(false)}
+                        className="fixed inset-0 z-[998] bg-black/60 backdrop-blur-[2px] min-[990px]:hidden"
+                        aria-hidden="true"
+                    />
+                )}
+            </AnimatePresence>
+
             <nav
-                className={`fixed top-0 w-full z-50 pt-safe transition-all duration-500 flex flex-col ${
-                    scrolled
-                        ? "bg-black/70 backdrop-blur-2xl border-b border-white/[0.08] shadow-lg shadow-black/20"
+                className={`fixed top-0 w-full ${isOpen ? "z-[1000]" : "z-50"} pt-safe transition-all duration-500 flex flex-col ${
+                    scrolled || isOpen
+                        ? "bg-black/80 backdrop-blur-2xl border-b border-white/[0.08] shadow-lg shadow-black/20"
                         : "bg-black/20 backdrop-blur-xl border-b border-white/[0.04]"
                 }`}
             >
@@ -348,161 +370,155 @@ export function Navbar() {
                     </div>
                 </div>
 
-                {/* Mobile Menu - Only in Browser */}
+                {/* Mobile Menu - Only in Browser (minimal before login, full modules after login) */}
                 <AnimatePresence>
                     {isOpen && !isStandalone && (
                         <motion.div
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: "auto" }}
                             exit={{ opacity: 0, height: 0 }}
-                            transition={{ duration: 0.3, ease: "easeInOut" }}
-                            className="min-[990px]:hidden max-h-[calc(100vh-4rem)] sm:max-h-[calc(100vh-4.5rem)] overflow-y-auto overscroll-contain scrollbar-hide"
+                            transition={{ duration: 0.25, ease: "easeInOut" }}
+                            className="min-[990px]:hidden max-h-[calc(100dvh-4.25rem)] overflow-y-auto overscroll-contain scrollbar-hide"
                         >
-                            <div className="bg-[#050814]/95 backdrop-blur-2xl border-t border-white/[0.08] px-3.5 sm:px-5 py-3.5 sm:py-5 space-y-2 sm:space-y-3 shadow-2xl pb-6">
-                                {/* Centered Explore Link - Quick Access to All Features */}
-                                <div className="flex justify-center pb-0.5">
+                            <div className="bg-[#050814]/95 backdrop-blur-2xl border-t border-b border-white/[0.08] rounded-b-2xl px-3.5 sm:px-5 py-3 space-y-2.5 shadow-2xl">
+                                {/* Quick Access Header Row: Explore (logged-in) + AI Copilot */}
+                                <div className="space-y-2">
+                                    {user && (
+                                        <Link 
+                                            href="/explore" 
+                                            onClick={() => setIsOpen(false)}
+                                            className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-gradient-to-r from-blue-600/20 to-purple-600/20 border border-blue-500/30 text-white shadow-md shadow-blue-500/10 active:scale-[0.98] transition-all"
+                                        >
+                                            <Orbit size={15} className="text-blue-400" />
+                                            <span className="text-[11px] font-black uppercase tracking-[0.16em] italic">Explore <span className="text-blue-400 font-black">All Modules</span></span>
+                                        </Link>
+                                    )}
+
                                     <Link 
-                                        href="/explore" 
+                                        href={user ? "/ai-weboryskills" : "/signup"} 
                                         onClick={() => setIsOpen(false)}
-                                        className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl bg-gradient-to-r from-blue-600/20 to-purple-600/20 border border-blue-500/30 text-white shadow-lg shadow-blue-500/10 active:scale-[0.98] transition-all"
+                                        className="flex items-center justify-between p-2.5 rounded-xl bg-gradient-to-r from-purple-500/20 via-blue-500/15 to-emerald-500/20 border border-purple-500/35 text-white shadow-md active:scale-[0.98] transition-all"
                                     >
-                                        <Orbit size={16} className="text-blue-400 group-hover:animate-spin" />
-                                        <span className="text-xs font-black uppercase tracking-[0.18em] italic">Explore <span className="text-blue-400 font-black">All Modules</span></span>
+                                        <div className="flex items-center gap-2.5 min-w-0">
+                                            <div className="relative w-7 h-7 rounded-lg bg-purple-500/20 border border-purple-500/40 flex items-center justify-center shrink-0">
+                                                <Sparkles size={14} className="text-amber-300 animate-pulse" />
+                                                <span className="absolute -top-0.5 -right-0.5 flex h-2 w-2">
+                                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75" />
+                                                    <span className="relative inline-flex rounded-full h-2 w-2 bg-purple-500" />
+                                                </span>
+                                            </div>
+                                            <div className="text-left min-w-0">
+                                                <div className="flex items-center gap-1.5">
+                                                    <span className="text-xs font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-200 via-pink-200 to-amber-200">
+                                                        AI Copilot
+                                                    </span>
+                                                    <span className="text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 leading-none">
+                                                        NEW
+                                                    </span>
+                                                </div>
+                                                <p className="text-[10px] text-gray-400 leading-tight truncate">Interactive AI Roadmap &amp; 24/7 Mentor</p>
+                                            </div>
+                                        </div>
+                                        <ArrowRight size={14} className="text-purple-300 shrink-0" />
                                     </Link>
                                 </div>
 
-                                {/* Animated AI Copilot Feature Card for Mobile */}
-                                <Link 
-                                    href={user ? "/ai-weboryskills" : "/signup"} 
-                                    onClick={() => setIsOpen(false)}
-                                    className="flex items-center justify-between p-2.5 sm:p-3 rounded-2xl bg-gradient-to-r from-purple-500/20 via-blue-500/15 to-emerald-500/20 border border-purple-500/35 text-white shadow-md active:scale-[0.98] transition-all"
-                                >
-                                    <div className="flex items-center gap-2.5">
-                                        <div className="relative w-8 h-8 rounded-xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center shrink-0">
-                                            <Sparkles size={16} className="text-amber-300 animate-pulse" />
-                                            <span className="absolute -top-1 -right-1 flex h-2 w-2">
-                                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75" />
-                                                <span className="relative inline-flex rounded-full h-2 w-2 bg-purple-500" />
-                                            </span>
-                                        </div>
-                                        <div className="text-left">
-                                            <div className="flex items-center gap-1.5">
-                                                <span className="text-xs font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-200 via-pink-200 to-amber-200">
-                                                    AI Copilot
-                                                </span>
-                                                <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.2 rounded-full bg-emerald-500/25 text-emerald-300 border border-emerald-500/30">
-                                                    NEW
-                                                </span>
-                                            </div>
-                                            <p className="text-[10px] text-gray-400 leading-tight">Interactive AI Roadmap & 24/7 Mentor</p>
-                                        </div>
-                                    </div>
-                                    <ArrowRight size={14} className="text-purple-300 shrink-0" />
-                                </Link>
-
-                                <div className="space-y-1">
+                                {/* Compact 2-Column Navigation Grid */}
+                                <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
                                     <MobileNavLink href="/courses" icon={GraduationCap} badge="FREE" onClick={() => setIsOpen(false)} index={0}>
                                         Courses
                                     </MobileNavLink>
-                                    {(examsEnabled || (user && (user.role === 'admin' || user.role === 'superadmin'))) && (
-                                        <MobileNavLink href="/exams" icon={CheckSquare} badge="LIVE" onClick={() => setIsOpen(false)} index={1}>
-                                            Exams &amp; Tests
-                                        </MobileNavLink>
-                                    )}
-                                    <MobileNavLink href="/internships" icon={Briefcase} onClick={() => setIsOpen(false)} index={2}>
+                                    <MobileNavLink href="/internships" icon={Briefcase} onClick={() => setIsOpen(false)} index={1}>
                                         Internships
                                     </MobileNavLink>
-                                    <MobileNavLink href="/hackathons" icon={Trophy} badge="NEW" onClick={() => setIsOpen(false)} index={3}>
-                                        Hackathons
-                                    </MobileNavLink>
-                                    <MobileNavLink href="/live-classes" icon={Video} badge="LIVE" onClick={() => setIsOpen(false)} index={4}>
-                                        Live Classes
-                                    </MobileNavLink>
-                                    <MobileNavLink href="/playground" icon={Code2} onClick={() => setIsOpen(false)} index={5}>
-                                        DevLab IDE
-                                    </MobileNavLink>
-                                    <MobileNavLink href="/ai-prep" icon={BrainCircuit} badge="PRO" onClick={() => setIsOpen(false)} index={6}>
-                                        AI Nexus Prep
-                                    </MobileNavLink>
-                                    <MobileNavLink href="/simulator" icon={Monitor} onClick={() => setIsOpen(false)} index={7}>
-                                        WeboryOS
-                                    </MobileNavLink>
-                                    <MobileNavLink href="/blog" icon={BookOpen} onClick={() => setIsOpen(false)} index={8}>
-                                        Tech Blog
-                                    </MobileNavLink>
-                                    <MobileNavLink href="/mentorship" icon={MessagesSquare} onClick={() => setIsOpen(false)} index={9}>
-                                        Mentorship
-                                    </MobileNavLink>
-                                    <MobileNavLink href="/verify-certificate" icon={ShieldCheck} onClick={() => setIsOpen(false)} index={10}>
-                                        Verify Certificate
-                                    </MobileNavLink>
-                                    <MobileNavLink href="/support" icon={HelpCircle} onClick={() => setIsOpen(false)} index={11}>
-                                        Student Support
-                                    </MobileNavLink>
-
-                                    {user && (user.role === 'admin' || user.role === 'superadmin') && (
-                                        <MobileNavLink href="/admin" icon={ShieldCheck} badge="ADMIN" onClick={() => setIsOpen(false)} index={11}>
-                                            Admin Dashboard
+                                    {(examsEnabled || (user && (user.role === 'admin' || user.role === 'superadmin'))) && (
+                                        <MobileNavLink href="/exams" icon={CheckSquare} badge="LIVE" onClick={() => setIsOpen(false)} index={2}>
+                                            Exams &amp; Tests
                                         </MobileNavLink>
                                     )}
 
                                     {user && (
-                                        <motion.div
-                                            initial={{ opacity: 0, x: -16 }}
-                                            animate={{ opacity: 1, x: 0 }}
-                                            transition={{ delay: 0.25, duration: 0.25 }}
-                                        >
-                                            <button
-                                                onClick={() => { setIsFeedbackOpen(true); setIsOpen(false); }}
-                                                className="w-full flex items-center gap-3 py-2.5 px-3.5 rounded-xl text-gray-300 hover:text-white hover:bg-white/5 active:bg-white/10 active:scale-[0.98] transition-all duration-200 group border border-transparent hover:border-white/5"
+                                        <>
+                                            <MobileNavLink href="/playground" icon={Code2} onClick={() => setIsOpen(false)} index={3}>
+                                                DevLab IDE
+                                            </MobileNavLink>
+                                            <MobileNavLink href="/ai-prep" icon={BrainCircuit} badge="PRO" onClick={() => setIsOpen(false)} index={4}>
+                                                AI Nexus Prep
+                                            </MobileNavLink>
+                                            <MobileNavLink href="/simulator" icon={Monitor} onClick={() => setIsOpen(false)} index={5}>
+                                                WeboryOS
+                                            </MobileNavLink>
+                                            <MobileNavLink href="/blog" icon={BookOpen} onClick={() => setIsOpen(false)} index={6}>
+                                                Tech Blog
+                                            </MobileNavLink>
+                                            <MobileNavLink href="/verify-certificate" icon={ShieldCheck} onClick={() => setIsOpen(false)} index={7}>
+                                                Verify Cert
+                                            </MobileNavLink>
+
+                                            {(user.role === 'admin' || user.role === 'superadmin') && (
+                                                <MobileNavLink href="/admin" icon={ShieldCheck} badge="ADMIN" onClick={() => setIsOpen(false)} index={8}>
+                                                    Admin Panel
+                                                </MobileNavLink>
+                                            )}
+
+                                            <motion.div
+                                                initial={{ opacity: 0, y: 8 }}
+                                                animate={{ opacity: 1, y: 0 }}
+                                                transition={{ delay: 0.16, duration: 0.2 }}
+                                                className="min-w-0"
                                             >
-                                                <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center group-hover:border-blue-500/30 group-hover:bg-blue-500/10 transition-all shrink-0">
-                                                    <MessageSquare size={15} className="text-gray-400 group-hover:text-blue-400 transition-colors" />
-                                                </div>
-                                                <span className="text-sm font-medium">Feedback</span>
-                                            </button>
-                                        </motion.div>
+                                                <button
+                                                    onClick={() => { setIsFeedbackOpen(true); setIsOpen(false); }}
+                                                    className="w-full h-full flex items-center gap-2 py-2 px-2.5 rounded-xl bg-white/[0.03] text-gray-300 hover:text-white hover:bg-white/[0.07] active:bg-white/10 active:scale-[0.98] transition-all duration-200 group border border-white/[0.07] hover:border-blue-500/30 min-w-0"
+                                                >
+                                                    <div className="w-7 h-7 rounded-lg bg-white/[0.06] border border-white/10 flex items-center justify-center group-hover:border-blue-500/30 group-hover:bg-blue-500/10 transition-all shrink-0">
+                                                        <MessageSquare size={14} className="text-gray-400 group-hover:text-blue-400 transition-colors" />
+                                                    </div>
+                                                    <span className="text-xs font-medium truncate">Feedback</span>
+                                                </button>
+                                            </motion.div>
+                                        </>
                                     )}
                                 </div>
 
-                                 {/* PWA Install for Mobile Menu */}
+                                {/* Compact PWA Install Banner */}
                                 <div onClick={() => setIsOpen(false)}>
-                                    <InstallPWA />
+                                    <InstallPWA variant="compact" />
                                 </div>
 
                                 {/* Divider */}
-                                <div className="my-1 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+                                <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 
                                 {/* Auth Section */}
                                 <motion.div
-                                    initial={{ opacity: 0, y: 10 }}
+                                    initial={{ opacity: 0, y: 8 }}
                                     animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: 0.3, duration: 0.25 }}
-                                    className="space-y-2 pt-0.5"
+                                    transition={{ delay: 0.2, duration: 0.2 }}
+                                    className="pt-0.5"
                                 >
                                     {user ? (
                                         <Link href={(user.role === 'admin' || user.role === 'superadmin') ? "/admin" : "/profile"} onClick={() => setIsOpen(false)}>
-                                            <div className="flex items-center gap-3 p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] hover:border-blue-500/30 transition-all">
-                                                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-sm font-bold text-white shadow-lg shrink-0">
+                                            <div className="flex items-center gap-2.5 p-2 rounded-xl bg-white/[0.04] border border-white/[0.08] hover:border-blue-500/30 transition-all">
+                                                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-xs font-bold text-white shadow-lg shrink-0">
                                                     {user.firstName[0]}
                                                 </div>
                                                 <div className="min-w-0">
-                                                    <p className="text-sm font-semibold text-white truncate">{user.firstName}</p>
-                                                    <p className="text-[11px] text-gray-500">{user.role === 'superadmin' ? '👑 Superadmin' : user.role === 'admin' ? '🛡️ Admin Panel' : 'View Profile'}</p>
+                                                    <p className="text-xs font-semibold text-white truncate">{user.firstName}</p>
+                                                    <p className="text-[10px] text-gray-500">{user.role === 'superadmin' ? '👑 Superadmin' : user.role === 'admin' ? '🛡️ Admin Panel' : 'View Profile'}</p>
                                                 </div>
                                             </div>
                                         </Link>
                                     ) : (
                                         <div className="flex gap-2">
                                             <Link href="/login" onClick={() => setIsOpen(false)} className="flex-1">
-                                                <Button variant="ghost" className="w-full text-gray-300 hover:text-white hover:bg-white/[0.06] rounded-xl border border-white/[0.08] text-xs h-10">
+                                                <Button variant="ghost" className="w-full text-gray-300 hover:text-white hover:bg-white/[0.06] rounded-xl border border-white/[0.08] text-xs h-9">
                                                     Log In
                                                 </Button>
                                             </Link>
                                             <Link href="/signup" onClick={() => setIsOpen(false)} className="flex-1">
-                                                <Button variant="default" className="group w-full bg-gradient-to-b from-blue-500 to-blue-600 hover:from-blue-400 hover:to-blue-500 text-white border border-blue-400/35 rounded-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_10px_-2px_rgba(37,99,235,0.45)] font-semibold text-xs h-10 transition-all duration-200 active:scale-[0.98]">
+                                                <Button variant="default" className="group w-full bg-gradient-to-b from-blue-500 to-blue-600 hover:from-blue-400 hover:to-blue-500 text-white border border-blue-400/35 rounded-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_10px_-2px_rgba(37,99,235,0.45)] font-semibold text-xs h-9 transition-all duration-200 active:scale-[0.98]">
                                                     Get Started
-                                                    <ArrowRight size={14} className="ml-1.5 text-blue-100 group-hover:translate-x-0.5 transition-transform duration-200" />
+                                                    <ArrowRight size={13} className="ml-1.5 text-blue-100 group-hover:translate-x-0.5 transition-transform duration-200" />
                                                 </Button>
                                             </Link>
                                         </div>

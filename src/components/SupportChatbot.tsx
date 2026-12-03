@@ -26,6 +26,7 @@ export default function SupportChatbot() {
   const [isLoading, setIsLoading] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [shouldShow, setShouldShow] = useState(true);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const pathname = usePathname();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -48,6 +49,21 @@ export default function SupportChatbot() {
     
     setShouldShow(!shouldHide);
   }, [pathname]);
+
+  // Hide floating chat button while mobile navigation menu is open
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.MutationObserver) return;
+
+    const syncMenuState = () => {
+      setIsMobileMenuOpen(document.body.classList.contains("mobile-menu-open"));
+    };
+
+    syncMenuState();
+    const observer = new window.MutationObserver(syncMenuState);
+    observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    return () => observer.disconnect();
+  }, []);
 
 
   // Auto-scroll to bottom when new messages arrive
@@ -147,7 +163,7 @@ export default function SupportChatbot() {
     <>
       {/* Floating Chat Button */}
       <AnimatePresence>
-        {!isOpen && (
+        {!isOpen && !isMobileMenuOpen && (
           <motion.div
             initial={{ scale: 0, opacity: 0, y: 15 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}

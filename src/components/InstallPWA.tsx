@@ -11,7 +11,7 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 interface InstallPWAProps {
-    variant?: "sidebar" | "navbar";
+    variant?: "sidebar" | "navbar" | "compact";
 }
 
 export function InstallPWA({ variant = "sidebar" }: InstallPWAProps) {
@@ -149,6 +149,37 @@ export function InstallPWA({ variant = "sidebar" }: InstallPWAProps) {
                     <Download size={13} strokeWidth={isChecking ? 1 : 3} className={isChecking ? "animate-spin" : ""} />
                     <span>{isChecking ? "..." : "Get App"}</span>
                 </button>
+            ) : variant === "compact" ? (
+                <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-gradient-to-r from-blue-600/15 to-purple-600/15 border border-blue-500/25">
+                    <div className="flex items-center gap-2 min-w-0">
+                        <div className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-blue-600/30">
+                            <Download size={13} className={isChecking ? "animate-spin" : ""} />
+                        </div>
+                        <div className="min-w-0">
+                            <p className="text-xs font-bold text-white leading-tight truncate">Webory App</p>
+                            <p className="text-[10px] text-gray-400 leading-tight truncate">Superior mobile experience</p>
+                        </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                            onClick={handleInstallClick}
+                            disabled={isChecking}
+                            className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold transition-all active:scale-95 disabled:opacity-50"
+                        >
+                            {isChecking ? "..." : (isIOS ? "Setup" : (installPrompt ? "Install" : "Get App"))}
+                        </button>
+                        <button
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                setIsVisible(false);
+                            }}
+                            aria-label="Dismiss app prompt"
+                            className="p-1 text-gray-500 hover:text-white transition-colors"
+                        >
+                            <X size={13} />
+                        </button>
+                    </div>
+                </div>
             ) : (
                 <div className="mx-3 mb-3 p-3 rounded-lg bg-gradient-to-br from-blue-600/20 to-purple-600/20 border border-blue-500/20 relative group overflow-hidden transition-all hover:border-blue-500/40">
                     <button 
