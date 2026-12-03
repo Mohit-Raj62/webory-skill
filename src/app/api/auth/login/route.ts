@@ -170,6 +170,9 @@ export async function POST(req: Request) {
       path: "/",
     });
 
+    // Clear Workforce OS gate cookie on fresh login unless explicitly verified by /work-os
+    response.cookies.delete("wos_verified");
+
     if (user.role === "admin" || user.role === "teacher") {
       const { logActivity } = await import("@/lib/logger");
       await logActivity(

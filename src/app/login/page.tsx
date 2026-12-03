@@ -84,11 +84,15 @@ function LoginContent() {
             }
 
             await refreshAuth();
+            router.refresh();
 
+            const redirectTo = searchParams.get("redirect");
             if (data.user.role === "admin" || data.user.role === "superadmin") {
                 router.push("/admin");
             } else if (data.user.role === "teacher") {
                 router.push("/teacher");
+            } else if (redirectTo && redirectTo.startsWith("/") && !redirectTo.startsWith("/work-os")) {
+                router.push(redirectTo);
             } else {
                 router.push("/profile");
             }
@@ -125,11 +129,15 @@ function LoginContent() {
             }
 
             await refreshAuth();
+            router.refresh();
 
+            const redirectTo = searchParams.get("redirect");
             if (data.user.role === "admin" || data.user.role === "superadmin") {
                 router.push("/admin");
             } else if (data.user.role === "teacher") {
                 router.push("/teacher");
+            } else if (redirectTo && redirectTo.startsWith("/") && !redirectTo.startsWith("/work-os")) {
+                router.push(redirectTo);
             } else {
                 router.push("/profile");
             }
@@ -194,11 +202,15 @@ function LoginContent() {
             }
 
             await refreshAuth();
+            router.refresh();
 
+            const redirectTo = searchParams.get("redirect");
             if (data.user.role === "admin" || data.user.role === "superadmin") {
                 router.push("/admin");
             } else if (data.user.role === "teacher") {
                 router.push("/teacher");
+            } else if (redirectTo && redirectTo.startsWith("/") && !redirectTo.startsWith("/work-os")) {
+                router.push(redirectTo);
             } else {
                 router.push("/profile");
             }

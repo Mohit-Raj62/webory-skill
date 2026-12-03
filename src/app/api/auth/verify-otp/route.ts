@@ -18,8 +18,12 @@ export async function POST(req: Request) {
       );
     }
 
-    // Find user by email
-    const user = await User.findOne({ email });
+    // Find user by email (trimmed & case-insensitive)
+    const cleanEmail = String(email).trim();
+    const escapedEmail = cleanEmail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const user = await User.findOne({
+      email: { $regex: new RegExp(`^${escapedEmail}$`, "i") },
+    });
     if (!user) {
       return NextResponse.json(
         { error: "Invalid credentials" },
@@ -119,6 +123,7 @@ export async function POST(req: Request) {
       maxAge: 60 * 60 * 24 * 7, // 7 days
       path: "/",
     });
+    response.cookies.delete("wos_verified");
 
     return response;
   } catch (error) {

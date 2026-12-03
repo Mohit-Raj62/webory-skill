@@ -98,6 +98,7 @@ export async function POST(req: Request) {
       maxAge: 60 * 60 * 24 * 7, // 7 days
       path: "/",
     });
+    response.cookies.delete("wos_verified");
 
     response.cookies.set("remember_2fa", user._id.toString(), {
       httpOnly: true,

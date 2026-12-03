@@ -43,7 +43,12 @@ export async function GET(req: NextRequest) {
 
     const memberQuery: Record<string, any> =
       scope === "all" && canManage
-        ? { role: { $in: ["intern", "employee", "manager"] } }
+        ? {
+            $or: [
+              { role: { $in: ["intern", "employee", "manager"] } },
+              { "workProfile.offboardedAt": { $ne: null } },
+            ],
+          }
         : { _id: user._id };
 
     if (scope === "all" && canManage && department !== "ALL") {

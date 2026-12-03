@@ -26,6 +26,8 @@ import {
   CalendarPlus,
   Wallet,
   Pencil,
+  UserMinus,
+  RotateCcw,
 } from "lucide-react";
 import { toast } from "sonner";
 import "./workos-theme.css";
@@ -86,6 +88,8 @@ export function WorkforceCommandCenter({ embedded = false }: { embedded?: boolea
   const [compAmount, setCompAmount] = useState("");
   const [compQuota, setCompQuota] = useState("2");
   const [savingComp, setSavingComp] = useState(false);
+  const [confirmOffboard, setConfirmOffboard] = useState<any>(null);
+  const [offboarding, setOffboarding] = useState(false);
 
   const [reviewingSub, setReviewingSub] = useState<any>(null);
   const [playbackIdx, setPlaybackIdx] = useState(0);
@@ -338,6 +342,56 @@ export function WorkforceCommandCenter({ embedded = false }: { embedded?: boolea
     URL.revokeObjectURL(url);
   };
 
+  const handleOffboardMember = async () => {
+    if (!confirmOffboard) return;
+    setOffboarding(true);
+    try {
+      const res = await fetch("/api/admin/workforce", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "offboard_member", userId: confirmOffboard._id }),
+      });
+      const json = await res.json();
+      if (res.ok) {
+        toast.success(json.message || "Removed from active Workforce (history preserved).");
+        setConfirmOffboard(null);
+        fetchCommandData();
+      } else {
+        toast.error(json.error || "Could not remove member");
+      }
+    } catch {
+      toast.error("Network error removing member");
+    } finally {
+      setOffboarding(false);
+    }
+  };
+
+  const handleReactivateMember = async (member: any) => {
+    try {
+      const res = await fetch("/api/admin/workforce", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "assign_member",
+          targetUserId: member._id,
+          role: member.workProfile?.previousWorkRole || "intern",
+          department: member.workProfile?.department || "Tech",
+          designation: member.workProfile?.designation || "Associate",
+          employeeCode: member.workProfile?.employeeCode || "",
+        }),
+      });
+      if (res.ok) {
+        toast.success(`${member.firstName} re-activated in Workforce OS!`);
+        fetchCommandData();
+      } else {
+        const json = await res.json();
+        toast.error(json.error || "Could not re-activate");
+      }
+    } catch {
+      toast.error("Failed to re-activate member");
+    }
+  };
+
   const handleLeaveDecision = async (leaveId: string, decision: "approved" | "rejected") => {
     try {
       const res = await fetch("/api/work-os/leaves", {
@@ -460,6 +514,7 @@ export function WorkforceCommandCenter({ embedded = false }: { embedded?: boolea
 
   const summary = data?.summary || {};
   const liveFloor = data?.liveFloor || [];
+  const offboardedHistory = data?.offboardedHistory || [];
   const tasks = data?.tasks || [];
   const pendingSubmissions = data?.pendingSubmissions || [];
   const candidates = data?.directoryCandidates || [];
@@ -726,6 +781,13 @@ export function WorkforceCommandCenter({ embedded = false }: { embedded?: boolea
                         className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-[var(--wos-input)] hover:bg-emerald-500/15 border border-[var(--wos-border)] hover:border-emerald-500/30 text-[11px] font-medium disabled:opacity-35 transition"
                       >
                         <Bell size={11} /> Ping
+                      </button>
+                      <button
+                        onClick={() => setConfirmOffboard(m)}
+                        className="flex items-center gap-1 px-2 py-1 rounded-md bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-600 dark:text-rose-400 text-[11px] font-medium transition"
+                        title="Remove from Workforce (preserve history)"
+                      >
+                        <UserMinus size={11} />
                       </button>
                     </div>
                   </div>
@@ -1042,42 +1104,92 @@ export function WorkforceCommandCenter({ embedded = false }: { embedded?: boolea
         </div>
       )}
 
-      {/* TAB 6: EOD & ATTENDANCE */}
+      {/* TAB 6: EOD & ATTENDANCE + OFFBOARDED HISTORY */}
       {tab === "directory" && (
-        <div className="space-y-2.5">
-          {liveFloor.map((m: any) => (
-            <div
-              key={m._id}
-              className="bg-[var(--wos-surface)] border border-[var(--wos-border)] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-            >
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold">
-                    {m.firstName} {m.lastName}
-                  </span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--wos-input)] border border-[var(--wos-border)] text-[var(--wos-muted)] uppercase">
-                    {m.role}
-                  </span>
-                  <span className="text-[10px] text-[var(--wos-subtle)]">
-                    {m.workProfile?.department}
-                  </span>
+        <div className="space-y-6">
+          <div className="space-y-2.5">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--wos-muted)]">
+              Active Team EOD Reports ({liveFloor.length})
+            </h3>
+            {liveFloor.map((m: any) => (
+              <div
+                key={m._id}
+                className="bg-[var(--wos-surface)] border border-[var(--wos-border)] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-semibold">
+                      {m.firstName} {m.lastName}
+                    </span>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--wos-input)] border border-[var(--wos-border)] text-[var(--wos-muted)] uppercase">
+                      {m.role}
+                    </span>
+                    <span className="text-[10px] text-[var(--wos-subtle)]">
+                      {m.workProfile?.department}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[var(--wos-muted)] mt-1">
+                    {m.session?.eodReport?.completedSummary
+                      ? `EOD: ${m.session.eodReport.completedSummary}`
+                      : "No EOD summary submitted today."}
+                  </p>
                 </div>
-                <p className="text-xs text-[var(--wos-muted)] mt-1">
-                  {m.session?.eodReport?.completedSummary
-                    ? `EOD: ${m.session.eodReport.completedSummary}`
-                    : "No EOD summary submitted today."}
-                </p>
+                <div className="text-xs text-right shrink-0 tabular-nums">
+                  <div className="font-semibold text-emerald-600 dark:text-emerald-400 font-mono">
+                    {formatDuration(m.session?.activeSeconds || 0)} Active
+                  </div>
+                  <div className="text-[11px] text-[var(--wos-subtle)]">
+                    Focus: {m.session?.focusScore ?? 0}%
+                  </div>
+                </div>
               </div>
-              <div className="text-xs text-right shrink-0 tabular-nums">
-                <div className="font-semibold text-emerald-600 dark:text-emerald-400 font-mono">
-                  {formatDuration(m.session?.activeSeconds || 0)} Active
+            ))}
+          </div>
+
+          {offboardedHistory.length > 0 && (
+            <div className="space-y-2.5 pt-2 border-t border-[var(--wos-border)]">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--wos-muted)]">
+                Offboarded / Past Employees &amp; Interns — History Preserved ({offboardedHistory.length})
+              </h3>
+              {offboardedHistory.map((a: any) => (
+                <div
+                  key={a._id}
+                  className="bg-[var(--wos-surface)] border border-[var(--wos-border)] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-sm font-semibold">
+                        {a.firstName} {a.lastName}
+                      </span>
+                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--wos-input)] border border-[var(--wos-border)] text-[var(--wos-muted)]">
+                        {a.workProfile?.employeeCode || "-"}
+                      </span>
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-500 border border-rose-500/20 uppercase">
+                        Former {a.workProfile?.previousWorkRole || "Member"}
+                      </span>
+                      <span className="text-[10px] text-[var(--wos-subtle)]">
+                        {a.workProfile?.department}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[var(--wos-muted)] mt-1 tabular-nums">
+                      Worked {a.historyStats?.daysWorked || 0} days •{" "}
+                      {formatDuration(a.historyStats?.activeSeconds || 0)} total active •{" "}
+                      {a.historyStats?.tasksDone || 0}/{a.historyStats?.tasksTotal || 0} tasks done
+                      {a.workProfile?.offboardedAt
+                        ? ` • Removed ${new Date(a.workProfile.offboardedAt).toLocaleDateString("en-IN")}`
+                        : ""}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => handleReactivateMember(a)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs font-semibold shrink-0"
+                  >
+                    <RotateCcw size={12} /> Re-Activate
+                  </button>
                 </div>
-                <div className="text-[11px] text-[var(--wos-subtle)]">
-                  Focus: {m.session?.focusScore ?? 0}%
-                </div>
-              </div>
+              ))}
             </div>
-          ))}
+          )}
         </div>
       )}
 
@@ -1483,6 +1595,49 @@ export function WorkforceCommandCenter({ embedded = false }: { embedded?: boolea
               {savingComp ? "Saving..." : "Save Compensation"}
             </button>
           </form>
+        </div>
+      )}
+
+      {/* MODAL: CONFIRM OFFBOARD (PRESERVES HISTORY) */}
+      {confirmOffboard && (
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[var(--wos-surface)] border border-[var(--wos-border-strong)] rounded-xl p-5 max-w-md w-full space-y-4 shadow-2xl">
+            <div className="flex items-start justify-between gap-2 border-b border-[var(--wos-border)] pb-3">
+              <div>
+                <h3 className="text-sm font-semibold text-rose-500">
+                  Remove from Active Workforce?
+                </h3>
+                <p className="text-xs text-[var(--wos-muted)] mt-0.5">
+                  {confirmOffboard.firstName} {confirmOffboard.lastName} (
+                  {confirmOffboard.workProfile?.employeeCode || confirmOffboard.role})
+                </p>
+              </div>
+              <button
+                onClick={() => setConfirmOffboard(null)}
+                className="text-xs text-[var(--wos-muted)]"
+              >
+                Close
+              </button>
+            </div>
+            <p className="text-xs text-[var(--wos-muted)] leading-relaxed">
+              This will revoke their access to <code className="text-[var(--wos-text)]">/work-os</code> and convert their account back to a normal user, while keeping <strong>all attendance logs, sprint tasks, submissions, leaves, and payroll history</strong> safely archived.
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={() => setConfirmOffboard(null)}
+                className="px-3.5 py-2 rounded-lg bg-[var(--wos-input)] border border-[var(--wos-border)] text-xs font-medium"
+              >
+                Cancel
+              </button>
+              <button
+                disabled={offboarding}
+                onClick={handleOffboardMember}
+                className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold"
+              >
+                {offboarding ? "Removing..." : "Remove & Preserve History"}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

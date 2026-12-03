@@ -16,8 +16,12 @@ export async function POST(req: Request) {
       );
     }
 
-    // Find user by email
-    const user = await User.findOne({ email });
+    // Find user by email (trimmed & case-insensitive)
+    const cleanEmail = String(email).trim();
+    const escapedEmail = cleanEmail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const user = await User.findOne({
+      email: { $regex: new RegExp(`^${escapedEmail}$`, "i") },
+    });
     if (!user) {
       return NextResponse.json(
         { error: "No account found with this email" },

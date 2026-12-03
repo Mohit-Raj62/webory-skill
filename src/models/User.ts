@@ -51,6 +51,8 @@ const UserSchema = new Schema({
       default: null,
     },
     isWorkOSActive: { type: Boolean, default: true },
+    offboardedAt: { type: Date, default: null },
+    previousWorkRole: { type: String, default: null },
   },
   bio: {
     type: String,

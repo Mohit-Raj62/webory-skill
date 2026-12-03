@@ -25,6 +25,7 @@ export async function POST(req: Request) {
     }
 
     cookieStore.delete("token");
+    cookieStore.delete("wos_verified");
     
     return NextResponse.json(
       { message: "Logged out successfully" },

@@ -26,15 +26,25 @@ export async function GET(req: NextRequest) {
     const memberQuery: Record<string, any> = {
       role: { $in: ["intern", "employee", "manager"] },
     };
+    const alumniQuery: Record<string, any> = {
+      role: "student",
+      "workProfile.offboardedAt": { $ne: null },
+    };
     if (department !== "ALL") {
       memberQuery["workProfile.department"] = department;
+      alumniQuery["workProfile.department"] = department;
     }
 
-    const [members, sessions, tasks, pendingSubmissions, allUsersForAssign] =
+    const [members, alumniMembers, sessions, tasks, pendingSubmissions, allUsersForAssign] =
       await Promise.all([
         User.find(memberQuery)
           .select("firstName lastName email role avatar xp workProfile createdAt")
           .sort({ role: 1, firstName: 1 })
+          .lean(),
+        User.find(alumniQuery)
+          .select("firstName lastName email role avatar xp workProfile createdAt")
+          .sort({ "workProfile.offboardedAt": -1 })
+          .limit(100)
           .lean(),
         WorkSession.find({ date }).lean(),
         WorkTask.find(department !== "ALL" ? { department } : {})
@@ -90,10 +100,45 @@ export async function GET(req: NextRequest) {
       activeTasks: tasks.filter((t: any) => t.status === "in_progress").length,
     };
 
+    // Gather historical session counts for offboarded alumni
+    const alumniIds = alumniMembers.map((a: any) => a._id);
+    const alumniHistoryAgg =
+      alumniIds.length > 0
+        ? await WorkSession.aggregate([
+            { $match: { userId: { $in: alumniIds } } },
+            {
+              $group: {
+                _id: "$userId",
+                totalDays: { $sum: 1 },
+                totalActiveSeconds: { $sum: "$activeSeconds" },
+              },
+            },
+          ])
+        : [];
+    const alumniStatsMap = new Map<string, any>();
+    alumniHistoryAgg.forEach((row: any) => alumniStatsMap.set(String(row._id), row));
+
+    const offboardedHistory = alumniMembers.map((a: any) => {
+      const stats = alumniStatsMap.get(String(a._id));
+      const memberTasks = tasks.filter(
+        (t: any) => String(t.assignee?._id || t.assignee) === String(a._id)
+      );
+      return {
+        ...a,
+        historyStats: {
+          daysWorked: stats?.totalDays || 0,
+          activeSeconds: stats?.totalActiveSeconds || 0,
+          tasksTotal: memberTasks.length,
+          tasksDone: memberTasks.filter((t: any) => t.status === "done").length,
+        },
+      };
+    });
+
     return NextResponse.json({
       date,
       summary,
       liveFloor,
+      offboardedHistory,
       tasks,
       pendingSubmissions,
       directoryCandidates: allUsersForAssign,
@@ -197,6 +242,7 @@ export async function POST(req: NextRequest) {
               employmentType || (role === "intern" ? "intern" : "full_time"),
             "workProfile.employeeCode": code,
             "workProfile.isWorkOSActive": true,
+            "workProfile.offboardedAt": null,
             ...(monthlyStipendOrSalary !== undefined
               ? { "workProfile.monthlyStipendOrSalary": Math.max(0, Number(monthlyStipendOrSalary) || 0) }
               : {}),
@@ -300,6 +346,58 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "User not found" }, { status: 404 });
       }
       return NextResponse.json({ success: true, user: updatedUser });
+    }
+
+    if (action === "offboard_member") {
+      const { userId: targetId } = body;
+      if (!targetId) {
+        return NextResponse.json({ error: "userId is required" }, { status: 400 });
+      }
+      if (String(targetId) === String(user._id)) {
+        return NextResponse.json(
+          { error: "You cannot remove yourself from Workforce." },
+          { status: 400 }
+        );
+      }
+
+      const target = await User.findById(targetId);
+      if (!target) {
+        return NextResponse.json({ error: "Member not found" }, { status: 404 });
+      }
+      if (target.role === "admin" || target.role === "superadmin") {
+        return NextResponse.json(
+          { error: "Admin / Superadmin accounts cannot be offboarded here." },
+          { status: 403 }
+        );
+      }
+
+      const now = new Date();
+      const updatedUser = await User.findByIdAndUpdate(
+        targetId,
+        {
+          $set: {
+            role: "student",
+            currentSessionId: null,
+            "workProfile.isWorkOSActive": false,
+            "workProfile.offboardedAt": now,
+            "workProfile.previousWorkRole": target.role,
+          },
+        },
+        { new: true }
+      ).select("-password");
+
+      // Close today's active session cleanly while preserving all WorkSession, Task, Submission & Leave history
+      const today = getISTDateString();
+      await WorkSession.findOneAndUpdate(
+        { userId: targetId, date: today, clockOut: null },
+        { $set: { status: "offline", clockOut: now } }
+      ).catch(() => {});
+
+      return NextResponse.json({
+        success: true,
+        user: updatedUser,
+        message: `${target.firstName} removed from active Workforce. All history preserved.`,
+      });
     }
 
     return NextResponse.json({ error: "Unknown action" }, { status: 400 });

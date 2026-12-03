@@ -91,6 +91,15 @@ export function middleware(request: NextRequest) {
   };
 
   if (isPublicPath && token) {
+    // Do not bounce back if redirected here due to an invalid/expired session
+    const hasRedirectParam = request.nextUrl.searchParams.has("redirect");
+    if (hasRedirectParam) {
+      const res = NextResponse.next();
+      res.cookies.delete("token");
+      res.cookies.delete("wos_verified");
+      return res;
+    }
+
     const role = getRoleFromToken(token);
     if (role === "admin" || role === "superadmin") {
       return NextResponse.redirect(new URL("/admin", request.nextUrl));
