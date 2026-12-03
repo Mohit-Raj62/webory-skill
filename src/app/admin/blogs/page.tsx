@@ -25,6 +25,9 @@ import {
     Pencil,
     Plus,
     ExternalLink,
+    Heart,
+    Users,
+    Mail,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -43,6 +46,7 @@ interface Blog {
     category: string;
     coverImage: string | null;
     readTime: number;
+    likesCount?: number;
     isFeatured: boolean;
     isAiGenerated?: boolean;
     trendSource?: string | null;
@@ -66,6 +70,16 @@ interface Stats {
     pendingCount: number;
     publishedCount: number;
     draftCount: number;
+    totalLikes?: number;
+    subscribersCount?: number;
+}
+
+interface SubscriberItem {
+    _id: string;
+    email: string;
+    name?: string;
+    source?: string;
+    createdAt: string;
 }
 
 const statusConfig: Record<string, { label: string; color: string; bg: string }> = {
@@ -77,7 +91,9 @@ const statusConfig: Record<string, { label: string; color: string; bg: string }>
 
 export default function AdminBlogsPage() {
     const [blogs, setBlogs] = useState<Blog[]>([]);
-    const [stats, setStats] = useState<Stats>({ totalBlogs: 0, pendingCount: 0, publishedCount: 0, draftCount: 0 });
+    const [stats, setStats] = useState<Stats>({ totalBlogs: 0, pendingCount: 0, publishedCount: 0, draftCount: 0, totalLikes: 0, subscribersCount: 0 });
+    const [subscribers, setSubscribers] = useState<SubscriberItem[]>([]);
+    const [showSubscribersModal, setShowSubscribersModal] = useState(false);
     const [loading, setLoading] = useState(true);
     const [statusFilter, setStatusFilter] = useState("all");
     const [searchQuery, setSearchQuery] = useState("");
@@ -261,6 +277,7 @@ export default function AdminBlogsPage() {
             if (res.ok) {
                 setBlogs(Array.isArray(data.data) ? data.data : []);
                 if (data.stats) setStats(data.stats);
+                if (Array.isArray(data.subscribers)) setSubscribers(data.subscribers);
             } else {
                 toast.error(data.error || "Failed to load blogs");
             }
@@ -454,24 +471,37 @@ export default function AdminBlogsPage() {
             )}
 
             {/* Stats */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
                 {[
-                    { label: "Total Blogs", value: stats.totalBlogs, color: "blue", icon: FileText },
-                    { label: "Pending Review", value: stats.pendingCount, color: "yellow", icon: Clock },
-                    { label: "Published", value: stats.publishedCount, color: "green", icon: Check },
-                    { label: "Drafts", value: stats.draftCount, color: "gray", icon: FileText },
+                    { label: "Total Blogs", value: stats.totalBlogs, icon: FileText },
+                    { label: "Pending Review", value: stats.pendingCount, icon: Clock },
+                    { label: "Published", value: stats.publishedCount, icon: Check },
+                    { label: "Drafts", value: stats.draftCount, icon: FileText },
+                    { label: "Total Likes", value: stats.totalLikes ?? 0, icon: Heart },
                 ].map((stat) => (
                     <div
                         key={stat.label}
                         className="bg-white/5 border border-white/10 rounded-xl p-5"
                     >
                         <div className="flex items-center justify-between">
-                            <p className="text-gray-400 text-sm">{stat.label}</p>
-                            <stat.icon size={18} className="text-gray-500" />
+                            <p className="text-gray-400 text-xs sm:text-sm">{stat.label}</p>
+                            <stat.icon size={17} className={stat.label === "Total Likes" ? "text-emerald-400" : "text-gray-500"} />
                         </div>
-                        <p className="text-3xl font-bold text-white mt-2">{stat.value}</p>
+                        <p className="text-2xl sm:text-3xl font-bold text-white mt-2">{stat.value}</p>
                     </div>
                 ))}
+                <button
+                    type="button"
+                    onClick={() => setShowSubscribersModal(true)}
+                    className="bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-500/30 rounded-xl p-5 text-left transition-all"
+                >
+                    <div className="flex items-center justify-between">
+                        <p className="text-emerald-300 text-xs sm:text-sm font-medium">Subscribers</p>
+                        <Users size={17} className="text-emerald-400" />
+                    </div>
+                    <p className="text-2xl sm:text-3xl font-bold text-white mt-2">{stats.subscribersCount ?? 0}</p>
+                    <p className="text-[11px] text-emerald-300/80 mt-1">View list →</p>
+                </button>
             </div>
 
             {/* Filters */}
@@ -581,9 +611,13 @@ export default function AdminBlogsPage() {
                                                 <p className="text-gray-400 text-sm mb-3 line-clamp-1">{blog.excerpt}</p>
 
                                                 {/* Author & Meta */}
-                                                <div className="flex items-center gap-4 text-xs text-gray-500">
+                                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
                                                     <span className="flex items-center gap-1">
                                                         <Maximize size={12} className="text-blue-400" /> View Full Blog
+                                                    </span>
+                                                    <span>•</span>
+                                                    <span className="flex items-center gap-1 text-emerald-400 font-medium">
+                                                        <Heart size={12} className="fill-emerald-400/80" /> {blog.likesCount ?? 0} Likes
                                                     </span>
                                                     <span>•</span>
                                                     <span className="flex items-center gap-1">
@@ -1027,6 +1061,80 @@ export default function AdminBlogsPage() {
                                     </button>
                                 </div>
                             </form>
+                                </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Subscribers Modal */}
+            <AnimatePresence>
+                {showSubscribersModal && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        onClick={() => setShowSubscribersModal(false)}
+                        className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+                    >
+                        <motion.div
+                            initial={{ scale: 0.96, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.96, opacity: 0 }}
+                            onClick={(e) => e.stopPropagation()}
+                            className="bg-[#0b0e14] border border-white/15 rounded-2xl w-full max-w-2xl max-h-[82vh] flex flex-col overflow-hidden"
+                        >
+                            <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+                                <div className="flex items-center gap-2.5">
+                                    <Users size={18} className="text-emerald-400" />
+                                    <h3 className="text-lg font-bold text-white">
+                                        Blog Subscribers ({stats.subscribersCount ?? subscribers.length})
+                                    </h3>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowSubscribersModal(false)}
+                                    className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10"
+                                >
+                                    <X size={18} />
+                                </button>
+                            </div>
+
+                            <div className="p-6 overflow-y-auto space-y-3">
+                                {subscribers.length === 0 ? (
+                                    <div className="text-center py-10 text-gray-400 text-sm">
+                                        No blog subscribers yet. Visitors can subscribe directly from /blog or any blog post.
+                                    </div>
+                                ) : (
+                                    subscribers.map((sub) => (
+                                        <div
+                                            key={sub._id}
+                                            className="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-xl bg-white/[0.04] border border-white/[0.08]"
+                                        >
+                                            <div className="flex items-center gap-3 min-w-0">
+                                                <div className="w-8 h-8 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                                                    <Mail size={14} />
+                                                </div>
+                                                <div className="min-w-0">
+                                                    <p className="text-sm font-medium text-white truncate">
+                                                        {sub.name || "Webory Reader"}
+                                                    </p>
+                                                    <p className="text-xs text-gray-400 truncate">{sub.email}</p>
+                                                </div>
+                                            </div>
+                                            <div className="text-right text-[11px] text-gray-500 shrink-0">
+                                                <p className="capitalize">{(sub.source || "blog_page").replace("_", " ")}</p>
+                                                <p>
+                                                    {new Date(sub.createdAt).toLocaleDateString("en-IN", {
+                                                        day: "numeric",
+                                                        month: "short",
+                                                        year: "numeric",
+                                                    })}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    ))
+                                )}
+                            </div>
                         </motion.div>
                     </motion.div>
                 )}

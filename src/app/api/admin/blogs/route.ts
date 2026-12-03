@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import dbConnect from "@/lib/db";
 import User from "@/models/User";
 import Blog from "@/models/Blog";
+import BlogSubscriber from "@/models/BlogSubscriber";
 import { getDataFromToken } from "@/helpers/getDataFromToken";
 import { ensureEditorialBlogsSeeded, attachAuthorsToBlogs } from "@/lib/blog-queries";
 
@@ -50,9 +51,10 @@ export async function GET(request: NextRequest) {
       ];
     }
 
-    // Run blogs query and stats aggregation in parallel (without brittle Mongoose populate on legacy string authors)
-    const [rawBlogs, statsResult] = await Promise.all([
+    // Run blogs query, stats aggregation, and subscriber stats in parallel
+    const [rawBlogs, statsResult, subscribersCount, subscribers] = await Promise.all([
       Blog.find(query)
+        .select("-likedBy")
         .sort({ createdAt: -1 })
         .skip((page - 1) * limit)
         .limit(limit)
@@ -71,9 +73,18 @@ export async function GET(request: NextRequest) {
             draftCount: {
               $sum: { $cond: [{ $eq: ["$status", "draft"] }, 1, 0] },
             },
+            totalLikes: {
+              $sum: { $ifNull: ["$likesCount", 0] },
+            },
           },
         },
       ]),
+      BlogSubscriber.countDocuments({ status: "active" }),
+      BlogSubscriber.find({ status: "active" })
+        .sort({ createdAt: -1 })
+        .limit(100)
+        .select("_id email name source createdAt")
+        .lean(),
     ]);
 
     const blogs = await attachAuthorsToBlogs(rawBlogs || []);
@@ -82,16 +93,21 @@ export async function GET(request: NextRequest) {
       blogs.length < limit && page === 1
         ? blogs.length
         : await Blog.countDocuments(query);
-    const stats = statsResult[0] || {
+    const baseStats = statsResult[0] || {
       totalBlogs: 0,
       pendingCount: 0,
       publishedCount: 0,
       draftCount: 0,
+      totalLikes: 0,
     };
 
     return NextResponse.json({
       data: blogs,
-      stats,
+      stats: {
+        ...baseStats,
+        subscribersCount,
+      },
+      subscribers,
       pagination: {
         total,
         page,

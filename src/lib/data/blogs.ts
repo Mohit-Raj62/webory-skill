@@ -9,6 +9,7 @@ export interface BlogPostData {
     tags: string[];
     isFeatured: boolean;
     readTime: number;
+    likesCount?: number;
     publishedAt: string;
     keyTakeaways?: string[];
     faqs?: { q: string; a: string }[];

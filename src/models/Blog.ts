@@ -95,6 +95,15 @@ const BlogSchema = new Schema(
       type: Number,
       default: 1,
     },
+    likesCount: {
+      type: Number,
+      default: 0,
+    },
+    likedBy: {
+      type: [String],
+      default: [],
+      select: false,
+    },
     publishedAt: {
       type: Date,
       default: null,
@@ -110,7 +119,11 @@ BlogSchema.index({ author: 1, status: 1 });
 BlogSchema.index({ status: 1, publishedAt: -1 });
 
 // Invalidate stale cached model during Next.js hot reloads when new fields are added
-if (models.Blog && !models.Blog.schema.path("customAuthor.firstName")) {
+if (
+  models.Blog &&
+  (!models.Blog.schema.path("customAuthor.firstName") ||
+    !models.Blog.schema.path("likesCount"))
+) {
   delete models.Blog;
 }
 

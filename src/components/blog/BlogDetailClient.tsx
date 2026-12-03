@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Navbar } from "@/components/ui/navbar";
 import { Footer } from "@/components/ui/footer";
@@ -17,6 +17,7 @@ import {
 import { toast } from "sonner";
 import type { BlogPostData } from "@/lib/data/blogs";
 import { BlogCover, WeborySkillsBrandMark } from "@/components/blog/BlogBrandElements";
+import { BlogLikeButton, BlogSubscribeCard, useBlogLikes } from "@/components/blog/BlogEngagement";
 
 interface BlogDetailClientProps {
     blog: BlogPostData;
@@ -25,6 +26,23 @@ interface BlogDetailClientProps {
 
 export function BlogDetailClient({ blog, related }: BlogDetailClientProps) {
     const [readProgress, setReadProgress] = useState(0);
+    const trackedSlugs = useMemo(
+        () => [blog.slug, ...related.map((r) => r.slug)],
+        [blog.slug, related]
+    );
+    const initialLikeCounts = useMemo(() => {
+        const map: Record<string, number> = { [blog.slug]: blog.likesCount ?? 0 };
+        for (const r of related) {
+            map[r.slug] = r.likesCount ?? 0;
+        }
+        return map;
+    }, [blog.slug, blog.likesCount, related]);
+    const { likesMap, pendingSlugs, toggleLike } = useBlogLikes(trackedSlugs, initialLikeCounts);
+    const currentLikeState = likesMap[blog.slug] || {
+        likesCount: blog.likesCount ?? 0,
+        liked: false,
+    };
+    const isLikePending = Boolean(pendingSlugs[blog.slug]);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -150,13 +168,22 @@ export function BlogDetailClient({ blog, related }: BlogDetailClientProps) {
                         </div>
                     </div>
 
-                    <button
-                        type="button"
-                        onClick={handleShare}
-                        className="flex items-center gap-2 px-3.5 py-2 bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 rounded-xl text-zinc-300 hover:text-white text-xs sm:text-sm font-medium transition-colors"
-                    >
-                        <Share2 size={15} /> Share
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                        <BlogLikeButton
+                            variant="pill"
+                            liked={currentLikeState.liked}
+                            likesCount={currentLikeState.likesCount}
+                            pending={isLikePending}
+                            onToggle={() => toggleLike(blog.slug)}
+                        />
+                        <button
+                            type="button"
+                            onClick={handleShare}
+                            className="flex items-center gap-2 px-3.5 py-2 bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 rounded-xl text-zinc-300 hover:text-white text-xs sm:text-sm font-medium transition-colors"
+                        >
+                            <Share2 size={15} /> Share
+                        </button>
+                    </div>
                 </div>
 
                 {/* Cover Visual */}
@@ -207,6 +234,34 @@ export function BlogDetailClient({ blog, related }: BlogDetailClientProps) {
                         </div>
                     </section>
                 )}
+
+                {/* Reader Engagement Bar (Like & Share) */}
+                <div className="mt-10 bg-[#0b0e14] border border-white/[0.08] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <p className="text-sm sm:text-base font-semibold text-white">
+                            Found this Webory Skills guide helpful?
+                        </p>
+                        <p className="text-xs sm:text-sm text-zinc-400">
+                            Tap Like to support this article and share it with your classmates or tech community.
+                        </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                        <BlogLikeButton
+                            variant="featured"
+                            liked={currentLikeState.liked}
+                            likesCount={currentLikeState.likesCount}
+                            pending={isLikePending}
+                            onToggle={() => toggleLike(blog.slug)}
+                        />
+                        <button
+                            type="button"
+                            onClick={handleShare}
+                            className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 rounded-xl text-zinc-200 text-xs sm:text-sm font-medium transition-colors"
+                        >
+                            <Share2 size={15} /> Share
+                        </button>
+                    </div>
+                </div>
 
                 {/* Author Bio Card */}
                 {blog.author?.bio && (
@@ -260,6 +315,11 @@ export function BlogDetailClient({ blog, related }: BlogDetailClientProps) {
                             1:1 Mentorship
                         </Link>
                     </div>
+                </div>
+
+                {/* Blog Subscribers Box */}
+                <div className="mt-10">
+                    <BlogSubscribeCard source="blog_post" />
                 </div>
 
                 {/* Related Posts */}

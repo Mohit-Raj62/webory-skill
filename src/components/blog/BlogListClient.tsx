@@ -7,6 +7,7 @@ import { Footer } from "@/components/ui/footer";
 import { Calendar, User, ArrowRight, Search, Clock, ShieldCheck, X } from "lucide-react";
 import type { BlogPostData } from "@/lib/data/blogs";
 import { BlogCover, WeborySkillsBrandMark } from "@/components/blog/BlogBrandElements";
+import { BlogLikeButton, BlogSubscribeCard, useBlogLikes } from "@/components/blog/BlogEngagement";
 
 interface BlogListClientProps {
     initialBlogs: BlogPostData[];
@@ -16,6 +17,17 @@ interface BlogListClientProps {
 export function BlogListClient({ initialBlogs, categories }: BlogListClientProps) {
     const [activeCategory, setActiveCategory] = useState("all");
     const [searchQuery, setSearchQuery] = useState("");
+
+    const allSlugs = useMemo(() => initialBlogs.map((b) => b.slug), [initialBlogs]);
+    const initialLikeCounts = useMemo(() => {
+        const map: Record<string, number> = {};
+        for (const b of initialBlogs) {
+            map[b.slug] = b.likesCount ?? 0;
+        }
+        return map;
+    }, [initialBlogs]);
+
+    const { likesMap, pendingSlugs, toggleLike } = useBlogLikes(allSlugs, initialLikeCounts);
 
     const filteredBlogs = useMemo(() => {
         let list = initialBlogs;
@@ -205,13 +217,22 @@ export function BlogListClient({ initialBlogs, categories }: BlogListClientProps
                                             </div>
                                         </div>
 
-                                        <Link
-                                            href={`/blog/${spotlightBlog.slug}`}
-                                            className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300 transition-colors"
-                                        >
-                                            Read Full Article
-                                            <ArrowRight size={15} className="group-hover:translate-x-0.5 transition-transform" />
-                                        </Link>
+                                        <div className="flex flex-wrap items-center gap-3 shrink-0">
+                                            <BlogLikeButton
+                                                variant="pill"
+                                                liked={Boolean(likesMap[spotlightBlog.slug]?.liked)}
+                                                likesCount={likesMap[spotlightBlog.slug]?.likesCount ?? spotlightBlog.likesCount ?? 0}
+                                                pending={Boolean(pendingSlugs[spotlightBlog.slug])}
+                                                onToggle={() => toggleLike(spotlightBlog.slug)}
+                                            />
+                                            <Link
+                                                href={`/blog/${spotlightBlog.slug}`}
+                                                className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300 transition-colors"
+                                            >
+                                                Read Full Article
+                                                <ArrowRight size={15} className="group-hover:translate-x-0.5 transition-transform" />
+                                            </Link>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -300,19 +321,31 @@ export function BlogListClient({ initialBlogs, categories }: BlogListClientProps
                                                 </span>
                                             </div>
 
-                                            <Link
-                                                href={`/blog/${blog.slug}`}
-                                                className="text-emerald-400 hover:text-emerald-300 text-xs sm:text-sm font-semibold flex items-center shrink-0"
-                                            >
-                                                Read More
-                                                <ArrowRight size={14} className="ml-1 group-hover:translate-x-0.5 transition-transform" />
-                                            </Link>
+                                            <div className="flex items-center gap-3 shrink-0">
+                                                <BlogLikeButton
+                                                    variant="compact"
+                                                    liked={Boolean(likesMap[blog.slug]?.liked)}
+                                                    likesCount={likesMap[blog.slug]?.likesCount ?? blog.likesCount ?? 0}
+                                                    pending={Boolean(pendingSlugs[blog.slug])}
+                                                    onToggle={() => toggleLike(blog.slug)}
+                                                />
+                                                <Link
+                                                    href={`/blog/${blog.slug}`}
+                                                    className="text-emerald-400 hover:text-emerald-300 text-xs sm:text-sm font-semibold flex items-center shrink-0"
+                                                >
+                                                    Read More
+                                                    <ArrowRight size={14} className="ml-1 group-hover:translate-x-0.5 transition-transform" />
+                                                </Link>
+                                            </div>
                                         </div>
                                     </div>
                                 </article>
                             ))}
                         </div>
                     )}
+
+                    {/* Blog Subscribers Box */}
+                    <BlogSubscribeCard source="blog_page" />
 
                     {/* Webory Skills Official Brand Banner */}
                     <div className="bg-[#0b0e14] border border-emerald-500/20 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
