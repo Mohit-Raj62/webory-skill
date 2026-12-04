@@ -19,36 +19,31 @@ interface AIResponse {
   links?: { text: string; url: string }[];
 }
 
+const HIDDEN_PATHS = [
+  "/admin",
+  "/teacher",
+  "/payment",
+  "/checkout",
+  "/ai-weboryskills",
+  "/api",
+  "/exams",
+  "/work-os",
+];
+
 export default function SupportChatbot() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputMessage, setInputMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
-  const [shouldShow, setShouldShow] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const pathname = usePathname();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  // Check if chatbot should be visible on current page
-  useEffect(() => {
-    const hiddenPaths = [
-      "/admin",
-      "/teacher",
-      "/payment",
-      "/checkout",
-      "/ai-weboryskills",
-      "/api",
-      "/exams",
-    ];
-    
-    const shouldHide = hiddenPaths.some((hiddenPath) =>
-      pathname?.startsWith(hiddenPath)
-    );
-    
-    setShouldShow(!shouldHide);
-  }, [pathname]);
+  const shouldShow = !HIDDEN_PATHS.some((hiddenPath) =>
+    pathname?.startsWith(hiddenPath)
+  );
 
   // Hide floating chat button while mobile navigation menu is open
   useEffect(() => {
