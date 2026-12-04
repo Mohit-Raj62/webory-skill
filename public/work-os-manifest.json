@@ -1,7 +1,7 @@
 {
   "id": "/work-os",
-  "name": "Webory Workforce OS",
-  "short_name": "Work OS",
+  "name": "Webory Skills Workforce OS",
+  "short_name": "Webory Skills",
   "description": "Webory Skills MNC Employee & Intern Operating System (Eco Mode).",
   "start_url": "/work-os",
   "scope": "/work-os",

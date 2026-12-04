@@ -1169,11 +1169,11 @@ export function WorkOSDesktop() {
               <span className="font-bold text-xs sm:text-sm tracking-tight shrink-0">
                 WEBORY{" "}
                 <span className="bg-clip-text text-transparent bg-gradient-to-r from-green-500 to-emerald-600">
-                  OS
+                  SKILLS
                 </span>
               </span>
-              <span className="text-[var(--wos-subtle)] text-xs">/</span>
-              <span className="text-xs font-medium text-[var(--wos-muted)] truncate">
+              <span className="hidden sm:inline text-[var(--wos-subtle)] text-xs">/</span>
+              <span className="hidden sm:inline text-xs font-medium text-[var(--wos-muted)] truncate">
                 {APP_TITLES[activeApp]}
               </span>
               {activeTask && (
