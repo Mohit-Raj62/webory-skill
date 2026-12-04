@@ -2,6 +2,13 @@ import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
 import dbConnect from "@/lib/db";
 import User from "@/models/User";
+import Settings from "@/models/Settings";
+import {
+  DEFAULT_WORKFORCE_POLICY,
+  WORKFORCE_POLICY_SETTINGS_KEY,
+  WorkforcePolicyConfig,
+  normalizeWorkforcePolicy,
+} from "@/lib/workforce-policy";
 
 export const WORKFORCE_ROLES = [
   "intern",
@@ -121,4 +128,40 @@ export function isWorkforceMember(role: string): boolean {
 
 export function isWorkforceManager(role: string): boolean {
   return (MANAGEMENT_ROLES as readonly string[]).includes(role);
+}
+
+export async function getWorkforcePolicy(): Promise<WorkforcePolicyConfig> {
+  await dbConnect();
+  const doc = await Settings.findOne({ key: WORKFORCE_POLICY_SETTINGS_KEY }).lean();
+  if (!doc || !doc.value) {
+    return DEFAULT_WORKFORCE_POLICY;
+  }
+  return normalizeWorkforcePolicy(doc.value);
+}
+
+export async function saveWorkforcePolicy(
+  rawPolicy: any,
+  updatedByName?: string
+): Promise<WorkforcePolicyConfig> {
+  await dbConnect();
+  const normalized = JSON.parse(
+    JSON.stringify(
+      normalizeWorkforcePolicy({
+        ...rawPolicy,
+        updatedAt: new Date().toISOString(),
+        updatedByName: updatedByName || "Admin",
+      })
+    )
+  );
+  await Settings.findOneAndUpdate(
+    { key: WORKFORCE_POLICY_SETTINGS_KEY },
+    {
+      $set: {
+        value: normalized,
+        updatedAt: new Date(),
+      },
+    },
+    { upsert: true, new: true }
+  );
+  return normalized;
 }

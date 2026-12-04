@@ -418,7 +418,7 @@ export function BrowserApp() {
 
       {/* Chrome Tab Strip */}
       <div className="bg-[var(--wos-input)] border-b border-[var(--wos-border)] px-2 pt-2 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1 overflow-x-auto flex-1">
+        <div className="flex items-center gap-1 overflow-x-auto flex-1 wos-no-scrollbar">
           {tabs.map((tab) => {
             const isActive = tab.id === activeTab.id;
             return (
@@ -456,7 +456,7 @@ export function BrowserApp() {
         </div>
 
         {/* Engine Switcher */}
-        <div className="hidden sm:flex items-center gap-1 pb-1.5 pr-1 shrink-0">
+        <div className="flex items-center gap-1 pb-1.5 pr-1 shrink-0">
           <button
             onClick={() => setEngineMode("entire_web")}
             className={`px-2 py-0.5 rounded text-[10px] font-medium border transition ${
@@ -465,7 +465,7 @@ export function BrowserApp() {
                 : "text-[var(--wos-muted)] border-transparent hover:border-[var(--wos-border)]"
             }`}
           >
-            Entire Web
+            Web
           </button>
           <button
             onClick={() => setEngineMode("cse")}
@@ -475,7 +475,7 @@ export function BrowserApp() {
                 : "text-[var(--wos-muted)] border-transparent hover:border-[var(--wos-border)]"
             }`}
           >
-            Google CSE
+            CSE
           </button>
         </div>
       </div>
@@ -539,7 +539,7 @@ export function BrowserApp() {
       </div>
 
       {/* Main Browser Viewport */}
-      <div className="flex-1 min-h-[420px] relative bg-[var(--wos-bg)] overflow-y-auto">
+      <div className="flex-1 min-h-0 relative bg-[var(--wos-bg)] overflow-y-auto">
         {engineMode === "cse" && activeTab.mode !== "iframe" ? (
           <div className="max-w-5xl mx-auto p-4 sm:p-6 space-y-4">
             <div className="flex items-center justify-between text-xs text-[var(--wos-muted)]">

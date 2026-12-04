@@ -9,7 +9,25 @@ import {
   getISTHour,
   computeLiveStatus,
   computeFocusScore,
+  getWorkforcePolicy,
 } from "@/lib/workforce";
+import {
+  computeBreakOverSeconds,
+  computeTotalOverBreakSeconds,
+  formatTime12h,
+  isWithinBreakWindow,
+  resolveMemberPolicy,
+} from "@/lib/workforce-policy";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function closeOpenBreak(session: any, now: Date) {
+  const openBreak = session.breaks.find((b: any) => !b.end);
+  if (openBreak) {
+    openBreak.end = now;
+    openBreak.overBreakSeconds = computeBreakOverSeconds(openBreak, now.getTime());
+  }
+  session.totalOverBreakSeconds = computeTotalOverBreakSeconds(session.breaks, now.getTime());
+}
 
 export async function GET() {
   try {
@@ -23,14 +41,20 @@ export async function GET() {
     }
 
     const today = getISTDateString();
-    const [todaySession, history] = await Promise.all([
+    const [todaySession, history, workforcePolicy] = await Promise.all([
       WorkSession.findOne({ userId: user._id, date: today }).lean(),
       WorkSession.find({ userId: user._id })
         .sort({ date: -1 })
         .limit(14)
         .select("date status clockIn clockOut activeSeconds idleSeconds awaySeconds focusScore tabSwitchCount eodReport ecoModeEnabled")
         .lean(),
+      getWorkforcePolicy(),
     ]);
+    const myPolicy = resolveMemberPolicy(
+      workforcePolicy,
+      user.role,
+      user.workProfile?.employmentType
+    );
 
     const cookieStore = await cookies();
     const expectedGate = `${user._id}:${user.currentSessionId || "active"}`;
@@ -38,6 +62,8 @@ export async function GET() {
 
     return NextResponse.json({
       idGateVerified,
+      policy: myPolicy,
+      workforcePolicy,
       user: {
         _id: user._id,
         firstName: user.firstName,
@@ -123,11 +149,61 @@ export async function POST(req: NextRequest) {
 
     if (action === "take_break") {
       if (session.status !== "break") {
+        const workforcePolicy = await getWorkforcePolicy();
+        const myPolicy = resolveMemberPolicy(
+          workforcePolicy,
+          user.role,
+          user.workProfile?.employmentType
+        );
+        const requestedType =
+          body.breakType === "morning_tea" ||
+          body.breakType === "lunch" ||
+          body.breakType === "evening"
+            ? (body.breakType as "morning_tea" | "lunch" | "evening")
+            : "morning_tea";
+
+        const rule = myPolicy.breaks[requestedType];
+        if (!rule.enabled || (rule.requirement === "not_compulsory" && rule.durationMinutes === 0)) {
+          return NextResponse.json(
+            { error: `${rule.label} is not enabled for your role policy.` },
+            { status: 400 }
+          );
+        }
+
+        // Daily quota lock (default 1 per day per break type)
+        const usedTodayCount = (session.breaks || []).filter(
+          (b: any) => b.breakType === requestedType
+        ).length;
+        const limitPerDay = rule.maxPerDay || 1;
+        if (usedTodayCount >= limitPerDay) {
+          return NextResponse.json(
+            {
+              error: `You have already used your ${rule.label} for today (${limitPerDay}/day limit).`,
+            },
+            { status: 400 }
+          );
+        }
+
+        // Optional strict IST time window check
+        if (myPolicy.strictBreakWindows && !isWithinBreakWindow(rule, now)) {
+          return NextResponse.json(
+            {
+              error: `${rule.label} is only available between ${formatTime12h(
+                rule.windowStart
+              )} and ${formatTime12h(rule.windowEnd)} IST.`,
+            },
+            { status: 400 }
+          );
+        }
+
         session.status = "break";
         session.breaks.push({
           start: now,
           end: null,
-          reason: String(body.reason || "Short Break").slice(0, 80),
+          reason: rule.label,
+          breakType: requestedType,
+          allowedMinutes: rule.durationMinutes,
+          overBreakSeconds: 0,
         });
       }
       session.lastHeartbeat = now;
@@ -139,8 +215,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "resume_work") {
-      const openBreak = session.breaks.find((b: any) => !b.end);
-      if (openBreak) openBreak.end = now;
+      closeOpenBreak(session, now);
       session.status = "online";
       session.lastHeartbeat = now;
       session.lastActivityAt = now;
@@ -225,8 +300,16 @@ export async function POST(req: NextRequest) {
         ).catch(() => {});
       }
 
+      const workforcePolicy = await getWorkforcePolicy();
+      const myPolicy = resolveMemberPolicy(
+        workforcePolicy,
+        user.role,
+        user.workProfile?.employmentType
+      );
+
       return NextResponse.json({
         success: true,
+        policy: myPolicy,
         session: {
           ...session.toObject(),
           computedStatus: computeLiveStatus(session),
@@ -243,8 +326,7 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      const openBreak = session.breaks.find((b: any) => !b.end);
-      if (openBreak) openBreak.end = now;
+      closeOpenBreak(session, now);
 
       const deltaActive = Math.max(0, Math.min(300, Math.round(Number(body.deltaActiveSec) || 0)));
       const deltaIdle = Math.max(0, Math.min(300, Math.round(Number(body.deltaIdleSec) || 0)));

@@ -88,9 +88,20 @@ const WorkSessionSchema = new Schema(
           start: { type: Date, required: true },
           end: { type: Date, default: null },
           reason: { type: String, default: "Short Break" },
+          breakType: {
+            type: String,
+            enum: ["morning_tea", "lunch", "evening", "custom"],
+            default: "custom",
+          },
+          allowedMinutes: { type: Number, default: 15 },
+          overBreakSeconds: { type: Number, default: 0 },
         },
       ],
       default: [],
+    },
+    totalOverBreakSeconds: {
+      type: Number,
+      default: 0,
     },
     hourlyBuckets: {
       type: [

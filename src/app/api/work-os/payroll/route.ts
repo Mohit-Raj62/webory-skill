@@ -8,21 +8,9 @@ import {
   isWorkforceMember,
   isWorkforceManager,
   getISTDateString,
+  getWorkforcePolicy,
 } from "@/lib/workforce";
-
-function countMonToSatDays(yearMonth: string): number {
-  const [yStr, mStr] = yearMonth.split("-");
-  const year = parseInt(yStr, 10);
-  const month = parseInt(mStr, 10);
-  if (!year || !month || month < 1 || month > 12) return 26;
-  const daysInMonth = new Date(year, month, 0).getDate();
-  let working = 0;
-  for (let d = 1; d <= daysInMonth; d++) {
-    const dayOfWeek = new Date(year, month - 1, d).getDay(); // 0 = Sun
-    if (dayOfWeek !== 0) working++;
-  }
-  return working;
-}
+import { countWorkingDaysForPolicy, resolveMemberPolicy } from "@/lib/workforce-policy";
 
 export async function GET(req: NextRequest) {
   try {
@@ -62,7 +50,7 @@ export async function GET(req: NextRequest) {
 
     const memberIds = members.map((m: any) => m._id);
 
-    const [sessions, approvedLeaves, verifications] = await Promise.all([
+    const [sessions, approvedLeaves, verifications, workforcePolicy] = await Promise.all([
       WorkSession.find({
         userId: { $in: memberIds },
         date: { $regex: `^${month}-` },
@@ -78,9 +66,10 @@ export async function GET(req: NextRequest) {
       EmployeeVerification.find({ userId: { $in: memberIds } })
         .select("userId employeeId bankDetails")
         .lean(),
+      getWorkforcePolicy(),
     ]);
 
-    const workingDaysInMonth = countMonToSatDays(month);
+    const defaultWorkingDaysInMonth = countWorkingDaysForPolicy(month, workforcePolicy.employee);
     const kycByUser = new Map<string, any>();
     verifications.forEach((v: any) => kycByUser.set(String(v.userId), v));
 
@@ -88,6 +77,12 @@ export async function GET(req: NextRequest) {
       const uid = String(m._id);
       const userSessions = sessions.filter((s: any) => String(s.userId) === uid);
       const userLeaves = approvedLeaves.filter((l: any) => String(l.userId) === uid);
+      const memberPolicy = resolveMemberPolicy(
+        workforcePolicy,
+        m.role,
+        m.workProfile?.employmentType
+      );
+      const memberWorkingDays = countWorkingDaysForPolicy(month, memberPolicy);
 
       const presentDays = userSessions.filter(
         (s: any) => (s.activeSeconds || 0) > 0 || Boolean(s.clockOut)
@@ -124,10 +119,10 @@ export async function GET(req: NextRequest) {
       const unpaidLeaveDays = Math.max(0, totalLeaveRequested - paidLeaveQuota);
 
       const basePay = Number(m.workProfile?.monthlyStipendOrSalary || 0);
-      const payableDays = Math.min(workingDaysInMonth, presentDays + paidLeavesCovered);
+      const payableDays = Math.min(memberWorkingDays, presentDays + paidLeavesCovered);
       const estimatedPayout =
         basePay > 0
-          ? Math.round((basePay / Math.max(1, workingDaysInMonth)) * payableDays)
+          ? Math.round((basePay / Math.max(1, memberWorkingDays)) * payableDays)
           : 0;
 
       const kyc = kycByUser.get(uid);
@@ -154,7 +149,7 @@ export async function GET(req: NextRequest) {
         designation: m.workProfile?.designation || m.role,
         employeeCode: m.workProfile?.employeeCode || kyc?.employeeId || "-",
         month,
-        workingDaysInMonth,
+        workingDaysInMonth: memberWorkingDays,
         presentDays,
         eodSubmittedDays,
         wfhDays,
@@ -173,7 +168,8 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({
       month,
-      workingDaysInMonth,
+      workingDaysInMonth: defaultWorkingDaysInMonth,
+      policy: workforcePolicy,
       rows: payrollRows,
     });
   } catch (err: any) {

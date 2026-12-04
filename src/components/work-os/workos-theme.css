@@ -57,3 +57,27 @@
 .wos-gcse-shell .gsc-search-button-v2:hover {
   background-color: #10b981 !important;
 }
+
+/* Native Mobile App Ergonomics (Android / iOS Web & PWA) */
+.wos-root {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+}
+
+.wos-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.wos-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (max-width: 767px) {
+  /* Prevent mobile Safari/Chrome auto-zoom when tapping form controls */
+  .wos-root input:not([type="checkbox"]):not([type="radio"]),
+  .wos-root textarea,
+  .wos-root select {
+    font-size: 16px !important;
+  }
+}

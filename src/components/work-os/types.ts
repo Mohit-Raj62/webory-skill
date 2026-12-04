@@ -67,7 +67,15 @@ export interface WorkSessionItem {
   tabSwitchCount: number;
   focusScore: number;
   ecoModeEnabled: boolean;
-  breaks: { start: string; end?: string | null; reason: string }[];
+  breaks: {
+    start: string;
+    end?: string | null;
+    reason: string;
+    breakType?: "morning_tea" | "lunch" | "evening" | "custom";
+    allowedMinutes?: number;
+    overBreakSeconds?: number;
+  }[];
+  totalOverBreakSeconds?: number;
   hourlyBuckets: { hour: number; activeSec: number; idleSec: number; awaySec: number }[];
   eodReport?: {
     completedSummary?: string;

@@ -16,10 +16,18 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { WorkSessionItem, formatDuration } from "./types";
+import {
+  DEFAULT_WORKFORCE_POLICY,
+  RolePolicyConfig,
+  computeTotalOverBreakSeconds,
+  formatMinutesReadable,
+  formatTime12h,
+} from "@/lib/workforce-policy";
 
 interface AttendanceEODAppProps {
   session: WorkSessionItem | null;
   history: WorkSessionItem[];
+  policy?: RolePolicyConfig;
   onClockOutEOD: (payload: {
     completedSummary: string;
     blockers: string;
@@ -32,8 +40,15 @@ type SubTab = "eod" | "leaves" | "payslip";
 export function AttendanceEODApp({
   session,
   history,
+  policy,
   onClockOutEOD,
 }: AttendanceEODAppProps) {
+  const activePolicy = policy || DEFAULT_WORKFORCE_POLICY.employee;
+  const targetSeconds = Math.max(3600, Math.round(activePolicy.dailyWorkHours * 3600));
+  const targetPercent = Math.min(
+    100,
+    Math.round(((session?.activeSeconds || 0) / targetSeconds) * 100)
+  );
   const [subTab, setSubTab] = useState<SubTab>("eod");
 
   // EOD state
@@ -245,6 +260,79 @@ export function AttendanceEODApp({
                 <div className="text-base font-semibold tabular-nums">
                   {session?.tabSwitchCount ?? 0}
                 </div>
+              </div>
+            </div>
+
+            {/* Active Shift Policy & Daily Target Card */}
+            <div className="bg-[var(--wos-surface)] border border-[var(--wos-border)] rounded-xl p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--wos-muted)]">
+                    {activePolicy.label} Policy &amp; Break Allowance
+                  </h3>
+                  <p className="text-[11px] text-[var(--wos-subtle)] mt-0.5">
+                    Office: {formatTime12h(activePolicy.officeStart)}–{formatTime12h(activePolicy.officeEnd)}{" "}
+                    • {activePolicy.workingDaysPerWeek} working days/wk • {activePolicy.weeklyOffDays} weekly off •{" "}
+                    Lunch: {formatMinutesReadable(activePolicy.lunchSummaryMinutes)} •{" "}
+                    {activePolicy.attendanceMandatory ? "Attendance Mandatory" : "Flexible"}
+                  </p>
+                </div>
+                <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                  {formatDuration(session?.activeSeconds || 0)} / {activePolicy.dailyWorkHours}h ({targetPercent}%)
+                </span>
+              </div>
+
+              <div className="w-full h-2 rounded-full bg-[var(--wos-input)] overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-green-500 to-emerald-600 transition-all duration-300"
+                  style={{ width: `${targetPercent}%` }}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+                {(["morning_tea", "lunch", "evening"] as const).map((bKey) => {
+                  const rule = activePolicy.breaks[bKey];
+                  const matchingBreaks = (session?.breaks || []).filter(
+                    (b) => b.breakType === bKey || b.reason === rule.label
+                  );
+                  const usedSec = matchingBreaks.reduce((acc, b) => {
+                    const endMs = b.end ? new Date(b.end).getTime() : Date.now();
+                    return acc + Math.max(0, Math.floor((endMs - new Date(b.start).getTime()) / 1000));
+                  }, 0);
+                  const overSec = computeTotalOverBreakSeconds(matchingBreaks);
+                  return (
+                    <div
+                      key={bKey}
+                      className="px-3 py-2 rounded-lg bg-[var(--wos-input)] border border-[var(--wos-border)] flex items-center justify-between gap-2"
+                    >
+                      <div className="min-w-0">
+                        <div className="font-medium truncate">{rule.label}</div>
+                        <div className="text-[10px] text-[var(--wos-subtle)]">
+                          {!rule.enabled || (rule.requirement === "not_compulsory" && rule.durationMinutes === 0)
+                            ? "Not compulsory"
+                            : `${
+                                rule.requirement === "optional"
+                                  ? `Opt ${rule.durationMinutes}m`
+                                  : `${rule.durationMinutes}m`
+                              } • ${formatTime12h(rule.windowStart)}–${formatTime12h(rule.windowEnd)}`}
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <div className="font-mono font-semibold text-[var(--wos-muted)]">
+                          {usedSec > 0 ? formatDuration(usedSec) : "0m"}{" "}
+                          <span className="text-[10px] opacity-75">
+                            ({matchingBreaks.length}/{rule.maxPerDay || 1})
+                          </span>
+                        </div>
+                        {overSec > 0 && (
+                          <div className="text-[10px] font-semibold text-rose-600 dark:text-rose-400">
+                            +{formatDuration(overSec)} over
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 

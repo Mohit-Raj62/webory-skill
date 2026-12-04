@@ -337,7 +337,7 @@ export function WorkspaceApp({
           </div>
         </div>
 
-        <div className="lg:col-span-8 flex flex-col bg-[var(--wos-surface)] border border-[var(--wos-border)] rounded-xl p-4 min-h-[420px]">
+        <div className="lg:col-span-8 flex flex-col bg-[var(--wos-surface)] border border-[var(--wos-border)] rounded-xl p-3.5 sm:p-4 min-h-[400px]">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-[var(--wos-border)]">
             <div className="flex items-center gap-1 bg-[var(--wos-input)] p-1 rounded-lg border border-[var(--wos-border)]">
               <button
@@ -378,7 +378,7 @@ export function WorkspaceApp({
             )}
           </div>
 
-          <div className="flex-1 min-h-[280px] rounded-lg overflow-hidden border border-[var(--wos-border)] bg-[var(--wos-input)]">
+          <div className="h-[300px] sm:h-[340px] lg:h-auto lg:flex-1 lg:min-h-[280px] rounded-lg overflow-hidden border border-[var(--wos-border)] bg-[var(--wos-input)]">
             {studioMode === "code" ? (
               <MonacoEditor
                 height="100%"
@@ -398,20 +398,20 @@ export function WorkspaceApp({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Document your work progress, deliverables, campaign metrics, or task notes..."
-                className="w-full h-full min-h-[280px] bg-transparent p-4 text-xs sm:text-sm placeholder:text-[var(--wos-subtle)] focus:outline-none resize-none selectable"
+                className="w-full h-full min-h-[280px] bg-transparent p-4 text-sm placeholder:text-[var(--wos-subtle)] focus:outline-none resize-none selectable"
               />
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 mt-3 border-t border-[var(--wos-border)]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 mt-3 border-t border-[var(--wos-border)]">
             <span className="text-[11px] text-[var(--wos-subtle)]">
               {ecoMode ? "Eco Keyframes: 30s diff capture active" : "Standard capture active"}
             </span>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 w-full sm:w-auto">
               <button
                 onClick={handleSaveDraft}
                 disabled={savingDraft}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[var(--wos-hover)] hover:bg-[var(--wos-input)] border border-[var(--wos-border)] text-xs font-medium transition disabled:opacity-50"
+                className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-lg bg-[var(--wos-hover)] hover:bg-[var(--wos-input)] border border-[var(--wos-border)] text-xs font-medium transition disabled:opacity-50"
               >
                 {savingDraft ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
                 Save Draft
@@ -419,7 +419,7 @@ export function WorkspaceApp({
               <button
                 onClick={handleSubmitForReview}
                 disabled={submitting || task.status === "done"}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition disabled:opacity-50"
+                className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition disabled:opacity-50"
               >
                 {submitting ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
                 {task.status === "in_review" ? "Resubmit" : "Submit for Review"}

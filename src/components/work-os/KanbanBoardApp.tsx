@@ -156,14 +156,14 @@ export function KanbanBoardApp({
       </div>
 
       {viewMode === "board" ? (
-        <div className="flex-1 overflow-x-auto pb-2">
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3 min-w-0">
+        <div className="flex-1 overflow-x-auto pb-2 wos-no-scrollbar snap-x snap-mandatory md:snap-none">
+          <div className="flex md:grid md:grid-cols-2 xl:grid-cols-5 gap-3 min-w-0">
             {COLUMNS.map((col) => {
               const colTasks = filteredTasks.filter((t) => t.status === col.id);
               return (
                 <div
                   key={col.id}
-                  className="flex flex-col bg-[var(--wos-surface)] border border-[var(--wos-border)] rounded-xl p-2.5 min-h-[260px]"
+                  className="flex flex-col bg-[var(--wos-surface)] border border-[var(--wos-border)] rounded-xl p-2.5 min-h-[260px] w-[84vw] max-w-[330px] shrink-0 snap-center md:w-auto md:max-w-none md:shrink"
                 >
                   <div className="flex items-center justify-between mb-2.5 px-1">
                     <div className="flex items-center gap-2">

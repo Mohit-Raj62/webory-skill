@@ -28,6 +28,7 @@ import {
   Pencil,
   UserMinus,
   RotateCcw,
+  SlidersHorizontal,
 } from "lucide-react";
 import { toast } from "sonner";
 import "./workos-theme.css";
@@ -39,8 +40,10 @@ import {
 } from "./types";
 import { useWorkOSTheme } from "./useWorkOSTheme";
 import { ThemeModeSwitcher } from "./ThemeModeSwitcher";
+import { WorkPolicyManager } from "./WorkPolicyManager";
+import { computeTotalOverBreakSeconds } from "@/lib/workforce-policy";
 
-type TabId = "floor" | "tasks" | "reviews" | "leaves" | "payroll" | "directory";
+type TabId = "floor" | "tasks" | "reviews" | "leaves" | "payroll" | "directory" | "policy";
 
 export function WorkforceCommandCenter({ embedded = false }: { embedded?: boolean }) {
   const { preference, resolvedTheme, setPreference } = useWorkOSTheme();
@@ -615,6 +618,7 @@ export function WorkforceCommandCenter({ embedded = false }: { embedded?: boolea
             { id: "leaves", label: "Leaves & WFH", icon: CalendarPlus },
             { id: "payroll", label: "Payroll & Stipend", icon: Wallet },
             { id: "directory", label: "EOD & Attendance", icon: FileSpreadsheet },
+            { id: "policy", label: "Policy & Breaks", icon: SlidersHorizontal },
           ].map((item) => {
             const Icon = item.icon;
             return (
@@ -738,6 +742,15 @@ export function WorkforceCommandCenter({ embedded = false }: { embedded?: boolea
                         <Leaf size={10} /> Eco
                       </span>
                     )}
+                    {(() => {
+                      const overSec = computeTotalOverBreakSeconds(m.session?.breaks || []);
+                      if (overSec <= 0) return null;
+                      return (
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/25 tabular-nums">
+                          Over-Break +{formatDuration(overSec)}
+                        </span>
+                      );
+                    })()}
                   </div>
 
                   <div className="grid grid-cols-3 gap-2 text-center bg-[var(--wos-input)] border border-[var(--wos-border)] rounded-lg p-2.5 tabular-nums">
@@ -1140,6 +1153,15 @@ export function WorkforceCommandCenter({ embedded = false }: { embedded?: boolea
                   </div>
                   <div className="text-[11px] text-[var(--wos-subtle)]">
                     Focus: {m.session?.focusScore ?? 0}%
+                    {(() => {
+                      const overSec = computeTotalOverBreakSeconds(m.session?.breaks || []);
+                      if (overSec <= 0) return null;
+                      return (
+                        <span className="ml-2 text-rose-600 dark:text-rose-400 font-semibold">
+                          • Over-Break +{formatDuration(overSec)}
+                        </span>
+                      );
+                    })()}
                   </div>
                 </div>
               </div>
@@ -1191,6 +1213,17 @@ export function WorkforceCommandCenter({ embedded = false }: { embedded?: boolea
             </div>
           )}
         </div>
+      )}
+
+      {/* TAB 7: WORKFORCE POLICY & BREAKS */}
+      {tab === "policy" && (
+        <WorkPolicyManager
+          initialPolicy={data?.policy || null}
+          onSaved={(updatedPolicy) => {
+            setData((prev: any) => (prev ? { ...prev, policy: updatedPolicy } : prev));
+            fetchPayrollData();
+          }}
+        />
       )}
 
       {/* MODAL: ASSIGN TICKET */}

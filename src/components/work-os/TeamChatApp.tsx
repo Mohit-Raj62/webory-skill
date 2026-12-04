@@ -95,7 +95,7 @@ export function TeamChatApp({ user, ecoMode }: TeamChatAppProps) {
         <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--wos-subtle)] px-2 mb-2">
           Channels
         </div>
-        <div className="flex md:flex-col gap-1 overflow-x-auto md:overflow-y-auto pb-1">
+        <div className="flex md:flex-col gap-1 overflow-x-auto md:overflow-y-auto pb-1 wos-no-scrollbar">
           {channels.map((ch) => (
             <button
               key={ch}
@@ -113,7 +113,7 @@ export function TeamChatApp({ user, ecoMode }: TeamChatAppProps) {
         </div>
       </div>
 
-      <div className="md:col-span-9 bg-[var(--wos-surface)] border border-[var(--wos-border)] rounded-xl flex flex-col min-h-[400px]">
+      <div className="md:col-span-9 bg-[var(--wos-surface)] border border-[var(--wos-border)] rounded-xl flex flex-col min-h-[55dvh] md:min-h-[400px]">
         <div className="px-4 py-3 border-b border-[var(--wos-border)] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Hash size={15} className="text-emerald-500" />

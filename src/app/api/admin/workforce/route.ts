@@ -9,7 +9,9 @@ import {
   getISTDateString,
   computeLiveStatus,
   WORKFORCE_ROLES,
+  getWorkforcePolicy,
 } from "@/lib/workforce";
+import { resolveMemberPolicy } from "@/lib/workforce-policy";
 
 export async function GET(req: NextRequest) {
   try {
@@ -35,7 +37,7 @@ export async function GET(req: NextRequest) {
       alumniQuery["workProfile.department"] = department;
     }
 
-    const [members, alumniMembers, sessions, tasks, pendingSubmissions, allUsersForAssign] =
+    const [members, alumniMembers, sessions, tasks, pendingSubmissions, allUsersForAssign, workforcePolicy] =
       await Promise.all([
         User.find(memberQuery)
           .select("firstName lastName email role avatar xp workProfile createdAt")
@@ -66,6 +68,7 @@ export async function GET(req: NextRequest) {
           .sort({ createdAt: -1 })
           .limit(150)
           .lean(),
+        getWorkforcePolicy(),
       ]);
 
     const sessionByUserId = new Map<string, any>();
@@ -142,6 +145,7 @@ export async function GET(req: NextRequest) {
       tasks,
       pendingSubmissions,
       directoryCandidates: allUsersForAssign,
+      policy: workforcePolicy,
     });
   } catch (err: any) {
     console.error("Admin workforce GET error:", err);
@@ -229,6 +233,13 @@ export async function POST(req: NextRequest) {
         target.workProfile?.employeeCode ||
         `WBR-${role === "intern" ? "INT" : role === "manager" ? "MGR" : "EMP"}-${Math.floor(1000 + Math.random() * 9000)}`;
 
+      const activePolicy = await getWorkforcePolicy();
+      const rolePolicy = resolveMemberPolicy(
+        activePolicy,
+        role,
+        employmentType || (role === "intern" ? "intern" : "full_time")
+      );
+
       const updatedUser = await User.findByIdAndUpdate(
         targetUserId,
         {
@@ -241,6 +252,8 @@ export async function POST(req: NextRequest) {
             "workProfile.employmentType":
               employmentType || (role === "intern" ? "intern" : "full_time"),
             "workProfile.employeeCode": code,
+            "workProfile.shiftStart": rolePolicy.officeStart,
+            "workProfile.shiftEnd": rolePolicy.officeEnd,
             "workProfile.isWorkOSActive": true,
             "workProfile.offboardedAt": null,
             ...(monthlyStipendOrSalary !== undefined
