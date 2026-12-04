@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
+import { getPublicSettings } from "@/lib/settings-client";
 
 type PromoPopup = {
   id: string;
@@ -20,20 +21,28 @@ export default function PromoPopupManager() {
 
   useEffect(() => {
     let mounted = true;
-    fetch("/api/settings")
-      .then(res => res.json())
+    getPublicSettings()
       .then(data => {
-        if (mounted && data.promoPopups) {
+        if (mounted && data?.promoPopups) {
           setPopups(data.promoPopups);
         }
-      })
-      .catch(err => console.error("Failed to fetch popups", err));
+      });
 
     return () => { mounted = false; };
   }, []);
 
   useEffect(() => {
-    if (!popups || popups.length === 0 || pathname?.startsWith("/exams")) return;
+    const isAuthOrExamRoute =
+      pathname?.startsWith("/exams") ||
+      pathname === "/login" ||
+      pathname === "/signup" ||
+      pathname?.startsWith("/forgot-password") ||
+      pathname?.startsWith("/auth");
+
+    if (!popups || popups.length === 0 || isAuthOrExamRoute) {
+      setActivePopup(null);
+      return;
+    }
 
     // Support wildcard matching or exact path matching
     const matchingPopup = popups.find(p => 

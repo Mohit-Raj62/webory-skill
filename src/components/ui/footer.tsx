@@ -18,12 +18,12 @@ export function Footer({ className }: { className?: string }) {
         <footer className={`relative bg-[#050505] border-t border-white/5 pt-12 md:pt-20 ${isStandalone ? 'pb-4' : 'pb-10'} overflow-hidden ${className || ''}`}>
              {/* Background Effects */}
              <div className="absolute inset-0 z-0 pointer-events-none">
-                <div className="absolute top-0 left-1/4 w-80 h-80 bg-blue-600/5 rounded-full blur-[100px] opacity-20 transform -translate-y-1/2"></div>
-                <div className="absolute bottom-0 right-1/4 w-80 h-80 bg-purple-600/5 rounded-full blur-[100px] opacity-20 transform translate-y-1/2"></div>
+                <div className="absolute top-0 left-1/4 w-80 h-80 bg-[radial-gradient(circle,rgba(37,99,235,0.08),transparent_70%)] transform -translate-y-1/2"></div>
+                <div className="absolute bottom-0 right-1/4 w-80 h-80 bg-[radial-gradient(circle,rgba(147,51,234,0.08),transparent_70%)] transform translate-y-1/2"></div>
                 <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-blue-500/50 to-transparent opacity-50"></div>
                 
                 {/* Grid Pattern */}
-                <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]"></div>
+                <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] opacity-40"></div>
             </div>
 
             <div className="container relative z-10 mx-auto px-6">
@@ -78,7 +78,7 @@ export function Footer({ className }: { className?: string }) {
                             
                             {/* Column 1: Learning */}
                             <div className="col-span-1 h-full">
-                                <div className="w-full h-full p-4 xl:p-6 bg-white/[0.02] border border-white/5 rounded-2xl backdrop-blur-sm hover:border-blue-500/10 transition-colors duration-500">
+                                <div className="w-full h-full p-4 xl:p-6 bg-white/[0.02] border border-white/5 rounded-2xl hover:border-blue-500/10 transition-colors duration-300">
                                     <h4 className="text-white font-semibold mb-5 flex items-center justify-center sm:justify-start gap-2">
                                         <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
                                         Learning
@@ -96,7 +96,7 @@ export function Footer({ className }: { className?: string }) {
 
                             {/* Column 2: Labs */}
                             <div className="col-span-1 h-full">
-                                <div className="w-full h-full p-4 xl:p-6 bg-white/[0.02] border border-white/5 rounded-2xl backdrop-blur-sm hover:border-emerald-500/10 transition-colors duration-500">
+                                <div className="w-full h-full p-4 xl:p-6 bg-white/[0.02] border border-white/5 rounded-2xl hover:border-emerald-500/10 transition-colors duration-300">
                                     <h4 className="text-white font-semibold mb-5 flex items-center justify-center sm:justify-start gap-2">
                                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                         Labs
@@ -113,7 +113,7 @@ export function Footer({ className }: { className?: string }) {
 
                             {/* Column 3: Company */}
                             <div className="col-span-1 h-full">
-                                <div className="w-full h-full p-4 xl:p-6 bg-white/[0.02] border border-white/5 rounded-2xl backdrop-blur-sm hover:border-purple-500/10 transition-colors duration-500">
+                                <div className="w-full h-full p-4 xl:p-6 bg-white/[0.02] border border-white/5 rounded-2xl hover:border-purple-500/10 transition-colors duration-300">
                                     <h4 className="text-white font-semibold mb-5 flex items-center justify-center sm:justify-start gap-2">
                                         <span className="w-1.5 h-1.5 rounded-full bg-purple-500"></span>
                                         Company
@@ -132,7 +132,7 @@ export function Footer({ className }: { className?: string }) {
 
                             {/* Column 4: Connect */}
                             <div className="flex flex-col items-center md:items-start col-span-2 md:col-span-1 pt-8 md:pt-0 border-t border-white/5 md:border-0 h-full">
-                                <div className="w-full h-full p-4 xl:p-6 bg-white/[0.02] border border-white/5 rounded-2xl backdrop-blur-sm group/connect-box hover:border-blue-500/10 transition-colors duration-500">
+                                <div className="w-full h-full p-4 xl:p-6 bg-white/[0.02] border border-white/5 rounded-2xl group/connect-box hover:border-blue-500/10 transition-colors duration-300">
                                     <h4 className="text-white font-bold mb-5 sm:mb-6 flex items-center justify-center md:justify-start gap-2 group/title">
                                         <span className="w-1.5 h-1.5 rounded-full bg-pink-500 shadow-[0_0_8px_rgba(236,72,153,0.5)] group-hover/title:scale-125 transition-transform duration-300"></span>
                                         <span className="tracking-tight text-lg">Connect</span>
@@ -169,7 +169,7 @@ export function Footer({ className }: { className?: string }) {
 
 
                 <div className="mt-12">
-                    <div className="w-full flex flex-col md:flex-row justify-between items-center gap-6 p-6 bg-white/[0.02] border border-white/5 rounded-2xl backdrop-blur-sm">
+                    <div className="w-full flex flex-col md:flex-row justify-between items-center gap-6 p-6 bg-white/[0.02] border border-white/5 rounded-2xl">
                         <p className="text-gray-500 text-sm order-2 md:order-1">
                             © {new Date().getFullYear()} Webory Technologies. Made with <span className="text-red-500 animate-pulse">❤</span> in India.
                         </p>

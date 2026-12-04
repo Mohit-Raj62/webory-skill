@@ -1,6 +1,8 @@
 "use client";
 
-export function OAuthButtons() {
+import { memo } from "react";
+
+export const OAuthButtons = memo(function OAuthButtons() {
     return (
         <>
             <div className="flex items-center gap-3 my-6">
@@ -51,4 +53,4 @@ export function OAuthButtons() {
             </div>
         </>
     );
-}
+});

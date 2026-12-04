@@ -32,13 +32,13 @@ export function AuthLayout({ mode, children }: AuthLayoutProps) {
     const isLogin = mode === "login";
 
     return (
-        <main className="min-h-screen bg-[#06080c] flex flex-col selection:bg-blue-500/30 font-sans overflow-x-hidden">
+        <main className="relative min-h-screen bg-[#06080c] flex flex-col selection:bg-blue-500/30 font-sans overflow-x-hidden">
             <Navbar />
 
-            {/* Subtle architectural grid background */}
-            <div className="fixed inset-0 z-0 pointer-events-none">
-                <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff06_1px,transparent_1px),linear-gradient(to_bottom,#ffffff06_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:radial-gradient(ellipse_75%_60%_at_50%_15%,#000_65%,transparent_100%)]" />
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[90vw] max-w-[780px] h-[260px] sm:h-[320px] bg-blue-600/[0.06] rounded-full blur-[120px]" />
+            {/* Subtle architectural grid background (lightweight gradient, no heavy GPU blur) */}
+            <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+                <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff06_1px,transparent_1px),linear-gradient(to_bottom,#ffffff06_1px,transparent_1px)] bg-[size:32px_32px] opacity-70" />
+                <div className="absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,rgba(37,99,235,0.12),transparent_75%)]" />
             </div>
 
             <div className="flex-grow flex items-center justify-center pt-20 sm:pt-24 lg:pt-28 pb-10 sm:pb-14 px-3.5 sm:px-6 relative z-10">
@@ -110,7 +110,7 @@ export function AuthLayout({ mode, children }: AuthLayoutProps) {
 
                     {/* Right Auth Form Column */}
                     <div className="lg:col-span-7 w-full max-w-md md:max-w-lg mx-auto lg:max-w-none">
-                        <div className="bg-[#0b0e14]/95 backdrop-blur-xl border border-white/[0.09] p-4 min-[400px]:p-6 sm:p-8 rounded-2xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)]">
+                        <div className="bg-[#0b0e14] border border-white/[0.09] p-4 min-[400px]:p-6 sm:p-8 rounded-2xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)]">
                             {children}
                         </div>
                     </div>

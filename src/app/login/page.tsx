@@ -21,7 +21,6 @@ function LoginContent() {
     const [otpSent, setOtpSent] = useState(false);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
-    const [focusedField, setFocusedField] = useState<string | null>(null);
     const [require2FA, setRequire2FA] = useState(false);
     const [tempToken, setTempToken] = useState("");
     const otpRefs = [
@@ -169,6 +168,7 @@ function LoginContent() {
 
             setOtpSent(true);
             setSuccess("OTP sent to your email! Check your inbox.");
+            startTimer();
         } catch (err: any) {
             setError(err.message);
         } finally {
@@ -267,12 +267,6 @@ function LoginContent() {
 
     const startTimer = () => setTimer(60);
 
-    const originalHandleSendOtp = handleSendOtp;
-    const wrappedHandleSendOtp = async (e: React.FormEvent) => {
-        await originalHandleSendOtp(e);
-        if (!error) startTimer();
-    };
-
     const renderOtpInputs = () => (
         <div className="w-full max-w-[340px] mx-auto flex justify-center items-center gap-2 sm:gap-3">
             {[[0, 1, 2], [3, 4, 5]].map((group, groupIdx) => (
@@ -291,14 +285,10 @@ function LoginContent() {
                                 value={otp[idx]}
                                 onChange={(e) => handleOtpChange(idx, e.target.value)}
                                 onKeyDown={(e) => handleKeyDown(idx, e)}
-                                onFocus={() => setFocusedField(`otp-${idx}`)}
-                                onBlur={() => setFocusedField(null)}
-                                className={`flex-1 min-w-0 max-w-[46px] h-12 sm:h-14 text-lg sm:text-xl font-bold bg-[#06080c] border rounded-xl text-white outline-none transition-all duration-200 text-center selection:bg-blue-500/40 ${
+                                className={`flex-1 min-w-0 max-w-[46px] h-12 sm:h-14 text-lg sm:text-xl font-bold bg-[#06080c] border rounded-xl text-white outline-none transition-colors duration-200 text-center selection:bg-blue-500/40 ${
                                     otp[idx]
                                         ? "border-blue-500/70 bg-blue-500/[0.04]"
-                                        : focusedField === `otp-${idx}`
-                                            ? "border-blue-500 ring-2 ring-blue-500/20"
-                                            : "border-white/10 hover:border-white/20"
+                                        : "border-white/10 hover:border-white/20 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                                 }`}
                             />
                         ))}
@@ -309,7 +299,6 @@ function LoginContent() {
     );
 
     return (
-        <AuthLayout mode="login">
             <div>
                 <div className="mb-5 sm:mb-6 text-center sm:text-left">
                     <h1 className="text-xl min-[400px]:text-2xl sm:text-3xl font-bold text-white tracking-tight">Welcome back</h1>
@@ -383,7 +372,7 @@ function LoginContent() {
                     <form onSubmit={handlePasswordLogin} className="space-y-4">
                         <div className="space-y-1.5">
                             <label className="text-xs font-medium text-zinc-300 block">Email Address</label>
-                            <div className={`relative transition-all duration-200 rounded-xl bg-[#06080c] border ${focusedField === 'email' ? 'border-blue-500/70 ring-2 ring-blue-500/15' : 'border-white/10 hover:border-white/20'}`}>
+                            <div className="relative transition-colors duration-200 rounded-xl bg-[#06080c] border border-white/10 hover:border-white/20 focus-within:border-blue-500/70 focus-within:ring-2 focus-within:ring-blue-500/15">
                                 <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500">
                                     <Mail size={16} />
                                 </div>
@@ -391,8 +380,6 @@ function LoginContent() {
                                     type="email"
                                     required
                                     value={email}
-                                    onFocus={() => setFocusedField('email')}
-                                    onBlur={() => setFocusedField(null)}
                                     onChange={(e) => setEmail(e.target.value)}
                                     className="w-full h-12 sm:h-11 bg-transparent border-none pl-10 pr-4 text-white placeholder-zinc-600 focus:outline-none focus:ring-0 text-base sm:text-sm"
                                     placeholder="you@example.com"
@@ -407,7 +394,7 @@ function LoginContent() {
                                     Forgot password?
                                 </Link>
                             </div>
-                            <div className={`relative transition-all duration-200 rounded-xl bg-[#06080c] border ${focusedField === 'password' ? 'border-blue-500/70 ring-2 ring-blue-500/15' : 'border-white/10 hover:border-white/20'}`}>
+                            <div className="relative transition-colors duration-200 rounded-xl bg-[#06080c] border border-white/10 hover:border-white/20 focus-within:border-blue-500/70 focus-within:ring-2 focus-within:ring-blue-500/15">
                                 <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500">
                                     <Lock size={16} />
                                 </div>
@@ -415,8 +402,6 @@ function LoginContent() {
                                     type={showPassword ? "text" : "password"}
                                     required
                                     value={password}
-                                    onFocus={() => setFocusedField('password')}
-                                    onBlur={() => setFocusedField(null)}
                                     onChange={(e) => setPassword(e.target.value)}
                                     className="w-full h-12 sm:h-11 bg-transparent border-none pl-10 pr-10 text-white placeholder-zinc-600 focus:outline-none focus:ring-0 text-base sm:text-sm"
                                     placeholder="••••••••"
@@ -499,7 +484,7 @@ function LoginContent() {
                             <form onSubmit={handleSendOtp} className="space-y-4">
                                 <div className="space-y-1.5">
                                     <label className="text-xs font-medium text-zinc-300 block">Email Address</label>
-                                    <div className={`relative transition-all duration-200 rounded-xl bg-[#06080c] border ${focusedField === 'email-otp' ? 'border-blue-500/70 ring-2 ring-blue-500/15' : 'border-white/10 hover:border-white/20'}`}>
+                                    <div className="relative transition-colors duration-200 rounded-xl bg-[#06080c] border border-white/10 hover:border-white/20 focus-within:border-blue-500/70 focus-within:ring-2 focus-within:ring-blue-500/15">
                                         <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500">
                                             <Mail size={16} />
                                         </div>
@@ -507,8 +492,6 @@ function LoginContent() {
                                             type="email"
                                             required
                                             value={email}
-                                            onFocus={() => setFocusedField('email-otp')}
-                                            onBlur={() => setFocusedField(null)}
                                             onChange={(e) => setEmail(e.target.value)}
                                             className="w-full h-12 sm:h-11 bg-transparent border-none pl-10 pr-4 text-white placeholder-zinc-600 focus:outline-none focus:ring-0 text-base sm:text-sm"
                                             placeholder="you@example.com"
@@ -529,7 +512,6 @@ function LoginContent() {
                                 <Button
                                     type="submit"
                                     disabled={loading}
-                                    onClick={wrappedHandleSendOtp as any}
                                     className="group w-full h-12 sm:h-11 bg-blue-600 hover:bg-blue-500 text-white border border-blue-500/40 shadow-[0_1px_2px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.18)] text-sm font-semibold rounded-xl transition-all duration-200 active:scale-[0.99]"
                                 >
                                     {loading ? (
@@ -579,7 +561,6 @@ function LoginContent() {
                                                 disabled={timer > 0 || loading}
                                                 onClick={(e) => {
                                                     handleSendOtp(e);
-                                                    startTimer();
                                                 }}
                                                 className="font-medium text-blue-400 hover:text-blue-300 disabled:text-zinc-600 transition-colors"
                                             >
@@ -617,14 +598,15 @@ function LoginContent() {
                     </p>
                 </div>
             </div>
-        </AuthLayout>
     );
 }
 
 export default function LoginPage() {
     return (
-        <Suspense fallback={<div className="min-h-screen bg-[#050505] flex items-center justify-center text-white"><Loader2 className="animate-spin" /></div>}>
-            <LoginContent />
-        </Suspense>
+        <AuthLayout mode="login">
+            <Suspense fallback={<div className="min-h-[320px] flex items-center justify-center text-white"><Loader2 className="animate-spin" /></div>}>
+                <LoginContent />
+            </Suspense>
+        </AuthLayout>
     );
 }

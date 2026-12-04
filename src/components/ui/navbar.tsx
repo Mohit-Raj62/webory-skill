@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/components/auth/session-provider";
+import { getPublicSettings } from "@/lib/settings-client";
 import dynamic from "next/dynamic";
 
 const FeedbackForm = dynamic(() => import("@/components/feedback/FeedbackForm").then(mod => mod.FeedbackForm), { ssr: false });
@@ -146,10 +147,9 @@ export function Navbar() {
 
     useEffect(() => {
         let mounted = true;
-        fetch("/api/settings")
-            .then(res => res.json())
+        getPublicSettings()
             .then(data => {
-                if (mounted) {
+                if (mounted && data) {
                     if (data.announcementBar) {
                         setAnnouncement(data.announcementBar);
                     }
@@ -157,14 +157,16 @@ export function Navbar() {
                         setExamsEnabled(Boolean(data.examsEnabled));
                     }
                 }
-            })
-            .catch(err => console.error("Failed to fetch settings", err));
+            });
 
         return () => { mounted = false; };
     }, []);
 
     useEffect(() => {
-        const handleScroll = () => setScrolled(window.scrollY > 20);
+        const handleScroll = () => {
+            const isScrolled = window.scrollY > 20;
+            setScrolled((prev) => (prev === isScrolled ? prev : isScrolled));
+        };
         window.addEventListener("scroll", handleScroll, { passive: true });
         return () => window.removeEventListener("scroll", handleScroll);
     }, []);
@@ -206,10 +208,10 @@ export function Navbar() {
             </AnimatePresence>
 
             <nav
-                className={`fixed top-0 w-full ${isOpen ? "z-[1000]" : "z-50"} pt-safe transition-all duration-500 flex flex-col ${
+                className={`fixed top-0 w-full ${isOpen ? "z-[1000]" : "z-50"} pt-safe transition-colors duration-300 flex flex-col ${
                     scrolled || isOpen
-                        ? "bg-black/80 backdrop-blur-2xl border-b border-white/[0.08] shadow-lg shadow-black/20"
-                        : "bg-black/20 backdrop-blur-xl border-b border-white/[0.04]"
+                        ? "bg-black/85 backdrop-blur-md border-b border-white/[0.08] shadow-lg shadow-black/20"
+                        : "bg-black/35 backdrop-blur-md border-b border-white/[0.04]"
                 }`}
             >
                 {/* Navbar Content */}
@@ -545,8 +547,8 @@ export function Navbar() {
                             transition={{ type: "spring", stiffness: 300, damping: 25 }}
                             className="pointer-events-auto w-full max-w-sm sm:max-w-md overflow-hidden rounded-2xl shadow-2xl shadow-blue-900/20"
                         >
-                            <div className="relative bg-gradient-to-r from-blue-600 via-purple-600 to-blue-600 bg-[length:200%_auto] animate-gradient-x text-white p-4 pr-10 border border-white/10 backdrop-blur-xl">
-                                <div className="absolute inset-0 bg-white/10 animate-pulse mix-blend-overlay"></div>
+                            <div className="relative bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 text-white p-4 pr-10 border border-white/10">
+                                <div className="absolute inset-0 bg-white/5 pointer-events-none"></div>
                                 
                                 <button
                                     onClick={() => setIsAnnouncementVisible(false)}

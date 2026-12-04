@@ -19,9 +19,26 @@ function urlBase64ToUint8Array(base64String: any) {
 
 export function PushSubscriptionHandler() {
   useEffect(() => {
-    if ("serviceWorker" in navigator && "PushManager" in window) {
-      registerPush();
+    if (
+      typeof window === "undefined" ||
+      !("serviceWorker" in navigator) ||
+      !("PushManager" in window) ||
+      !("Notification" in window)
+    ) {
+      return;
     }
+
+    // Do not auto-prompt or contend with hydration on auth pages;
+    // PushNotificationBanner handles user-initiated permission prompts.
+    if (Notification.permission !== "granted") {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      registerPush();
+    }, 3000);
+
+    return () => window.clearTimeout(timer);
   }, []);
 
   async function registerPush() {
@@ -32,14 +49,6 @@ export function PushSubscriptionHandler() {
       let subscription = await registration.pushManager.getSubscription();
 
       if (!subscription) {
-        // Request permission if not already granted
-        if (Notification.permission === "default") {
-          const permission = await Notification.requestPermission();
-          if (permission !== "granted") return;
-        } else if (Notification.permission !== "granted") {
-          return;
-        }
-
         subscription = await registration.pushManager.subscribe({
           userVisibleOnly: true,
           applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
