@@ -45,22 +45,22 @@ interface TeamMember {
 const teamMembers: TeamMember[] = [
     {
         name: "Ridhima Singh",
-        role: "Head of Human Resources (HR)",
-        department: "People, Culture & Talent Acquisition",
-        badge: "HR & Talent Lead",
+        role: "Chief Marketing Officer (CMO) & Head of Social Media",
+        department: "Brand Growth & Social Media Management",
+        badge: "CMO & Social Media Manager",
         badgeColor: "text-rose-400 bg-rose-500/10 border-rose-500/20",
         ringColor: "ring-rose-500/20 border-rose-500/30",
-        quote: "“Empowering students with ethical workplace practices, interview confidence, and career readiness.”",
+        quote: "“Great brands aren't just seen—they're felt. We turn student journeys into stories that inspire the next generation of engineers.”",
         image: "/ridhima-singh.jpg",
         initials: "RS",
         avatarGradient: "from-rose-500/20 via-pink-600/15 to-purple-900/30 text-rose-300",
-        bio: "Spearheading people operations, mentor talent acquisition, intern welfare, and corporate recruitment channels. Dedicated to bridging student capability with leading industry hiring benchmarks and workplace culture.",
+        bio: "Leading brand architecture, digital growth campaigns, and social media strategy at Webory Skills. As CMO and Head of Social Media, she shapes the platform's public voice—transforming student achievements, cohort launches, and technical mentorship into high-impact digital storytelling and thriving learner communities.",
         highlights: [
-            { title: "Talent Acquisition", desc: "Vetting and onboarding elite working software engineers as faculty mentors." },
-            { title: "Placement & Hiring Drives", desc: "Partnering with tech startups and corporations for student internships and job roles." },
-            { title: "Intern Welfare & Culture", desc: "Nurturing professional communication, mock interviews, and workplace soft skills." }
+            { title: "Brand & Growth Leadership", desc: "Crafting nationwide brand positioning, performance campaigns, and student acquisition funnels." },
+            { title: "Social Media Management", desc: "Overseeing content calendars, creative direction, reels, and daily engagement across all social channels." },
+            { title: "Community & Creator Outreach", desc: "Spotlight campaigns, campus ambassador initiatives, and authentic student success storytelling." }
         ],
-        focusPills: ["Talent Acquisition", "Campus Placement", "People & Culture", "Career Readiness"],
+        focusPills: ["Brand Strategy", "Social Media Management", "Digital Growth", "Community Building"],
         emailLink: "hr@weboryskills.in",
         linkedinLink: "https://www.linkedin.com/in/ridhima-singh-5928b93ba/",
         instagramLink: "https://www.instagram.com/shadesof_ridhima?knvt=Mnp2ejBneXg3dnJs"

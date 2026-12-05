@@ -175,7 +175,8 @@ const aboutSchemaJsonLd = {
             "@type": "Person",
             "@id": "https://weboryskills.com/#ridhima-singh",
             "name": "Ridhima Singh",
-            "jobTitle": "Head of Human Resources (HR), Webory Skills",
+            "jobTitle": "Chief Marketing Officer (CMO) & Head of Social Media, Webory Skills",
+            "description": "Chief Marketing Officer (CMO) and Head of Social Media at Webory Skills, leading brand strategy, digital growth, content storytelling, and student community engagement across India.",
             // "image": "https://weboryskills.com/ridhima-singh.jpg",
             "email": "hr@weboryskills.in",
             "sameAs": [
