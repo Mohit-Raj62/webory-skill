@@ -5,7 +5,6 @@ import { Navbar } from "@/components/ui/navbar";
 import { Footer } from "@/components/ui/footer";
 import { HeroSection } from "@/components/about/HeroSection";
 import { TechStack } from "@/components/about/TechStack";
-import { Code2, Layout, PenTool, Hash } from "lucide-react";
 import dbConnect from "@/lib/db";
 import User from "@/models/User";
 import Internship from "@/models/Internship";
@@ -268,22 +267,5 @@ export default async function AboutPage() {
 
             <Footer />
         </main>
-    );
-}
-
-// Icon Components for Tech Stack (Simple Wrappers)
-function SnakeIcon({ className }: { className?: string }) { // Python
-    return (
-        <div className={className}>
-             <Hash size={24} />
-        </div>
-    );
-}
-
-function PenToolIcon({ className }: { className?: string }) { // Figma
-    return (
-        <div className={className}>
-             <PenTool size={24} />
-        </div>
     );
 }

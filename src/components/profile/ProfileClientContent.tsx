@@ -45,7 +45,7 @@ export function ProfileClientContent({
     const [paymentModalData, setPaymentModalData] = useState<any>(null);
     const [copiedWorkId, setCopiedWorkId] = useState(false);
     const router = useRouter();
-    const { refreshAuth } = useAuth();
+    const { clearAuth } = useAuth();
 
     useEffect(() => {
         setMounted(true);
@@ -54,11 +54,12 @@ export function ProfileClientContent({
     const handleLogout = async () => {
         try {
             await fetch("/api/auth/logout", { method: "POST" });
-            await refreshAuth();
-            router.push("/login");
-            router.refresh();
         } catch (error) {
             console.error("Logout failed", error);
+        } finally {
+            clearAuth();
+            router.replace("/login");
+            router.refresh();
         }
     };
 

@@ -26,11 +26,30 @@ export async function POST(req: Request) {
 
     cookieStore.delete("token");
     cookieStore.delete("wos_verified");
-    
-    return NextResponse.json(
+
+    const response = NextResponse.json(
       { message: "Logged out successfully" },
-      { status: 200 }
+      {
+        status: 200,
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate",
+        },
+      }
     );
+
+    response.cookies.set("token", "", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 0,
+      path: "/",
+    });
+    response.cookies.set("wos_verified", "", {
+      maxAge: 0,
+      path: "/",
+    });
+
+    return response;
   } catch (error) {
     return NextResponse.json(
       { error: "Internal server error" },

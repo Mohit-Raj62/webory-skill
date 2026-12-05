@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAuth } from "@/components/auth/session-provider";
 import {
     LayoutDashboard,
     Users,
@@ -92,6 +93,7 @@ interface AdminSidebarProps {
 
 export function AdminSidebar({ isOpen, onClose, role = "admin" }: AdminSidebarProps) {
     const pathname = usePathname();
+    const { clearAuth } = useAuth();
     const isSuperAdmin = role === "superadmin";
 
     // Filter menu items: Hide sensitive founder items from regular admins
@@ -169,8 +171,12 @@ export function AdminSidebar({ isOpen, onClose, role = "admin" }: AdminSidebarPr
                 <div className="p-4 border-t border-white/10">
                     <button
                         onClick={async () => {
-                            await fetch("/api/auth/logout", { method: "POST" });
-                            window.location.href = "/login";
+                            try {
+                                await fetch("/api/auth/logout", { method: "POST" });
+                            } finally {
+                                clearAuth();
+                                window.location.href = "/login";
+                            }
                         }}
                         className="w-full flex items-center gap-3 px-4 py-3 text-red-400 hover:bg-red-500/10 rounded-xl transition-colors text-sm font-semibold cursor-pointer"
                     >

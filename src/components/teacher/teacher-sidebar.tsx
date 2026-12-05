@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAuth } from "@/components/auth/session-provider";
 import {
     LayoutDashboard,
     BookOpen,
@@ -38,6 +39,7 @@ interface TeacherSidebarProps {
 
 export function TeacherSidebar({ isOpen, onClose }: TeacherSidebarProps) {
     const pathname = usePathname();
+    const { clearAuth } = useAuth();
 
     return (
         <>
@@ -98,9 +100,11 @@ export function TeacherSidebar({ isOpen, onClose }: TeacherSidebarProps) {
                         onClick={async () => {
                             try {
                                 await fetch("/api/auth/logout", { method: "POST" });
-                                window.location.href = "/login";
                             } catch (error) {
                                 console.error("Logout failed", error);
+                            } finally {
+                                clearAuth();
+                                window.location.href = "/login";
                             }
                         }}
                         className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-400 hover:bg-red-500/10 transition-all"

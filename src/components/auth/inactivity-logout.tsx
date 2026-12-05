@@ -7,7 +7,7 @@ import { useAuth } from "@/components/auth/session-provider";
 export function InactivityLogout() {
     const router = useRouter();
     const pathname = usePathname();
-    const { user } = useAuth();
+    const { user, clearAuth } = useAuth();
     const timeoutRef = useRef<NodeJS.Timeout | null>(null);
     const lastActivityRef = useRef<number>(Date.now());
     const INACTIVITY_TIMEOUT = 20 * 60 * 1000; // 20 minutes in milliseconds
@@ -23,12 +23,14 @@ export function InactivityLogout() {
     const logout = useCallback(async () => {
         try {
             await fetch("/api/auth/logout", { method: "POST" });
-            router.push("/login");
-            router.refresh();
         } catch (error) {
             console.error("Auto-logout failed:", error);
+        } finally {
+            clearAuth();
+            router.replace("/login");
+            router.refresh();
         }
-    }, [router]);
+    }, [router, clearAuth]);
 
     const resetTimer = useCallback(() => {
         const now = Date.now();
