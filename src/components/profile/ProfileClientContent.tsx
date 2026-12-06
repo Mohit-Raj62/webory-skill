@@ -280,12 +280,20 @@ export function ProfileClientContent({
                                     </div>
                                 </div>
                             </div>
-                            <Link
-                                href="/work-os"
-                                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition shrink-0"
-                            >
-                                Open Workforce OS <ExternalLink size={12} />
-                            </Link>
+                            <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                <Link
+                                    href="/work-os?tab=kyc"
+                                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-emerald-400/30 text-emerald-200 text-xs font-semibold transition shrink-0"
+                                >
+                                    <CreditCard size={12} /> Bank KYC &amp; Payslip
+                                </Link>
+                                <Link
+                                    href="/work-os"
+                                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition shrink-0"
+                                >
+                                    Open Workforce OS <ExternalLink size={12} />
+                                </Link>
+                            </div>
                         </div>
                     )}
 

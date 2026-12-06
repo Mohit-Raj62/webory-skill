@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
 import EmployeeVerification from "@/models/EmployeeVerification";
+import User from "@/models/User";
 import { getDataFromToken } from "@/helpers/getDataFromToken";
 
 // POST - Submit new employee verification form
@@ -183,11 +184,31 @@ export async function GET(req: Request) {
       ];
     }
 
-    const verifications = await EmployeeVerification.find(filter)
-      .sort({ createdAt: -1 })
-      .lean();
+    const [verifications, workforceMembers] = await Promise.all([
+      EmployeeVerification.find(filter).sort({ createdAt: -1 }).lean(),
+      User.find({
+        role: { $in: ["intern", "employee", "manager"] },
+        ...(search
+          ? {
+              $or: [
+                { firstName: { $regex: search, $options: "i" } },
+                { lastName: { $regex: search, $options: "i" } },
+                { email: { $regex: search, $options: "i" } },
+                { "workProfile.employeeCode": { $regex: search, $options: "i" } },
+              ],
+            }
+          : {}),
+      })
+        .select("firstName lastName email role workProfile createdAt")
+        .sort({ createdAt: -1 })
+        .lean(),
+    ]);
 
-    return NextResponse.json({ success: true, data: verifications });
+    return NextResponse.json({
+      success: true,
+      data: verifications,
+      workforceKycs: workforceMembers,
+    });
   } catch (error: any) {
     console.error("Employee verification list error:", error);
     return NextResponse.json(

@@ -96,7 +96,7 @@ export async function getWorkforceUser() {
       sessionId?: string;
     };
     const userId = decoded.userId || decoded.id;
-    const user = await User.findById(userId).select("-password");
+    const user = (await User.findById(userId).select("-password").lean()) as any;
 
     if (!user) {
       return { user: null, error: "User not found", status: 404 };

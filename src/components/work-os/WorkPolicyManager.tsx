@@ -356,7 +356,7 @@ export function WorkPolicyManager({ initialPolicy, onSaved }: WorkPolicyManagerP
                 </div>
                 <div>
                   <label className="block text-[11px] text-[var(--wos-muted)] mb-1">
-                    Daily Work Target (Hours)
+                    Daily Work Target (Hours/Day for Hourly Payout)
                   </label>
                   <input
                     type="number"

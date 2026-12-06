@@ -111,6 +111,7 @@ export async function PUT(
       keyTakeaways,
       authorDisplayName,
       status,
+      publishedAt,
     } = body;
 
     let updatedCustomAuthor: Record<string, any> | null = null;
@@ -164,6 +165,12 @@ export async function PUT(
         blog.publishedAt = new Date();
       } else if (status !== "published") {
         (blog as any).publishedAt = null;
+      }
+    }
+    if (publishedAt) {
+      const parsedDate = new Date(publishedAt);
+      if (!isNaN(parsedDate.getTime())) {
+        blog.publishedAt = parsedDate;
       }
     }
 

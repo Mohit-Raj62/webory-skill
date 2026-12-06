@@ -72,6 +72,7 @@ interface Stats {
     draftCount: number;
     totalLikes?: number;
     subscribersCount?: number;
+    lastAiBlog?: { title: string; publishedAt: string; slug: string } | null;
 }
 
 interface SubscriberItem {
@@ -107,6 +108,7 @@ export default function AdminBlogsPage() {
     const [aiTopic, setAiTopic] = useState("");
     const [aiCategory, setAiCategory] = useState("auto");
     const [aiGenerating, setAiGenerating] = useState(false);
+    const [runningAutoCron, setRunningAutoCron] = useState(false);
     const [trends, setTrends] = useState<MarketTrendItem[]>([]);
     const [trendsLoading, setTrendsLoading] = useState(false);
 
@@ -124,6 +126,7 @@ export default function AdminBlogsPage() {
         tagsText: "",
         keyTakeawaysText: "",
         coverImage: "",
+        publishDate: new Date().toISOString().slice(0, 10),
     });
 
     const openCreateModal = () => {
@@ -139,6 +142,7 @@ export default function AdminBlogsPage() {
             tagsText: "Webory Skills, Engineering",
             keyTakeawaysText: "",
             coverImage: "",
+            publishDate: new Date().toISOString().slice(0, 10),
         });
     };
 
@@ -147,6 +151,8 @@ export default function AdminBlogsPage() {
         setIsCreateMode(false);
         setEditingBlog(blog);
         const currentAuthor = `${blog.author?.firstName || ""} ${blog.author?.lastName || ""}`.trim() || "Webory Skills";
+        const baseDateStr = blog.publishedAt || blog.createdAt;
+        const isoDate = baseDateStr ? new Date(baseDateStr).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
         setFormState({
             title: blog.title || "",
             excerpt: blog.excerpt || "",
@@ -157,6 +163,7 @@ export default function AdminBlogsPage() {
             tagsText: (blog.tags || []).join(", "),
             keyTakeawaysText: (blog.keyTakeaways || []).join("\n"),
             coverImage: blog.coverImage || "",
+            publishDate: isoDate,
         });
     };
 
@@ -177,6 +184,9 @@ export default function AdminBlogsPage() {
                 status: formState.status,
                 authorDisplayName: formState.authorDisplayName.trim(),
                 coverImage: formState.coverImage.trim() || null,
+                publishedAt: formState.publishDate
+                    ? `${formState.publishDate}T10:00:00.000+05:30`
+                    : undefined,
                 tags: formState.tagsText
                     .split(",")
                     .map((t) => t.trim())
@@ -223,6 +233,27 @@ export default function AdminBlogsPage() {
             console.error("Failed to fetch market trends:", err);
         } finally {
             setTrendsLoading(false);
+        }
+    };
+
+    const handleRunAutoPilotNow = async () => {
+        setRunningAutoCron(true);
+        try {
+            const res = await fetch("/api/cron/auto-blog?force=true", { method: "POST" });
+            const data = await res.json();
+            if (!res.ok) {
+                throw new Error(data.error || "Auto-blog run failed");
+            }
+            if (data.skipped) {
+                toast.info(data.reason || "Skipped");
+            } else {
+                toast.success(`Auto-Blog published: "${data.blog?.title}" & sent to subscribers!`);
+                await fetchBlogs();
+            }
+        } catch (err: unknown) {
+            toast.error(err instanceof Error ? err.message : "Failed to run auto-blog");
+        } finally {
+            setRunningAutoCron(false);
         }
     };
 
@@ -341,7 +372,20 @@ export default function AdminBlogsPage() {
                 <div className="flex flex-wrap items-center gap-3">
                     <div className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-medium">
                         <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                        <span>Auto-Pilot: Every 3 Days</span>
+                        <span>
+                            Auto-Pilot: Every 3 Days
+                            {stats.lastAiBlog?.publishedAt
+                                ? ` (Last: ${new Date(stats.lastAiBlog.publishedAt).toLocaleDateString("en-IN")})`
+                                : ""}
+                        </span>
+                        <button
+                            type="button"
+                            onClick={handleRunAutoPilotNow}
+                            disabled={runningAutoCron}
+                            className="ml-1 px-2 py-0.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold disabled:opacity-50"
+                        >
+                            {runningAutoCron ? "Running..." : "Run Now"}
+                        </button>
                     </div>
                     <button
                         type="button"
@@ -625,7 +669,8 @@ export default function AdminBlogsPage() {
                                                     </span>
                                                     <span>•</span>
                                                     <span>
-                                                        {new Date(blog.createdAt).toLocaleDateString("en-IN", {
+                                                        {new Date(blog.publishedAt || blog.createdAt).toLocaleDateString("en-IN", {
+                                                            timeZone: "Asia/Kolkata",
                                                             day: "numeric",
                                                             month: "short",
                                                             year: "numeric",
@@ -947,7 +992,7 @@ export default function AdminBlogsPage() {
                                     />
                                 </div>
 
-                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                                     <div>
                                         <label className="text-xs font-medium text-gray-300 block mb-1.5">Author Display Name</label>
                                         <input
@@ -982,6 +1027,15 @@ export default function AdminBlogsPage() {
                                             <option value="pending">Pending Review</option>
                                             <option value="rejected">Rejected</option>
                                         </select>
+                                    </div>
+                                    <div>
+                                        <label className="text-xs font-medium text-gray-300 block mb-1.5">Publish Date</label>
+                                        <input
+                                            type="date"
+                                            value={formState.publishDate}
+                                            onChange={(e) => setFormState({ ...formState, publishDate: e.target.value })}
+                                            className="w-full h-11 px-3 bg-black/40 border border-white/15 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500"
+                                        />
                                     </div>
                                 </div>
 

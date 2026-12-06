@@ -53,6 +53,21 @@ const UserSchema = new Schema({
     isWorkOSActive: { type: Boolean, default: true },
     offboardedAt: { type: Date, default: null },
     previousWorkRole: { type: String, default: null },
+    bankDetails: {
+      accountHolderName: { type: String, default: "" },
+      bankName: { type: String, default: "" },
+      accountNumber: { type: String, default: "" },
+      ifscCode: { type: String, default: "" },
+      upiId: { type: String, default: "" },
+      panNumber: { type: String, default: "" },
+      kycStatus: {
+        type: String,
+        enum: ["not_submitted", "pending", "verified", "rejected"],
+        default: "not_submitted",
+      },
+      kycNote: { type: String, default: "" },
+      updatedAt: { type: Date, default: null },
+    },
   },
   bio: {
     type: String,
@@ -262,6 +277,10 @@ UserSchema.index({ role: 1 });
 UserSchema.index({ xp: -1 });
 UserSchema.index({ createdAt: -1 });
 UserSchema.index({ "workProfile.employeeCode": 1 }, { sparse: true });
+
+if (models.User && !models.User.schema.path("workProfile.bankDetails.accountNumber")) {
+  delete models.User;
+}
 
 const User = models.User || model("User", UserSchema);
 

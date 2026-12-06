@@ -70,6 +70,7 @@ const STEPS = [
 
 export default function AdminEmployeeVerificationsPage() {
   const [verifications, setVerifications] = useState<Verification[]>([]);
+  const [workforceKycs, setWorkforceKycs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -90,7 +91,8 @@ export default function AdminEmployeeVerificationsPage() {
       const data = await res.json();
 
       if (data.success) {
-        setVerifications(data.data);
+        setVerifications(data.data || []);
+        setWorkforceKycs(data.workforceKycs || []);
       } else {
         toast.error("Failed to load verifications");
       }
@@ -98,6 +100,31 @@ export default function AdminEmployeeVerificationsPage() {
       toast.error("Failed to load verifications");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleWorkforceKycDecision = async (userId: string, decision: "verify" | "reject") => {
+    setUpdating(userId);
+    try {
+      const res = await fetch("/api/work-os/payroll", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: decision === "verify" ? "verify_kyc" : "reject_kyc",
+          userId,
+        }),
+      });
+      const json = await res.json();
+      if (res.ok) {
+        toast.success(json.message || "Workforce KYC updated");
+        fetchVerifications();
+      } else {
+        toast.error(json.error || "Could not update KYC");
+      }
+    } catch {
+      toast.error("Network error updating KYC");
+    } finally {
+      setUpdating(null);
     }
   };
 
@@ -209,6 +236,105 @@ export default function AdminEmployeeVerificationsPage() {
           <option value="joining">Joining</option>
         </select>
       </div>
+
+      {/* Workforce OS Bank & UPI KYC Section (Interns, Employees, Managers) */}
+      {workforceKycs.length > 0 && (
+        <div className="mb-8 bg-white/5 border border-emerald-500/20 rounded-xl overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 bg-emerald-500/5">
+            <div>
+              <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+                <CheckCircle2 size={15} className="text-emerald-400" />
+                Workforce OS Bank &amp; UPI KYC ({workforceKycs.length})
+              </h2>
+              <p className="text-xs text-gray-400">
+                Bank details submitted by Employees &amp; Interns via /work-os &rarr; Shift &rarr; Stipend &amp; Payslip
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-[11px]">
+              <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">
+                Verified: {workforceKycs.filter((m: any) => m.workProfile?.bankDetails?.kycStatus === "verified").length}
+              </span>
+              <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 font-semibold">
+                Pending: {workforceKycs.filter((m: any) => (m.workProfile?.bankDetails?.accountNumber || m.workProfile?.bankDetails?.upiId) && (m.workProfile?.bankDetails?.kycStatus || "pending") === "pending").length}
+              </span>
+              <span className="px-2 py-0.5 rounded bg-white/10 text-gray-300 font-semibold">
+                Not Submitted: {workforceKycs.filter((m: any) => !(m.workProfile?.bankDetails?.accountNumber || m.workProfile?.bankDetails?.upiId)).length}
+              </span>
+            </div>
+          </div>
+          <div className="divide-y divide-white/10">
+            {workforceKycs.map((m: any) => {
+              const bd = m.workProfile?.bankDetails;
+              const hasBank = Boolean(bd?.accountNumber || bd?.upiId);
+              const kycStatus = hasBank ? bd?.kycStatus || "pending" : "not_submitted";
+              return (
+                <div
+                  key={m._id}
+                  className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-3"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-semibold text-white">
+                        {m.firstName} {m.lastName}
+                      </span>
+                      <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-white/5 text-gray-300">
+                        {m.workProfile?.employeeCode || "-"}
+                      </span>
+                      <span className="text-[10px] uppercase px-2 py-0.5 rounded bg-blue-500/15 text-blue-300">
+                        {m.role} • {m.workProfile?.department || "General"}
+                      </span>
+                      <span
+                        className={`text-[10px] font-semibold uppercase px-2 py-0.5 rounded ${
+                          kycStatus === "verified"
+                            ? "bg-emerald-500/20 text-emerald-300"
+                            : kycStatus === "pending"
+                            ? "bg-amber-500/20 text-amber-300"
+                            : kycStatus === "rejected"
+                            ? "bg-rose-500/20 text-rose-300"
+                            : "bg-white/10 text-gray-400"
+                        }`}
+                      >
+                        {kycStatus === "not_submitted" ? "Bank Not Submitted" : kycStatus}
+                      </span>
+                    </div>
+                    <p className="text-xs text-gray-400">{m.email}</p>
+                    {hasBank && (
+                      <p className="text-xs text-gray-300 font-mono">
+                        {bd.accountHolderName || `${m.firstName} ${m.lastName}`} | {bd.bankName} | Ac:{" "}
+                        {bd.accountNumber} | IFSC: {bd.ifscCode}
+                        {bd.upiId ? ` | UPI: ${bd.upiId}` : ""}
+                        {bd.panNumber ? ` | PAN: ${bd.panNumber}` : ""}
+                      </p>
+                    )}
+                  </div>
+                  {hasBank && (
+                    <div className="flex items-center gap-2 shrink-0">
+                      {kycStatus !== "verified" && (
+                        <button
+                          disabled={updating === m._id}
+                          onClick={() => handleWorkforceKycDecision(m._id, "verify")}
+                          className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold"
+                        >
+                          Verify KYC
+                        </button>
+                      )}
+                      {kycStatus !== "rejected" && (
+                        <button
+                          disabled={updating === m._id}
+                          onClick={() => handleWorkforceKycDecision(m._id, "reject")}
+                          className="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-semibold"
+                        >
+                          Reject
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* List */}
       {loading ? (

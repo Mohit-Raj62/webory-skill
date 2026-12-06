@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import WorkSession from "@/models/WorkSession";
 import WorkTask from "@/models/WorkTask";
+import EmployeeVerification from "@/models/EmployeeVerification";
 import {
   getWorkforceUser,
   isWorkforceMember,
@@ -11,6 +12,7 @@ import {
   computeFocusScore,
   getWorkforcePolicy,
 } from "@/lib/workforce";
+import { escapeRegex } from "@/lib/auth-lookup";
 import {
   computeBreakOverSeconds,
   computeTotalOverBreakSeconds,
@@ -41,7 +43,10 @@ export async function GET() {
     }
 
     const today = getISTDateString();
-    const [todaySession, history, workforcePolicy] = await Promise.all([
+    const hasProfileBank = Boolean(
+      user.workProfile?.bankDetails?.accountNumber || user.workProfile?.bankDetails?.upiId
+    );
+    const [todaySession, history, workforcePolicy, legacyVerification] = await Promise.all([
       WorkSession.findOne({ userId: user._id, date: today }).lean(),
       WorkSession.find({ userId: user._id })
         .sort({ date: -1 })
@@ -49,6 +54,16 @@ export async function GET() {
         .select("date status clockIn clockOut activeSeconds idleSeconds awaySeconds focusScore tabSwitchCount eodReport ecoModeEnabled")
         .lean(),
       getWorkforcePolicy(),
+      !hasProfileBank
+        ? EmployeeVerification.findOne({
+            $or: [
+              { userId: user._id },
+              { email: { $regex: new RegExp(`^${escapeRegex(user.email || "")}$`, "i") } },
+            ],
+          })
+            .select("bankDetails")
+            .lean()
+        : Promise.resolve(null),
     ]);
     const myPolicy = resolveMemberPolicy(
       workforcePolicy,
@@ -56,12 +71,22 @@ export async function GET() {
       user.workProfile?.employmentType
     );
 
+    const hasLegacyBank = Boolean((legacyVerification as any)?.bankDetails?.accountNumber);
+    const hasBankKyc = hasProfileBank || hasLegacyBank;
+    const bankKycStatus = hasProfileBank
+      ? user.workProfile?.bankDetails?.kycStatus || "pending"
+      : hasLegacyBank
+      ? "verified"
+      : "not_submitted";
+
     const cookieStore = await cookies();
     const expectedGate = `${user._id}:${user.currentSessionId || "active"}`;
     const idGateVerified = cookieStore.get("wos_verified")?.value === expectedGate;
 
     return NextResponse.json({
       idGateVerified,
+      hasBankKyc,
+      bankKycStatus,
       policy: myPolicy,
       workforcePolicy,
       user: {

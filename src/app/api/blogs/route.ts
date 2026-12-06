@@ -1,13 +1,17 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import {
   getMergedPublishedBlogs,
   filterBlogs,
   getPublishedBlogBySlug,
 } from "@/lib/blog-queries";
+import { runAutoBlogIfDue } from "@/lib/ai-blog-generator";
 
 // GET: Fetch published blogs (DB + curated editorial posts) for public website
 export async function GET(request: NextRequest) {
   try {
+    after(async () => {
+      await runAutoBlogIfDue();
+    });
     const { searchParams } = new URL(request.url);
     const category = searchParams.get("category");
     const search = searchParams.get("search");

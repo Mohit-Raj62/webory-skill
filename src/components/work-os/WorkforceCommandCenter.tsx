@@ -29,6 +29,7 @@ import {
   UserMinus,
   RotateCcw,
   SlidersHorizontal,
+  Building2,
 } from "lucide-react";
 import { toast } from "sonner";
 import "./workos-theme.css";
@@ -42,6 +43,11 @@ import { useWorkOSTheme } from "./useWorkOSTheme";
 import { ThemeModeSwitcher } from "./ThemeModeSwitcher";
 import { WorkPolicyManager } from "./WorkPolicyManager";
 import { computeTotalOverBreakSeconds } from "@/lib/workforce-policy";
+import {
+  BANK_BULK_FORMATS,
+  BankBulkFormat,
+  buildBankBulkExport,
+} from "@/lib/bank-bulk-export";
 
 type TabId = "floor" | "tasks" | "reviews" | "leaves" | "payroll" | "directory" | "policy";
 
@@ -91,6 +97,22 @@ export function WorkforceCommandCenter({ embedded = false }: { embedded?: boolea
   const [compAmount, setCompAmount] = useState("");
   const [compQuota, setCompQuota] = useState("2");
   const [savingComp, setSavingComp] = useState(false);
+  const [payingRow, setPayingRow] = useState<any>(null);
+  const [payAmount, setPayAmount] = useState("");
+  const [payMethod, setPayMethod] = useState("bank_transfer");
+  const [payUtr, setPayUtr] = useState("");
+  const [payRemarks, setPayRemarks] = useState("");
+  const [savingPayout, setSavingPayout] = useState(false);
+  const [bulkFormat, setBulkFormat] = useState<BankBulkFormat>("generic_neft");
+  const [debitAccountNo, setDebitAccountNo] = useState(() =>
+    typeof window !== "undefined" ? localStorage.getItem("wos_company_debit_acc") || "" : ""
+  );
+  const [onlyVerifiedKyc, setOnlyVerifiedKyc] = useState(false);
+  const [showBulkPayModal, setShowBulkPayModal] = useState(false);
+  const [bulkPayMethod, setBulkPayMethod] = useState("neft");
+  const [bulkPayUtr, setBulkPayUtr] = useState("");
+  const [bulkPayRemarks, setBulkPayRemarks] = useState("");
+  const [savingBulkPay, setSavingBulkPay] = useState(false);
   const [confirmOffboard, setConfirmOffboard] = useState<any>(null);
   const [offboarding, setOffboarding] = useState(false);
 
@@ -444,6 +466,91 @@ export function WorkforceCommandCenter({ embedded = false }: { embedded?: boolea
     }
   };
 
+  const handleMarkPaid = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!payingRow) return;
+    setSavingPayout(true);
+    try {
+      const res = await fetch("/api/work-os/payroll", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "mark_paid",
+          userId: payingRow.userId,
+          month: payingRow.month || payrollMonth,
+          basePay: payingRow.basePay,
+          workingDaysInMonth: payingRow.workingDaysInMonth,
+          presentDays: payingRow.presentDays,
+          paidLeavesCovered: payingRow.paidLeavesCovered,
+          payableDays: payingRow.payableDays,
+          paidAmount: Number(payAmount) || 0,
+          paymentMethod: payMethod,
+          utrNumber: payUtr,
+          remarks: payRemarks,
+        }),
+      });
+      const json = await res.json();
+      if (res.ok) {
+        toast.success(json.message || "Marked as Paid & email sent.");
+        setPayingRow(null);
+        setPayUtr("");
+        setPayRemarks("");
+        fetchPayrollData();
+      } else {
+        toast.error(json.error || "Failed to mark payout");
+      }
+    } catch {
+      toast.error("Network error marking payout");
+    } finally {
+      setSavingPayout(false);
+    }
+  };
+
+  const handleRevertPending = async (row: any) => {
+    try {
+      const res = await fetch("/api/work-os/payroll", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "mark_pending",
+          userId: row.userId,
+          month: row.month || payrollMonth,
+        }),
+      });
+      const json = await res.json();
+      if (res.ok) {
+        toast.info(json.message || "Reverted to Pending");
+        fetchPayrollData();
+      } else {
+        toast.error(json.error || "Failed to revert");
+      }
+    } catch {
+      toast.error("Network error reverting status");
+    }
+  };
+
+  const handleKycDecision = async (userId: string, decision: "verify" | "reject") => {
+    try {
+      const res = await fetch("/api/work-os/payroll", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: decision === "verify" ? "verify_kyc" : "reject_kyc",
+          userId,
+        }),
+      });
+      const json = await res.json();
+      if (res.ok) {
+        toast.success(json.message || "KYC updated");
+        fetchPayrollData();
+      } else {
+        toast.error(json.error || "Could not update KYC");
+      }
+    } catch {
+      toast.error("Network error updating KYC");
+    }
+  };
+
   const handleExportPayrollCSV = () => {
     if (!payrollRows.length) return;
     const rows = [
@@ -459,12 +566,23 @@ export function WorkforceCommandCenter({ embedded = false }: { embedded?: boolea
         "PaidLeavesCovered",
         "PayableDays",
         "WorkingDays",
+        "DailyTargetHours",
+        "PayableHours",
+        "MonthlyTargetHours",
+        "HourlyRateINR",
         "ActiveHours",
         "AvgFocus%",
         "EstimatedPayoutINR",
+        "PaymentStatus",
+        "PaidAmountINR",
+        "PaymentMethod",
+        "UTRNumber",
+        "KYCStatus",
+        "AccountHolder",
         "BankName",
         "AccountNumber",
         "IFSC",
+        "UPI",
       ].join(","),
       ...payrollRows.map((r: any) =>
         [
@@ -479,12 +597,23 @@ export function WorkforceCommandCenter({ embedded = false }: { embedded?: boolea
           r.paidLeavesCovered,
           r.payableDays,
           r.workingDaysInMonth,
+          r.dailyTargetHours ?? "",
+          r.payableHours ?? "",
+          r.monthlyTargetHours ?? "",
+          r.hourlyRate ?? "",
           r.totalActiveHours,
           r.avgFocusScore,
           r.estimatedPayout,
+          r.payoutStatus || "pending",
+          r.paidAmount || r.estimatedPayout,
+          r.paymentMethod || "",
+          `"${r.utrNumber || ""}"`,
+          r.kycStatus || "not_submitted",
+          `"${r.bankDetails?.accountHolderName || ""}"`,
           `"${r.bankDetails?.bankName || ""}"`,
           `"${r.bankDetails?.accountNumber || ""}"`,
           `"${r.bankDetails?.ifscCode || ""}"`,
+          `"${r.bankDetails?.upiId || ""}"`,
         ].join(",")
       ),
     ];
@@ -495,6 +624,88 @@ export function WorkforceCommandCenter({ embedded = false }: { embedded?: boolea
     link.download = `webory-payroll-${payrollMonth}.csv`;
     link.click();
     URL.revokeObjectURL(url);
+  };
+
+  const getEligibleBulkRows = () =>
+    buildBankBulkExport({
+      rows: payrollRows,
+      month: payrollMonth,
+      format: bulkFormat,
+      debitAccountNo,
+      onlyVerifiedKyc,
+    });
+
+  const handleDownloadBankBulkCSV = () => {
+    const result = getEligibleBulkRows();
+    if (result.exportedRows.length === 0) {
+      toast.error(
+        `No pending payouts eligible (${result.skippedMissingKyc} missing ${
+          bulkFormat === "upi_bulk" ? "UPI ID" : "Bank/IFSC"
+        }, ${result.skippedZeroPay} ₹0 payable, ${result.skippedAlreadyPaid} already paid).`
+      );
+      return;
+    }
+
+    const blob = new Blob([result.csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = result.filename;
+    link.click();
+    URL.revokeObjectURL(url);
+
+    const fmtLabel = BANK_BULK_FORMATS.find((f) => f.id === bulkFormat)?.label || bulkFormat;
+    toast.success(
+      `Downloaded ${result.exportedRows.length} payouts (₹${result.totalAmount.toLocaleString(
+        "en-IN"
+      )}) in ${fmtLabel} format.`
+    );
+  };
+
+  const handleConfirmBulkPay = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const result = getEligibleBulkRows();
+    if (result.exportedRows.length === 0) {
+      toast.error("No eligible pending payouts to mark paid.");
+      return;
+    }
+    setSavingBulkPay(true);
+    try {
+      const res = await fetch("/api/work-os/payroll", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "bulk_mark_paid",
+          month: payrollMonth,
+          paymentMethod: bulkPayMethod,
+          batchUtr: bulkPayUtr,
+          remarks: bulkPayRemarks || `${payrollMonth} Bank Bulk Payout`,
+          items: result.exportedRows.map((r: any) => ({
+            userId: r.userId,
+            paidAmount: Math.round(Number(r.estimatedPayout) || 0),
+            basePay: r.basePay,
+            workingDaysInMonth: r.workingDaysInMonth,
+            presentDays: r.presentDays,
+            paidLeavesCovered: r.paidLeavesCovered,
+            payableDays: r.payableDays,
+          })),
+        }),
+      });
+      const json = await res.json();
+      if (res.ok) {
+        toast.success(json.message || "Bulk payout marked as Paid!");
+        setShowBulkPayModal(false);
+        setBulkPayUtr("");
+        setBulkPayRemarks("");
+        fetchPayrollData();
+      } else {
+        toast.error(json.error || "Bulk payout update failed");
+      }
+    } catch {
+      toast.error("Network error marking bulk payout");
+    } finally {
+      setSavingBulkPay(false);
+    }
   };
 
   const wrapperProps = embedded
@@ -1020,10 +1231,32 @@ export function WorkforceCommandCenter({ embedded = false }: { embedded?: boolea
           <div className="bg-[var(--wos-surface)] border border-[var(--wos-border)] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-4">
               <div>
-                <div className="text-[11px] text-[var(--wos-muted)]">Total Monthly Payout</div>
+                <div className="text-[11px] text-[var(--wos-muted)]">Total Estimated</div>
+                <div className="text-xl font-bold text-[var(--wos-text)] tabular-nums">
+                  &#8377;
+                  {payrollRows
+                    .reduce((acc, r) => acc + (r.estimatedPayout || 0), 0)
+                    .toLocaleString("en-IN")}
+                </div>
+              </div>
+              <div className="h-8 w-px bg-[var(--wos-border)] hidden sm:block" />
+              <div>
+                <div className="text-[11px] text-emerald-600 dark:text-emerald-400">Paid So Far</div>
                 <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
                   &#8377;
                   {payrollRows
+                    .filter((r) => r.payoutStatus === "paid")
+                    .reduce((acc, r) => acc + (r.paidAmount || 0), 0)
+                    .toLocaleString("en-IN")}
+                </div>
+              </div>
+              <div className="h-8 w-px bg-[var(--wos-border)] hidden sm:block" />
+              <div>
+                <div className="text-[11px] text-amber-600 dark:text-amber-400">Pending Payout</div>
+                <div className="text-xl font-bold text-amber-600 dark:text-amber-400 tabular-nums">
+                  &#8377;
+                  {payrollRows
+                    .filter((r) => r.payoutStatus !== "paid")
                     .reduce((acc, r) => acc + (r.estimatedPayout || 0), 0)
                     .toLocaleString("en-IN")}
                 </div>
@@ -1035,7 +1268,7 @@ export function WorkforceCommandCenter({ embedded = false }: { embedded?: boolea
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <input
                 type="month"
                 value={payrollMonth}
@@ -1044,9 +1277,85 @@ export function WorkforceCommandCenter({ embedded = false }: { embedded?: boolea
               />
               <button
                 onClick={handleExportPayrollCSV}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--wos-input)] hover:bg-[var(--wos-hover)] border border-[var(--wos-border)] text-xs font-medium"
+                title="Full Payroll Audit Report (all statuses)"
               >
-                <Download size={13} /> Export Payout CSV
+                <Download size={13} /> Audit CSV
+              </button>
+            </div>
+          </div>
+
+          {/* Bank Bulk NEFT / IMPS / UPI Upload Bar (Zero-Fee Free Alternative to RazorpayX) */}
+          <div className="bg-[var(--wos-surface)] border border-emerald-500/25 rounded-xl p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-xs font-semibold flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
+                  <Building2 size={14} /> Corporate Bank Bulk NEFT / IMPS / UPI Upload (&#8377;0 Gateway Fee)
+                </h3>
+                <p className="text-[11px] text-[var(--wos-muted)] mt-0.5">
+                  {BANK_BULK_FORMATS.find((f) => f.id === bulkFormat)?.hint} — Download pending payouts file, upload in NetBanking, then click <strong>Bulk Mark Paid</strong>.
+                </p>
+              </div>
+              <label className="flex items-center gap-1.5 text-[11px] text-[var(--wos-muted)] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={onlyVerifiedKyc}
+                  onChange={(e) => setOnlyVerifiedKyc(e.target.checked)}
+                  className="accent-emerald-600 rounded"
+                />
+                Only Verified KYC
+              </label>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <select
+                value={bulkFormat}
+                onChange={(e) => setBulkFormat(e.target.value as BankBulkFormat)}
+                className="bg-[var(--wos-input)] border border-[var(--wos-border)] rounded-lg px-3 py-2 text-xs font-medium"
+              >
+                {BANK_BULK_FORMATS.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.label}
+                  </option>
+                ))}
+              </select>
+
+              {(bulkFormat === "sbi_bulk" || bulkFormat === "icici_cib") && (
+                <input
+                  value={debitAccountNo}
+                  onChange={(e) => {
+                    setDebitAccountNo(e.target.value);
+                    if (typeof window !== "undefined") {
+                      localStorage.setItem("wos_company_debit_acc", e.target.value);
+                    }
+                  }}
+                  placeholder="Company Debit A/c No (optional)"
+                  className="bg-[var(--wos-input)] border border-[var(--wos-border)] rounded-lg px-3 py-2 text-xs font-mono w-56"
+                />
+              )}
+
+              <button
+                type="button"
+                onClick={handleDownloadBankBulkCSV}
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition"
+              >
+                <Download size={13} /> Download Bank Bulk CSV
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const res = getEligibleBulkRows();
+                  if (res.exportedRows.length === 0) {
+                    toast.error("No pending payouts with Bank/UPI details found to mark paid.");
+                    return;
+                  }
+                  setBulkPayMethod(bulkFormat === "upi_bulk" ? "upi" : "neft");
+                  setShowBulkPayModal(true);
+                }}
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs font-semibold transition"
+              >
+                <CheckCircle2 size={13} /> Bulk Mark Paid
               </button>
             </div>
           </div>
@@ -1060,56 +1369,143 @@ export function WorkforceCommandCenter({ embedded = false }: { embedded?: boolea
                     <th className="p-3.5">Dept</th>
                     <th className="p-3.5">Base Pay</th>
                     <th className="p-3.5">Payable Days</th>
-                    <th className="p-3.5">Hours / Focus</th>
-                    <th className="p-3.5">Bank (KYC)</th>
-                    <th className="p-3.5 text-right">Net Payable</th>
+                    <th className="p-3.5">Bank / UPI (KYC)</th>
+                    <th className="p-3.5">Status / UTR</th>
+                    <th className="p-3.5 text-right">Net Payable &amp; Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--wos-border)]">
-                  {payrollRows.map((r: any) => (
-                    <tr key={r.userId} className="hover:bg-[var(--wos-hover)]">
-                      <td className="p-3.5">
-                        <div className="font-semibold">{r.name}</div>
-                        <div className="text-[10px] font-mono text-[var(--wos-subtle)]">
-                          {r.employeeCode} • {r.role}
-                        </div>
-                      </td>
-                      <td className="p-3.5">{r.department}</td>
-                      <td className="p-3.5 tabular-nums">
-                        <div className="flex items-center gap-1.5">
-                          <span>&#8377;{r.basePay.toLocaleString("en-IN")}</span>
-                          <button
-                            onClick={() => {
-                              setEditingCompRow(r);
-                              setCompAmount(String(r.basePay || 0));
-                              setCompQuota(String(r.paidLeaveQuota ?? 2));
-                            }}
-                            className="p-1 rounded hover:bg-[var(--wos-input)] text-emerald-500"
-                            title="Set Stipend / Salary"
-                          >
-                            <Pencil size={11} />
-                          </button>
-                        </div>
-                      </td>
-                      <td className="p-3.5 tabular-nums">
-                        {r.payableDays} / {r.workingDaysInMonth}d
-                        <div className="text-[10px] text-[var(--wos-subtle)]">
-                          Present {r.presentDays}d + Paid Leave {r.paidLeavesCovered}d
-                        </div>
-                      </td>
-                      <td className="p-3.5 tabular-nums">
-                        {r.totalActiveHours}h • {r.avgFocusScore}%
-                      </td>
-                      <td className="p-3.5 text-[11px] text-[var(--wos-muted)]">
-                        {r.bankDetails?.accountNumber
-                          ? `${r.bankDetails.bankName} (${r.bankDetails.ifscCode})`
-                          : "No KYC Bank"}
-                      </td>
-                      <td className="p-3.5 text-right font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
-                        &#8377;{r.estimatedPayout.toLocaleString("en-IN")}
-                      </td>
-                    </tr>
-                  ))}
+                  {payrollRows.map((r: any) => {
+                    const isPaid = r.payoutStatus === "paid";
+                    return (
+                      <tr key={r.userId} className="hover:bg-[var(--wos-hover)]">
+                        <td className="p-3.5">
+                          <div className="font-semibold">{r.name}</div>
+                          <div className="text-[10px] font-mono text-[var(--wos-subtle)]">
+                            {r.employeeCode} • {r.role}
+                          </div>
+                        </td>
+                        <td className="p-3.5">{r.department}</td>
+                        <td className="p-3.5 tabular-nums">
+                          <div className="flex items-center gap-1.5">
+                            <span>&#8377;{r.basePay.toLocaleString("en-IN")}</span>
+                            <button
+                              onClick={() => {
+                                setEditingCompRow(r);
+                                setCompAmount(String(r.basePay || 0));
+                                setCompQuota(String(r.paidLeaveQuota ?? 2));
+                              }}
+                              className="p-1 rounded hover:bg-[var(--wos-input)] text-emerald-500"
+                              title="Set Stipend / Salary"
+                            >
+                              <Pencil size={11} />
+                            </button>
+                          </div>
+                        </td>
+                        <td className="p-3.5 tabular-nums">
+                          {r.payableHours ?? r.totalActiveHours}h / {r.monthlyTargetHours ?? "-"}h
+                          <span className="text-[10px] text-[var(--wos-subtle)]">
+                            {" "}({r.payableDays}/{r.workingDaysInMonth}d)
+                          </span>
+                          <div className="text-[10px] text-[var(--wos-subtle)]">
+                            {r.dailyTargetHours || "-"}h/day • &#8377;{r.hourlyRate ?? 0}/hr • Paid Leave {r.paidLeavesCovered}d
+                          </div>
+                        </td>
+                        <td className="p-3.5 text-[11px] text-[var(--wos-muted)]">
+                          {r.bankDetails ? (
+                            <div className="space-y-1">
+                              <div className="font-medium text-[var(--wos-text)]">
+                                {r.bankDetails.bankName || "Bank"} •{" "}
+                                <span className="font-mono">{r.bankDetails.accountNumber || "-"}</span>
+                              </div>
+                              <div className="text-[10px] font-mono">
+                                IFSC: {r.bankDetails.ifscCode || "-"}
+                                {r.bankDetails.upiId ? ` • UPI: ${r.bankDetails.upiId}` : ""}
+                              </div>
+                              <div className="flex items-center gap-1.5">
+                                <span
+                                  className={`text-[10px] px-1.5 py-0.5 rounded border font-semibold uppercase ${
+                                    r.kycStatus === "verified"
+                                      ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25"
+                                      : r.kycStatus === "rejected"
+                                      ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/25"
+                                      : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/25"
+                                  }`}
+                                >
+                                  {r.kycStatus || "pending"}
+                                </span>
+                                {r.kycStatus !== "verified" && (
+                                  <button
+                                    onClick={() => handleKycDecision(r.userId, "verify")}
+                                    className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
+                                  >
+                                    Verify
+                                  </button>
+                                )}
+                                {r.kycStatus === "pending" && (
+                                  <button
+                                    onClick={() => handleKycDecision(r.userId, "reject")}
+                                    className="text-[10px] font-semibold text-rose-600 dark:text-rose-400 hover:underline"
+                                  >
+                                    Reject
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          ) : (
+                            <span className="text-[var(--wos-subtle)]">Not Submitted</span>
+                          )}
+                        </td>
+                        <td className="p-3.5 text-[11px]">
+                          {isPaid ? (
+                            <div className="space-y-0.5">
+                              <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 uppercase">
+                                <CheckCircle2 size={10} /> Paid
+                              </span>
+                              <div className="text-[10px] font-mono text-[var(--wos-muted)]">
+                                UTR: {r.utrNumber}
+                              </div>
+                              {r.paidAt && (
+                                <div className="text-[10px] text-[var(--wos-subtle)]">
+                                  {new Date(r.paidAt).toLocaleDateString("en-IN")}
+                                </div>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/25 uppercase">
+                              Pending
+                            </span>
+                          )}
+                        </td>
+                        <td className="p-3.5 text-right tabular-nums">
+                          <div className="font-bold text-emerald-600 dark:text-emerald-400 mb-1.5">
+                            &#8377;{(isPaid ? r.paidAmount : r.estimatedPayout).toLocaleString("en-IN")}
+                          </div>
+                          {isPaid ? (
+                            <button
+                              onClick={() => handleRevertPending(r)}
+                              className="px-2 py-1 rounded bg-[var(--wos-input)] hover:bg-[var(--wos-hover)] border border-[var(--wos-border)] text-[10px] font-medium text-[var(--wos-muted)]"
+                            >
+                              Revert Pending
+                            </button>
+                          ) : (
+                            <button
+                              onClick={() => {
+                                setPayingRow(r);
+                                setPayAmount(String(r.estimatedPayout || 0));
+                                setPayMethod(r.bankDetails?.accountNumber ? "bank_transfer" : "upi");
+                                setPayUtr("");
+                                setPayRemarks("");
+                              }}
+                              className="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold"
+                            >
+                              Mark Paid
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -1574,6 +1970,208 @@ export function WorkforceCommandCenter({ embedded = false }: { embedded?: boolea
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* MODAL: BULK MARK PAYOUTS PAID AFTER BANK UPLOAD */}
+      {showBulkPayModal && (
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+          {(() => {
+            const batch = getEligibleBulkRows();
+            return (
+              <form
+                onSubmit={handleConfirmBulkPay}
+                className="bg-[var(--wos-surface)] border border-[var(--wos-border-strong)] rounded-xl p-5 max-w-md w-full space-y-3.5 shadow-2xl"
+              >
+                <div className="flex items-center justify-between border-b border-[var(--wos-border)] pb-2.5">
+                  <div>
+                    <h3 className="text-sm font-semibold">Bulk Mark Pending Payouts Paid</h3>
+                    <p className="text-[11px] text-[var(--wos-muted)]">
+                      {batch.exportedRows.length} members • Total &#8377;
+                      {batch.totalAmount.toLocaleString("en-IN")} ({payrollMonth})
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowBulkPayModal(false)}
+                    className="text-xs text-[var(--wos-muted)]"
+                  >
+                    Close
+                  </button>
+                </div>
+
+                <div className="max-h-36 overflow-y-auto rounded-lg bg-[var(--wos-input)] border border-[var(--wos-border)] p-2.5 space-y-1 text-[11px]">
+                  {batch.exportedRows.map((r: any) => (
+                    <div key={r.userId} className="flex items-center justify-between gap-2">
+                      <span className="truncate font-medium">
+                        {r.name} ({r.employeeCode})
+                      </span>
+                      <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400 shrink-0">
+                        &#8377;{Math.round(Number(r.estimatedPayout) || 0).toLocaleString("en-IN")}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium mb-1">Payment Mode *</label>
+                  <select
+                    value={bulkPayMethod}
+                    onChange={(e) => setBulkPayMethod(e.target.value)}
+                    className="w-full bg-[var(--wos-input)] border border-[var(--wos-border)] rounded-lg px-3 py-2 text-xs"
+                  >
+                    <option value="neft">NEFT Bulk</option>
+                    <option value="imps">IMPS</option>
+                    <option value="bank_transfer">Bank Transfer</option>
+                    <option value="upi">UPI</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium mb-1">
+                    Bank Batch Reference / UTR ID *
+                  </label>
+                  <input
+                    required
+                    value={bulkPayUtr}
+                    onChange={(e) => setBulkPayUtr(e.target.value)}
+                    placeholder="e.g. SBI-NEFT-BATCH-0712"
+                    className="w-full bg-[var(--wos-input)] border border-[var(--wos-border)] rounded-lg px-3 py-2 text-xs font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium mb-1">Batch Note (Optional)</label>
+                  <input
+                    value={bulkPayRemarks}
+                    onChange={(e) => setBulkPayRemarks(e.target.value)}
+                    placeholder="e.g. Monthly payroll batch processed"
+                    className="w-full bg-[var(--wos-input)] border border-[var(--wos-border)] rounded-lg px-3 py-2 text-xs"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={savingBulkPay}
+                  className="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5"
+                >
+                  {savingBulkPay ? (
+                    <Loader2 size={13} className="animate-spin" />
+                  ) : (
+                    <CheckCircle2 size={13} />
+                  )}
+                  {savingBulkPay
+                    ? "Updating & Emailing..."
+                    : `Mark ${batch.exportedRows.length} Paid & Send Emails`}
+                </button>
+              </form>
+            );
+          })()}
+        </div>
+      )}
+
+      {/* MODAL: MARK PAYOUT PAID + UTR */}
+      {payingRow && (
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+          <form
+            onSubmit={handleMarkPaid}
+            className="bg-[var(--wos-surface)] border border-[var(--wos-border-strong)] rounded-xl p-5 max-w-md w-full space-y-3.5 shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-[var(--wos-border)] pb-2.5">
+              <div>
+                <h3 className="text-sm font-semibold">
+                  Mark {payingRow.role === "intern" ? "Stipend" : "Salary"} Paid
+                </h3>
+                <p className="text-[11px] text-[var(--wos-muted)]">
+                  {payingRow.name} ({payingRow.employeeCode}) • {payingRow.month || payrollMonth}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPayingRow(null)}
+                className="text-xs text-[var(--wos-muted)]"
+              >
+                Close
+              </button>
+            </div>
+
+            {payingRow.bankDetails && (
+              <div className="p-3 rounded-lg bg-[var(--wos-input)] border border-[var(--wos-border)] text-[11px] space-y-1">
+                <div className="font-semibold text-[var(--wos-text)]">
+                  {payingRow.bankDetails.accountHolderName} — {payingRow.bankDetails.bankName}
+                </div>
+                <div className="font-mono text-[var(--wos-muted)]">
+                  Ac: {payingRow.bankDetails.accountNumber} • IFSC: {payingRow.bankDetails.ifscCode}
+                </div>
+                {payingRow.bankDetails.upiId && (
+                  <div className="font-mono text-emerald-600 dark:text-emerald-400">
+                    UPI: {payingRow.bankDetails.upiId}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-medium mb-1">Paid Amount (&#8377;) *</label>
+                <input
+                  type="number"
+                  min={0}
+                  required
+                  value={payAmount}
+                  onChange={(e) => setPayAmount(e.target.value)}
+                  className="w-full bg-[var(--wos-input)] border border-[var(--wos-border)] rounded-lg px-3 py-2 text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium mb-1">Payment Mode *</label>
+                <select
+                  value={payMethod}
+                  onChange={(e) => setPayMethod(e.target.value)}
+                  className="w-full bg-[var(--wos-input)] border border-[var(--wos-border)] rounded-lg px-3 py-2 text-xs"
+                >
+                  <option value="bank_transfer">Bank Transfer</option>
+                  <option value="neft">NEFT</option>
+                  <option value="imps">IMPS</option>
+                  <option value="upi">UPI</option>
+                  <option value="cash">Cash</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium mb-1">
+                UTR / Transaction Reference ID *
+              </label>
+              <input
+                required
+                value={payUtr}
+                onChange={(e) => setPayUtr(e.target.value)}
+                placeholder="e.g. UTR431900123456 or UPI Ref"
+                className="w-full bg-[var(--wos-input)] border border-[var(--wos-border)] rounded-lg px-3 py-2 text-xs font-mono"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium mb-1">Remarks (Optional)</label>
+              <input
+                value={payRemarks}
+                onChange={(e) => setPayRemarks(e.target.value)}
+                placeholder="e.g. November stipend + performance bonus"
+                className="w-full bg-[var(--wos-input)] border border-[var(--wos-border)] rounded-lg px-3 py-2 text-xs"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={savingPayout}
+              className="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5"
+            >
+              {savingPayout ? <Loader2 size={13} className="animate-spin" /> : <CheckCircle2 size={13} />}
+              {savingPayout ? "Saving & Emailing..." : "Confirm Paid & Email Member"}
+            </button>
+          </form>
         </div>
       )}
 

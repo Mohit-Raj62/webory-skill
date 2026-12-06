@@ -3,8 +3,11 @@ import Groq from "groq-sdk";
 import { revalidatePath } from "next/cache";
 import dbConnect from "@/lib/db";
 import Blog from "@/models/Blog";
+import BlogSubscriber from "@/models/BlogSubscriber";
+import Settings from "@/models/Settings";
 import User from "@/models/User";
 import { EDITORIAL_BLOGS } from "@/lib/data/blogs";
+import { sendEmail } from "@/lib/mail";
 
 const VALID_CATEGORIES = [
     "Technology",
@@ -402,6 +405,7 @@ STRICT WRITING & SEO/GEO GUIDELINES:
         revalidatePath("/blog");
         revalidatePath(`/blog/${finalSlug}`);
         revalidatePath("/sitemap.xml");
+        void notifyBlogSubscribers(newBlog);
     }
 
     return {
@@ -409,4 +413,139 @@ STRICT WRITING & SEO/GEO GUIDELINES:
         provider,
         trendUsed: options.customTopic?.trim() || selectedTrend?.title || payload.title,
     };
+}
+
+export async function notifyBlogSubscribers(blog: {
+    title: string;
+    slug: string;
+    excerpt?: string;
+    category?: string;
+    keyTakeaways?: string[];
+}) {
+    try {
+        await dbConnect();
+        const subscribers = await BlogSubscriber.find({ status: "active" })
+            .select("email name")
+            .lean();
+        if (!subscribers || subscribers.length === 0) return { sent: 0 };
+
+        const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.weboryskills.in";
+        const postUrl = `${appUrl}/blog/${blog.slug}`;
+        const takeawaysHtml =
+            Array.isArray(blog.keyTakeaways) && blog.keyTakeaways.length > 0
+                ? `<ul style="margin:12px 0;padding-left:18px;color:#d4d4d8;font-size:13px;">${blog.keyTakeaways
+                      .slice(0, 3)
+                      .map((t) => `<li style="margin-bottom:4px;">${t}</li>`)
+                      .join("")}</ul>`
+                : "";
+
+        let sent = 0;
+        for (const sub of subscribers) {
+            if (!sub.email) continue;
+            const ok = await sendEmail({
+                to: sub.email,
+                subject: `New Webory Skills Article: ${blog.title}`,
+                category: "website_accounts",
+                html: `
+                  <div style="font-family:Arial,sans-serif;max-width:580px;margin:0 auto;padding:24px;background:#0a0c0f;color:#f4f4f5;border-radius:12px;border:1px solid #1f2937;">
+                    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#34d399;">Webory Skills Blog Digest • ${blog.category || "Tech"}</div>
+                    <h2 style="margin:8px 0 10px;color:#ffffff;font-size:20px;line-height:1.35;">${blog.title}</h2>
+                    <p style="font-size:14px;color:#a1a1aa;line-height:1.6;">${blog.excerpt || ""}</p>
+                    ${takeawaysHtml}
+                    <a href="${postUrl}" style="display:inline-block;margin-top:10px;padding:11px 20px;background:#059669;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600;font-size:13px;">Read Full Article &rarr;</a>
+                  </div>
+                `,
+            }).catch(() => false);
+            if (ok) sent++;
+        }
+        return { sent };
+    } catch (err) {
+        console.warn("notifyBlogSubscribers failed:", err);
+        return { sent: 0 };
+    }
+}
+
+const THREE_DAYS_MS = 72 * 60 * 60 * 1000;
+const CATCHUP_LOCK_WINDOW_MS = 30 * 60 * 1000;
+const AUTO_BLOG_LOCK_KEY = "auto_blog_catchup_lock";
+
+/**
+ * Reliable fallback scheduler: whenever /blog or /admin/blogs is visited and >= 3 days
+ * have passed since the last published AI blog (e.g. if Vercel Hobby skipped cron),
+ * acquires an atomic 30-min lock in MongoDB Settings and publishes + notifies subscribers.
+ */
+export async function runAutoBlogIfDue(): Promise<{ ran: boolean; reason?: string; slug?: string }> {
+    try {
+        await dbConnect();
+        const lastAiPost = await Blog.findOne({
+            isAiGenerated: true,
+            status: "published",
+        })
+            .sort({ publishedAt: -1 })
+            .select("publishedAt")
+            .lean();
+
+        const lastTime = lastAiPost?.publishedAt
+            ? new Date(lastAiPost.publishedAt).getTime()
+            : 0;
+        if (Date.now() - lastTime < THREE_DAYS_MS) {
+            return { ran: false, reason: "within_3_day_interval" };
+        }
+
+        const now = new Date();
+        const staleBefore = new Date(now.getTime() - CATCHUP_LOCK_WINDOW_MS);
+        const lockDoc = await Settings.findOneAndUpdate(
+            {
+                key: AUTO_BLOG_LOCK_KEY,
+                $or: [
+                    { updatedAt: { $lt: staleBefore } },
+                    { "value.inProgress": { $ne: true } },
+                ],
+            },
+            {
+                $set: {
+                    key: AUTO_BLOG_LOCK_KEY,
+                    value: { inProgress: true, startedAt: now.toISOString() },
+                    updatedAt: now,
+                },
+            },
+            { upsert: true, new: true }
+        ).catch(() => null);
+
+        if (!lockDoc) {
+            return { ran: false, reason: "lock_held" };
+        }
+
+        try {
+            const result = await generateAndSaveTrendingBlog({ status: "published" });
+            await Settings.findOneAndUpdate(
+                { key: AUTO_BLOG_LOCK_KEY },
+                {
+                    $set: {
+                        value: {
+                            inProgress: false,
+                            lastSuccessAt: new Date().toISOString(),
+                            lastSlug: result.blog.slug,
+                        },
+                        updatedAt: new Date(),
+                    },
+                }
+            );
+            return { ran: true, slug: result.blog.slug };
+        } catch (err) {
+            await Settings.findOneAndUpdate(
+                { key: AUTO_BLOG_LOCK_KEY },
+                {
+                    $set: {
+                        value: { inProgress: false, lastErrorAt: new Date().toISOString() },
+                        updatedAt: new Date(),
+                    },
+                }
+            ).catch(() => {});
+            throw err;
+        }
+    } catch (err) {
+        console.warn("runAutoBlogIfDue error:", err);
+        return { ran: false, reason: "error" };
+    }
 }

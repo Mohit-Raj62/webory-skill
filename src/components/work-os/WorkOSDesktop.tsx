@@ -85,6 +85,9 @@ export function WorkOSDesktop() {
 
   const [accessError, setAccessError] = useState<string | null>(null);
   const [user, setUser] = useState<WorkUser | null>(null);
+  const [hasBankKyc, setHasBankKyc] = useState<boolean>(true);
+  const [bankKycStatus, setBankKycStatus] = useState<string>("verified");
+  const [openKycDirectly, setOpenKycDirectly] = useState<boolean>(false);
   const [rolePolicy, setRolePolicy] = useState<RolePolicyConfig>(DEFAULT_WORKFORCE_POLICY.employee);
   const [breakMenuOpen, setBreakMenuOpen] = useState(false);
   const [breakElapsedSec, setBreakElapsedSec] = useState(0);
@@ -135,6 +138,8 @@ export function WorkOSDesktop() {
       }
 
       setUser(sessData.user);
+      setHasBankKyc(Boolean(sessData.hasBankKyc));
+      setBankKycStatus(sessData.bankKycStatus || "not_submitted");
       if (sessData.policy) {
         setRolePolicy(sessData.policy);
       } else if (sessData.user) {
@@ -174,6 +179,13 @@ export function WorkOSDesktop() {
   }, []);
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("tab") === "kyc") {
+        setActiveApp("attendance");
+        setOpenKycDirectly(true);
+      }
+    }
     loadWorkOS();
   }, [loadWorkOS]);
 
@@ -1427,6 +1439,24 @@ export function WorkOSDesktop() {
         </aside>
 
         <main className="flex-1 overflow-y-auto p-3 sm:p-5 bg-[var(--wos-bg)]">
+          {(!hasBankKyc || bankKycStatus === "rejected") && activeApp !== "attendance" && (
+            <div className="mb-4 px-4 py-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs text-amber-800 dark:text-amber-200">
+                <strong>Bank / UPI KYC {bankKycStatus === "rejected" ? "Rejected" : "Not Linked"}:</strong>{" "}
+                Add your Bank Account &amp; IFSC to receive monthly Stipend / Salary payouts.
+              </div>
+              <button
+                onClick={() => {
+                  setOpenKycDirectly(true);
+                  setActiveApp("attendance");
+                }}
+                className="px-3 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shrink-0"
+              >
+                + Add Bank KYC
+              </button>
+            </div>
+          )}
+
           {isBreak && (
             <div
               className={`mb-4 px-4 py-2.5 rounded-lg bg-[var(--wos-surface)] border flex items-center justify-between gap-3 ${
@@ -1506,6 +1536,13 @@ export function WorkOSDesktop() {
               session={session}
               history={history}
               policy={rolePolicy}
+              initialSubTab={openKycDirectly ? "payslip" : "eod"}
+              openKycOnMount={openKycDirectly}
+              onBankKycUpdated={() => {
+                setHasBankKyc(true);
+                setBankKycStatus("pending");
+                setOpenKycDirectly(false);
+              }}
               onClockOutEOD={handleClockOutEOD}
             />
           )}

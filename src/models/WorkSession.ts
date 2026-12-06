@@ -135,6 +135,10 @@ WorkSessionSchema.index({ userId: 1, date: 1 }, { unique: true });
 WorkSessionSchema.index({ date: 1, status: 1 });
 WorkSessionSchema.index({ lastHeartbeat: -1 });
 
+if (models.WorkSession && !models.WorkSession.schema.path("totalOverBreakSeconds")) {
+  delete models.WorkSession;
+}
+
 const WorkSession =
   models.WorkSession || model("WorkSession", WorkSessionSchema);
 

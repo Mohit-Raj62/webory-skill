@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { after } from "next/server";
 import { getMergedPublishedBlogs } from "@/lib/blog-queries";
 import { BlogListClient } from "@/components/blog/BlogListClient";
+import { runAutoBlogIfDue } from "@/lib/ai-blog-generator";
 
 export const dynamic = "force-dynamic";
 
@@ -51,6 +53,9 @@ export const metadata: Metadata = {
 };
 
 export default async function BlogPage() {
+    after(async () => {
+        await runAutoBlogIfDue();
+    });
     const blogs = await getMergedPublishedBlogs();
     const categories = Array.from(new Set(blogs.map((b) => b.category)));
 

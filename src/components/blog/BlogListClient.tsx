@@ -6,6 +6,7 @@ import { Navbar } from "@/components/ui/navbar";
 import { Footer } from "@/components/ui/footer";
 import { Calendar, User, ArrowRight, Search, Clock, ShieldCheck, X } from "lucide-react";
 import type { BlogPostData } from "@/lib/data/blogs";
+import { formatBlogDate } from "@/lib/data/blogs";
 import { BlogCover, WeborySkillsBrandMark } from "@/components/blog/BlogBrandElements";
 import { BlogLikeButton, BlogSubscribeCard, useBlogLikes } from "@/components/blog/BlogEngagement";
 
@@ -175,11 +176,7 @@ export function BlogListClient({ initialBlogs, categories }: BlogListClientProps
                                             </span>
                                             <span className="flex items-center gap-1">
                                                 <Calendar size={12} />
-                                                {new Date(spotlightBlog.publishedAt).toLocaleDateString("en-IN", {
-                                                    day: "numeric",
-                                                    month: "short",
-                                                    year: "numeric",
-                                                })}
+                                                {formatBlogDate(spotlightBlog.publishedAt, true)}
                                             </span>
                                         </div>
 
@@ -285,10 +282,7 @@ export function BlogListClient({ initialBlogs, categories }: BlogListClientProps
                                                 </span>
                                                 <span className="flex items-center gap-1">
                                                     <Calendar size={12} />
-                                                    {new Date(blog.publishedAt).toLocaleDateString("en-IN", {
-                                                        day: "numeric",
-                                                        month: "short",
-                                                    })}
+                                                    {formatBlogDate(blog.publishedAt, true)}
                                                 </span>
                                             </div>
                                         </div>

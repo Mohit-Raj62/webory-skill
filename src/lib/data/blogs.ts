@@ -1,3 +1,18 @@
+export function formatBlogDate(
+    dateInput?: string | Date | null,
+    includeYear = true
+): string {
+    if (!dateInput) return "--";
+    const d = new Date(dateInput);
+    if (isNaN(d.getTime())) return "--";
+    return d.toLocaleDateString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        day: "numeric",
+        month: "short",
+        ...(includeYear ? { year: "numeric" } : {}),
+    });
+}
+
 export interface BlogPostData {
     _id: string;
     title: string;

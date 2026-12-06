@@ -157,6 +157,7 @@ export function BlogDetailClient({ blog, related }: BlogDetailClientProps) {
                             <span className="flex items-center gap-1.5">
                                 <Calendar size={14} className="text-emerald-400" />
                                 {new Date(blog.publishedAt).toLocaleDateString("en-IN", {
+                                    timeZone: "Asia/Kolkata",
                                     day: "numeric",
                                     month: "long",
                                     year: "numeric",

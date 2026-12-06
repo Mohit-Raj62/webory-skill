@@ -23,11 +23,15 @@ import {
   formatMinutesReadable,
   formatTime12h,
 } from "@/lib/workforce-policy";
+import { INDIAN_BANKS, OTHER_BANK_OPTION } from "@/lib/indian-banks";
 
 interface AttendanceEODAppProps {
   session: WorkSessionItem | null;
   history: WorkSessionItem[];
   policy?: RolePolicyConfig;
+  initialSubTab?: SubTab;
+  openKycOnMount?: boolean;
+  onBankKycUpdated?: () => void;
   onClockOutEOD: (payload: {
     completedSummary: string;
     blockers: string;
@@ -41,6 +45,9 @@ export function AttendanceEODApp({
   session,
   history,
   policy,
+  initialSubTab = "eod",
+  openKycOnMount = false,
+  onBankKycUpdated,
   onClockOutEOD,
 }: AttendanceEODAppProps) {
   const activePolicy = policy || DEFAULT_WORKFORCE_POLICY.employee;
@@ -49,7 +56,13 @@ export function AttendanceEODApp({
     100,
     Math.round(((session?.activeSeconds || 0) / targetSeconds) * 100)
   );
-  const [subTab, setSubTab] = useState<SubTab>("eod");
+  const [subTab, setSubTab] = useState<SubTab>(initialSubTab);
+
+  useEffect(() => {
+    if (openKycOnMount) {
+      setSubTab("payslip");
+    }
+  }, [openKycOnMount]);
 
   // EOD state
   const [completedSummary, setCompletedSummary] = useState(
@@ -71,10 +84,27 @@ export function AttendanceEODApp({
     reason: "",
   });
 
-  // Payslip / Stipend state
+  // Payslip / Stipend & Bank KYC state
   const [month, setMonth] = useState(todayIso.slice(0, 7));
   const [payslip, setPayslip] = useState<any>(null);
+  const [recentPayouts, setRecentPayouts] = useState<any[]>([]);
   const [loadingPayslip, setLoadingPayslip] = useState(false);
+  const [showKycForm, setShowKycForm] = useState(openKycOnMount);
+  const [savingKyc, setSavingKyc] = useState(false);
+
+  useEffect(() => {
+    if (openKycOnMount) setShowKycForm(true);
+  }, [openKycOnMount]);
+  const [customBankMode, setCustomBankMode] = useState(false);
+  const [kycForm, setKycForm] = useState({
+    accountHolderName: "",
+    bankName: "",
+    accountNumber: "",
+    confirmAccountNumber: "",
+    ifscCode: "",
+    upiId: "",
+    panNumber: "",
+  });
 
   const fetchLeaves = useCallback(async () => {
     setLoadingLeaves(true);
@@ -94,10 +124,30 @@ export function AttendanceEODApp({
   const fetchPayslip = useCallback(async () => {
     setLoadingPayslip(true);
     try {
-      const res = await fetch(`/api/work-os/payroll?scope=mine&month=${encodeURIComponent(month)}`);
-      if (res.ok) {
-        const data = await res.json();
+      const [payRes, kycRes] = await Promise.all([
+        fetch(`/api/work-os/payroll?scope=mine&month=${encodeURIComponent(month)}`),
+        fetch("/api/work-os/bank-kyc"),
+      ]);
+      if (payRes.ok) {
+        const data = await payRes.json();
         setPayslip(data.rows?.[0] || null);
+        setRecentPayouts(data.recentPayouts || []);
+      }
+      if (kycRes.ok) {
+        const kycData = await kycRes.json();
+        const bd = kycData.bankDetails;
+        if (bd) {
+          const isCustom = Boolean(bd.bankName && !INDIAN_BANKS.includes(bd.bankName));
+          setCustomBankMode(isCustom);
+          setKycForm((prev) => ({
+            ...prev,
+            accountHolderName: bd.accountHolderName || "",
+            bankName: bd.bankName || "",
+            ifscCode: bd.ifscCode || "",
+            upiId: bd.upiId || "",
+            panNumber: bd.panNumber || "",
+          }));
+        }
       }
     } catch {
       // ignore
@@ -105,6 +155,36 @@ export function AttendanceEODApp({
       setLoadingPayslip(false);
     }
   }, [month]);
+
+  const handleSaveBankKyc = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (kycForm.accountNumber.trim() !== kycForm.confirmAccountNumber.trim()) {
+      toast.error("Account numbers do not match.");
+      return;
+    }
+    setSavingKyc(true);
+    try {
+      const res = await fetch("/api/work-os/bank-kyc", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(kycForm),
+      });
+      const json = await res.json();
+      if (res.ok) {
+        toast.success(json.message || "Bank KYC submitted!");
+        setShowKycForm(false);
+        setKycForm((prev) => ({ ...prev, accountNumber: "", confirmAccountNumber: "" }));
+        onBankKycUpdated?.();
+        fetchPayslip();
+      } else {
+        toast.error(json.error || "Could not save Bank KYC");
+      }
+    } catch {
+      toast.error("Network error submitting Bank KYC");
+    } finally {
+      setSavingKyc(false);
+    }
+  };
 
   useEffect(() => {
     if (subTab === "leaves") fetchLeaves();
@@ -185,11 +265,13 @@ export function AttendanceEODApp({
               <tr><td>Present Days (Webory OS)</td><td>${payslip.presentDays} days</td></tr>
               <tr><td>Approved Paid Leaves Covered</td><td>${payslip.paidLeavesCovered} days (Quota: ${payslip.paidLeaveQuota})</td></tr>
               <tr><td>Approved WFH Days</td><td>${payslip.wfhDays} days</td></tr>
-              <tr><td>Total Active Hours Logged</td><td>${payslip.totalActiveHours} hrs (Avg Focus: ${payslip.avgFocusScore}%)</td></tr>
-              <tr><td>Payable Days</td><td>${payslip.payableDays} / ${payslip.workingDaysInMonth}</td></tr>
+              <tr><td>Total Active Hours Logged</td><td>${payslip.totalActiveHours} hrs (Credited: ${payslip.workedHoursCredited ?? payslip.totalActiveHours} hrs, Avg Focus: ${payslip.avgFocusScore}%)</td></tr>
+              <tr><td>Monthly Target Hours</td><td>${payslip.monthlyTargetHours ?? "-"} hrs (${payslip.dailyTargetHours ?? "-"} hr/day × ${payslip.workingDaysInMonth} days)</td></tr>
+              <tr><td>Payable Hours / Days</td><td>${payslip.payableHours ?? "-"} hrs (&#8776; ${payslip.payableDays} / ${payslip.workingDaysInMonth} days) • Rate: &#8377;${payslip.hourlyRate ?? 0}/hr</td></tr>
               <tr><td>Bank Account</td><td>${payslip.bankDetails?.bankName || "Not linked"} ${payslip.bankDetails?.accountNumber || ""}</td></tr>
+              <tr><td>Payout Status</td><td><strong>${payslip.payoutStatus === "paid" ? "PAID" : "PENDING"}</strong>${payslip.utrNumber ? ` (UTR: ${payslip.utrNumber})` : ""}</td></tr>
             </table>
-            <div class="total">Net Payable: &#8377;${payslip.estimatedPayout.toLocaleString("en-IN")}</div>
+            <div class="total">${payslip.payoutStatus === "paid" ? "Amount Paid" : "Net Payable"}: &#8377;${(payslip.payoutStatus === "paid" ? payslip.paidAmount : payslip.estimatedPayout).toLocaleString("en-IN")}</div>
           </div>
           <script>window.print();</script>
         </body>
@@ -628,22 +710,60 @@ export function AttendanceEODApp({
                   <div className="text-lg font-semibold mt-0.5">
                     {payslip.presentDays} / {payslip.workingDaysInMonth}d
                   </div>
+                  <div className="text-[10px] text-[var(--wos-subtle)]">
+                    &#8776; {payslip.payableDays} payable days
+                  </div>
                 </div>
                 <div className="p-3.5 rounded-lg bg-[var(--wos-input)] border border-[var(--wos-border)]">
-                  <div className="text-[11px] text-[var(--wos-muted)]">Active Hours</div>
+                  <div className="text-[11px] text-[var(--wos-muted)]">Payable Hours</div>
                   <div className="text-lg font-semibold mt-0.5">
-                    {payslip.totalActiveHours}h
+                    {payslip.payableHours ?? payslip.totalActiveHours}h
+                    <span className="text-xs font-normal text-[var(--wos-subtle)]">
+                      {" "}/ {payslip.monthlyTargetHours ?? "-"}h
+                    </span>
+                  </div>
+                  <div className="text-[10px] text-[var(--wos-subtle)]">
+                    {payslip.dailyTargetHours ?? "-"}h/day • &#8377;{payslip.hourlyRate ?? 0}/hr
                   </div>
                 </div>
                 <div className="p-3.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25">
-                  <div className="text-[11px] text-emerald-700 dark:text-emerald-400">
-                    Estimated Payable
+                  <div className="flex items-center justify-between gap-1 text-[11px] text-emerald-700 dark:text-emerald-400">
+                    <span>{payslip.payoutStatus === "paid" ? "Amount Paid" : "Estimated Payable"}</span>
+                    <span
+                      className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded border ${
+                        payslip.payoutStatus === "paid"
+                          ? "bg-emerald-600 text-white border-emerald-600"
+                          : "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30"
+                      }`}
+                    >
+                      {payslip.payoutStatus === "paid" ? "PAID" : "PENDING"}
+                    </span>
                   </div>
                   <div className="text-lg font-bold text-emerald-700 dark:text-emerald-400 mt-0.5">
-                    &#8377;{payslip.estimatedPayout.toLocaleString("en-IN")}
+                    &#8377;{(payslip.payoutStatus === "paid" ? payslip.paidAmount : payslip.estimatedPayout).toLocaleString("en-IN")}
                   </div>
                 </div>
               </div>
+
+              {payslip.payoutStatus === "paid" && (
+                <div className="p-3.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="space-y-0.5">
+                    <div className="font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                      <CheckCircle2 size={14} /> Stipend / Salary Credited
+                    </div>
+                    <div className="text-[11px] text-[var(--wos-muted)]">
+                      Mode: <strong className="uppercase">{String(payslip.paymentMethod || "bank_transfer").replace("_", " ")}</strong> •{" "}
+                      UTR / Ref: <strong className="font-mono text-[var(--wos-text)]">{payslip.utrNumber}</strong>
+                      {payslip.remarks ? ` • ${payslip.remarks}` : ""}
+                    </div>
+                  </div>
+                  {payslip.paidAt && (
+                    <span className="text-[11px] text-[var(--wos-subtle)]">
+                      Paid on {new Date(payslip.paidAt).toLocaleDateString("en-IN")}
+                    </span>
+                  )}
+                </div>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div className="p-3.5 rounded-lg bg-[var(--wos-input)] border border-[var(--wos-border)] space-y-1.5">
@@ -659,17 +779,52 @@ export function AttendanceEODApp({
                     <span>{payslip.wfhDays} days</span>
                   </div>
                   <div className="flex justify-between text-[var(--wos-muted)]">
-                    <span>Payable Days:</span>
+                    <span>Hourly Rate ({payslip.dailyTargetHours || "-"}h/day):</span>
+                    <span className="font-mono">&#8377;{payslip.hourlyRate ?? 0}/hr</span>
+                  </div>
+                  <div className="flex justify-between text-[var(--wos-muted)]">
+                    <span>Credited Work Hours:</span>
+                    <span>
+                      {payslip.workedHoursCredited ?? payslip.totalActiveHours}h / {payslip.monthlyTargetHours ?? "-"}h
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-[var(--wos-muted)]">
+                    <span>Payable Days (Hourly Pro-Rata):</span>
                     <span className="font-semibold text-[var(--wos-text)]">
-                      {payslip.payableDays} days
+                      {payslip.payableDays} / {payslip.workingDaysInMonth} days
                     </span>
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-lg bg-[var(--wos-input)] border border-[var(--wos-border)] space-y-1.5">
-                  <div className="font-semibold">Payout Bank Account (KYC)</div>
-                  {payslip.bankDetails ? (
-                    <>
+                <div className="p-3.5 rounded-lg bg-[var(--wos-input)] border border-[var(--wos-border)] space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="font-semibold">Payout Bank Account (KYC)</div>
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={`text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded border ${
+                          payslip.kycStatus === "verified"
+                            ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25"
+                            : payslip.kycStatus === "pending"
+                            ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/25"
+                            : payslip.kycStatus === "rejected"
+                            ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/25"
+                            : "bg-[var(--wos-surface)] text-[var(--wos-subtle)] border-[var(--wos-border)]"
+                        }`}
+                      >
+                        {payslip.kycStatus === "not_submitted" ? "Not Added" : payslip.kycStatus}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setShowKycForm((prev) => !prev)}
+                        className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
+                      >
+                        {showKycForm ? "Cancel" : payslip.bankDetails ? "Update" : "+ Add Bank"}
+                      </button>
+                    </div>
+                  </div>
+
+                  {!showKycForm && payslip.bankDetails ? (
+                    <div className="space-y-1">
                       <div className="flex justify-between text-[var(--wos-muted)]">
                         <span>Bank:</span>
                         <span>{payslip.bankDetails.bankName}</span>
@@ -682,14 +837,225 @@ export function AttendanceEODApp({
                         <span>IFSC:</span>
                         <span className="font-mono">{payslip.bankDetails.ifscCode}</span>
                       </div>
-                    </>
-                  ) : (
-                    <p className="text-[var(--wos-subtle)]">
-                      Complete Employee Verification KYC to attach bank payout details.
-                    </p>
-                  )}
+                      {payslip.bankDetails.upiId && (
+                        <div className="flex justify-between text-[var(--wos-muted)]">
+                          <span>UPI ID:</span>
+                          <span className="font-mono">{payslip.bankDetails.upiId}</span>
+                        </div>
+                      )}
+                    </div>
+                  ) : !showKycForm ? (
+                    <div className="space-y-2">
+                      <p className="text-[var(--wos-subtle)]">
+                        Add your Bank Account &amp; IFSC (and optional UPI ID) here so Admin can send your monthly stipend/salary.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setShowKycForm(true)}
+                        className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold"
+                      >
+                        + Submit Bank KYC Now
+                      </button>
+                    </div>
+                  ) : null}
                 </div>
               </div>
+
+              {showKycForm && (
+                <form
+                  onSubmit={handleSaveBankKyc}
+                  className="p-4 rounded-xl bg-[var(--wos-input)] border border-emerald-500/30 space-y-3"
+                >
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                      Submit / Update Payout Bank &amp; UPI KYC
+                    </h4>
+                    <button
+                      type="button"
+                      onClick={() => setShowKycForm(false)}
+                      className="text-xs text-[var(--wos-muted)]"
+                    >
+                      Close
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div>
+                      <label className="block text-[11px] text-[var(--wos-muted)] mb-1">
+                        Account Holder Name *
+                      </label>
+                      <input
+                        required
+                        value={kycForm.accountHolderName}
+                        onChange={(e) =>
+                          setKycForm({ ...kycForm, accountHolderName: e.target.value })
+                        }
+                        placeholder="As printed on bank passbook"
+                        className="w-full bg-[var(--wos-surface)] border border-[var(--wos-border)] rounded-lg px-3 py-2 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="block text-[11px] text-[var(--wos-muted)]">
+                          Bank Name *
+                        </label>
+                        {customBankMode && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCustomBankMode(false);
+                              setKycForm({ ...kycForm, bankName: "" });
+                            }}
+                            className="text-[10px] text-emerald-600 dark:text-emerald-400 hover:underline"
+                          >
+                            Select from Bank List
+                          </button>
+                        )}
+                      </div>
+                      {!customBankMode ? (
+                        <select
+                          required
+                          value={
+                            INDIAN_BANKS.includes(kycForm.bankName)
+                              ? kycForm.bankName
+                              : kycForm.bankName
+                              ? OTHER_BANK_OPTION
+                              : ""
+                          }
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            if (val === OTHER_BANK_OPTION) {
+                              setCustomBankMode(true);
+                              setKycForm({ ...kycForm, bankName: "" });
+                            } else {
+                              setKycForm({ ...kycForm, bankName: val });
+                            }
+                          }}
+                          className="w-full bg-[var(--wos-surface)] border border-[var(--wos-border)] rounded-lg px-3 py-2 text-xs"
+                        >
+                          <option value="">Select your Bank...</option>
+                          {INDIAN_BANKS.map((bank) => (
+                            <option key={bank} value={bank}>
+                              {bank}
+                            </option>
+                          ))}
+                          <option value={OTHER_BANK_OPTION}>
+                            Other Bank (Type manually)
+                          </option>
+                        </select>
+                      ) : (
+                        <input
+                          required
+                          value={kycForm.bankName}
+                          onChange={(e) => setKycForm({ ...kycForm, bankName: e.target.value })}
+                          placeholder="Enter exact bank name"
+                          className="w-full bg-[var(--wos-surface)] border border-[var(--wos-border)] rounded-lg px-3 py-2 text-xs"
+                        />
+                      )}
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-[var(--wos-muted)] mb-1">
+                        Account Number *
+                      </label>
+                      <input
+                        required
+                        value={kycForm.accountNumber}
+                        onChange={(e) => setKycForm({ ...kycForm, accountNumber: e.target.value })}
+                        placeholder="Enter full account number"
+                        className="w-full bg-[var(--wos-surface)] border border-[var(--wos-border)] rounded-lg px-3 py-2 text-xs font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-[var(--wos-muted)] mb-1">
+                        Confirm Account Number *
+                      </label>
+                      <input
+                        required
+                        value={kycForm.confirmAccountNumber}
+                        onChange={(e) =>
+                          setKycForm({ ...kycForm, confirmAccountNumber: e.target.value })
+                        }
+                        placeholder="Re-enter account number"
+                        className="w-full bg-[var(--wos-surface)] border border-[var(--wos-border)] rounded-lg px-3 py-2 text-xs font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-[var(--wos-muted)] mb-1">
+                        IFSC Code *
+                      </label>
+                      <input
+                        required
+                        value={kycForm.ifscCode}
+                        onChange={(e) =>
+                          setKycForm({ ...kycForm, ifscCode: e.target.value.toUpperCase() })
+                        }
+                        placeholder="e.g. SBIN0001234"
+                        className="w-full bg-[var(--wos-surface)] border border-[var(--wos-border)] rounded-lg px-3 py-2 text-xs font-mono uppercase"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-[var(--wos-muted)] mb-1">
+                        UPI ID (Optional)
+                      </label>
+                      <input
+                        value={kycForm.upiId}
+                        onChange={(e) => setKycForm({ ...kycForm, upiId: e.target.value })}
+                        placeholder="e.g. name@okaxis"
+                        className="w-full bg-[var(--wos-surface)] border border-[var(--wos-border)] rounded-lg px-3 py-2 text-xs font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-[var(--wos-muted)] mb-1">
+                        PAN Number (Optional)
+                      </label>
+                      <input
+                        value={kycForm.panNumber}
+                        onChange={(e) =>
+                          setKycForm({ ...kycForm, panNumber: e.target.value.toUpperCase() })
+                        }
+                        placeholder="ABCDE1234F"
+                        className="w-full bg-[var(--wos-surface)] border border-[var(--wos-border)] rounded-lg px-3 py-2 text-xs font-mono uppercase"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex justify-end">
+                    <button
+                      type="submit"
+                      disabled={savingKyc}
+                      className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5"
+                    >
+                      {savingKyc && <Loader2 size={13} className="animate-spin" />}
+                      Save &amp; Submit Bank KYC
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {recentPayouts.length > 0 && (
+                <div className="pt-3 border-t border-[var(--wos-border)] space-y-2">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--wos-muted)]">
+                    Paid Salary / Stipend History
+                  </h4>
+                  <div className="space-y-1.5">
+                    {recentPayouts.map((p: any) => (
+                      <div
+                        key={p._id || p.month}
+                        className="px-3 py-2 rounded-lg bg-[var(--wos-input)] border border-[var(--wos-border)] flex flex-wrap items-center justify-between gap-2 text-xs"
+                      >
+                        <div>
+                          <span className="font-semibold font-mono">{p.month}</span>{" "}
+                          <span className="text-[var(--wos-muted)]">
+                            • {String(p.paymentMethod || "bank_transfer").replace("_", " ").toUpperCase()} • UTR:{" "}
+                            <span className="font-mono">{p.utrNumber}</span>
+                          </span>
+                        </div>
+                        <span className="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                          &#8377;{(p.paidAmount || 0).toLocaleString("en-IN")} (PAID)
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </>
           )}
         </div>

@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { revalidatePath } from "next/cache";
 import dbConnect from "@/lib/db";
 import User from "@/models/User";
@@ -6,6 +6,7 @@ import Blog from "@/models/Blog";
 import BlogSubscriber from "@/models/BlogSubscriber";
 import { getDataFromToken } from "@/helpers/getDataFromToken";
 import { ensureEditorialBlogsSeeded, attachAuthorsToBlogs } from "@/lib/blog-queries";
+import { notifyBlogSubscribers, runAutoBlogIfDue } from "@/lib/ai-blog-generator";
 
 // GET: List all blogs (admin)
 export async function GET(request: NextRequest) {
@@ -33,6 +34,9 @@ export async function GET(request: NextRequest) {
     }
 
     await ensureEditorialBlogsSeeded(userId);
+    after(async () => {
+      await runAutoBlogIfDue();
+    });
 
     const { searchParams } = new URL(request.url);
     const status = searchParams.get("status");
@@ -52,7 +56,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Run blogs query, stats aggregation, and subscriber stats in parallel
-    const [rawBlogs, statsResult, subscribersCount, subscribers] = await Promise.all([
+    const [rawBlogs, statsResult, subscribersCount, subscribers, lastAiBlog] = await Promise.all([
       Blog.find(query)
         .select("-likedBy")
         .sort({ createdAt: -1 })
@@ -85,6 +89,10 @@ export async function GET(request: NextRequest) {
         .limit(100)
         .select("_id email name source createdAt")
         .lean(),
+      Blog.findOne({ isAiGenerated: true, status: "published" })
+        .sort({ publishedAt: -1 })
+        .select("title publishedAt slug")
+        .lean(),
     ]);
 
     const blogs = await attachAuthorsToBlogs(rawBlogs || []);
@@ -106,6 +114,7 @@ export async function GET(request: NextRequest) {
       stats: {
         ...baseStats,
         subscribersCount,
+        lastAiBlog: lastAiBlog || null,
       },
       subscribers,
       pagination: {
@@ -148,6 +157,7 @@ export async function POST(request: NextRequest) {
       authorDisplayName,
       status = "published",
       isFeatured = false,
+      publishedAt,
     } = body;
 
     if (!title?.trim() || !excerpt?.trim() || !content?.trim()) {
@@ -186,6 +196,9 @@ export async function POST(request: NextRequest) {
 
     const safeStatus = status === "draft" ? "draft" : "published";
 
+    const parsedPublishedAt =
+      publishedAt && !isNaN(new Date(publishedAt).getTime()) ? new Date(publishedAt) : new Date();
+
     const blog = await Blog.create({
       title: String(title).trim(),
       slug,
@@ -200,13 +213,14 @@ export async function POST(request: NextRequest) {
       readTime,
       author: userId,
       customAuthor,
-      publishedAt: safeStatus === "published" ? new Date() : null,
+      publishedAt: safeStatus === "published" ? parsedPublishedAt : null,
     });
 
     if (safeStatus === "published") {
       revalidatePath("/blog");
       revalidatePath(`/blog/${blog.slug}`);
       revalidatePath("/sitemap.xml");
+      void notifyBlogSubscribers(blog);
     }
 
     return NextResponse.json({ message: "Blog created successfully", data: blog }, { status: 201 });
