@@ -1,56 +1,8 @@
-import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
 import Blog from "@/models/Blog";
-import { getDataFromToken } from "@/helpers/getDataFromToken";
 import { ensureEditorialBlogsSeeded } from "@/lib/blog-queries";
-
-const VISITOR_COOKIE = "webory_blog_visitor";
-
-function sanitizeVisitorId(raw?: string | null): string | null {
-  if (!raw) return null;
-  const cleaned = String(raw).trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64);
-  return cleaned.length >= 8 ? cleaned : null;
-}
-
-async function resolveLikeActor(
-  request: NextRequest,
-  bodyVisitorId?: string | null
-): Promise<{ actorKey: string; newVisitorCookie?: string }> {
-  try {
-    const userId = await getDataFromToken(request);
-    if (userId) {
-      return { actorKey: `user:${userId}` };
-    }
-  } catch {
-    // Unauthenticated or expired token -> fall back to visitor identifier
-  }
-
-  const fromBody = sanitizeVisitorId(bodyVisitorId);
-  const fromHeader = sanitizeVisitorId(request.headers.get("x-blog-visitor"));
-  const fromCookie = sanitizeVisitorId(request.cookies.get(VISITOR_COOKIE)?.value);
-  const visitorId = fromBody || fromHeader || fromCookie;
-
-  if (visitorId) {
-    return {
-      actorKey: `visitor:${visitorId}`,
-      newVisitorCookie: fromCookie ? undefined : visitorId,
-    };
-  }
-
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "unknown";
-  const ua = request.headers.get("user-agent") || "unknown";
-  const fingerprint = crypto
-    .createHash("sha256")
-    .update(`${ip}|${ua}`)
-    .digest("hex")
-    .slice(0, 24);
-
-  return { actorKey: `fp:${fingerprint}` };
-}
+import { resolveBlogActor, VISITOR_COOKIE } from "@/lib/blog-visitor";
 
 // GET: Fetch current like counts and whether current user/visitor liked given slug(s)
 export async function GET(request: NextRequest) {
@@ -71,7 +23,7 @@ export async function GET(request: NextRequest) {
       )
     );
 
-    const { actorKey } = await resolveLikeActor(request);
+    const { actorKey } = await resolveBlogActor(request);
 
     const query: Record<string, unknown> = { status: "published" };
     if (requestedSlugs.length > 0) {
@@ -118,7 +70,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Blog slug is required" }, { status: 400 });
     }
 
-    const { actorKey, newVisitorCookie } = await resolveLikeActor(request, body.visitorId);
+    const { actorKey, newVisitorCookie } = await resolveBlogActor(request, body.visitorId);
 
     // Atomic pull if already liked
     let liked = false;

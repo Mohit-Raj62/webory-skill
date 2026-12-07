@@ -104,6 +104,15 @@ const BlogSchema = new Schema(
       default: [],
       select: false,
     },
+    viewsCount: {
+      type: Number,
+      default: 0,
+    },
+    viewedBy: {
+      type: [String],
+      default: [],
+      select: false,
+    },
     publishedAt: {
       type: Date,
       default: null,
@@ -122,7 +131,8 @@ BlogSchema.index({ status: 1, publishedAt: -1 });
 if (
   models.Blog &&
   (!models.Blog.schema.path("customAuthor.firstName") ||
-    !models.Blog.schema.path("likesCount"))
+    !models.Blog.schema.path("likesCount") ||
+    !models.Blog.schema.path("viewsCount"))
 ) {
   delete models.Blog;
 }

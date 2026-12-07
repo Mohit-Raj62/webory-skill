@@ -58,7 +58,7 @@ export async function GET(request: NextRequest) {
     // Run blogs query, stats aggregation, and subscriber stats in parallel
     const [rawBlogs, statsResult, subscribersCount, subscribers, lastAiBlog] = await Promise.all([
       Blog.find(query)
-        .select("-likedBy")
+        .select("-likedBy -viewedBy")
         .sort({ createdAt: -1 })
         .skip((page - 1) * limit)
         .limit(limit)
@@ -79,6 +79,9 @@ export async function GET(request: NextRequest) {
             },
             totalLikes: {
               $sum: { $ifNull: ["$likesCount", 0] },
+            },
+            totalViews: {
+              $sum: { $ifNull: ["$viewsCount", 0] },
             },
           },
         },
@@ -107,6 +110,7 @@ export async function GET(request: NextRequest) {
       publishedCount: 0,
       draftCount: 0,
       totalLikes: 0,
+      totalViews: 0,
     };
 
     return NextResponse.json({

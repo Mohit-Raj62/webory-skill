@@ -4,7 +4,7 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import { Navbar } from "@/components/ui/navbar";
 import { Footer } from "@/components/ui/footer";
-import { Calendar, User, ArrowRight, Search, Clock, ShieldCheck, X } from "lucide-react";
+import { Calendar, User, ArrowRight, Search, Clock, ShieldCheck, X, Eye } from "lucide-react";
 import type { BlogPostData } from "@/lib/data/blogs";
 import { formatBlogDate } from "@/lib/data/blogs";
 import { BlogCover, WeborySkillsBrandMark } from "@/components/blog/BlogBrandElements";
@@ -174,6 +174,9 @@ export function BlogListClient({ initialBlogs, categories }: BlogListClientProps
                                             <span className="flex items-center gap-1">
                                                 <Clock size={12} className="text-emerald-400" /> {spotlightBlog.readTime} min read
                                             </span>
+                                            <span className="flex items-center gap-1" title="Total views">
+                                                <Eye size={12} className="text-emerald-400" /> {(spotlightBlog.viewsCount ?? 0).toLocaleString("en-IN")} views
+                                            </span>
                                             <span className="flex items-center gap-1">
                                                 <Calendar size={12} />
                                                 {formatBlogDate(spotlightBlog.publishedAt, true)}
@@ -279,6 +282,9 @@ export function BlogListClient({ initialBlogs, categories }: BlogListClientProps
                                             <div className="flex items-center text-zinc-500 text-xs gap-3">
                                                 <span className="flex items-center gap-1">
                                                     <Clock size={12} /> {blog.readTime} min
+                                                </span>
+                                                <span className="flex items-center gap-1" title="Total views">
+                                                    <Eye size={12} /> {(blog.viewsCount ?? 0).toLocaleString("en-IN")}
                                                 </span>
                                                 <span className="flex items-center gap-1">
                                                     <Calendar size={12} />

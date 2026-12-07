@@ -82,6 +82,7 @@ function serializeDbBlog(doc: any): BlogPostData {
         isFeatured: Boolean(doc.isFeatured),
         readTime: typeof doc.readTime === "number" ? doc.readTime : 3,
         likesCount: typeof doc.likesCount === "number" ? Math.max(0, doc.likesCount) : 0,
+        viewsCount: typeof doc.viewsCount === "number" ? Math.max(0, doc.viewsCount) : 0,
         keyTakeaways: Array.isArray(doc.keyTakeaways) ? doc.keyTakeaways : [],
         faqs: Array.isArray(doc.faqs)
             ? doc.faqs
@@ -218,7 +219,7 @@ export async function getMergedPublishedBlogs(): Promise<BlogPostData[]> {
         await ensureEditorialBlogsSeeded();
 
         const rawDocs = await Blog.find({ status: "published" })
-            .select("-likedBy")
+            .select("-likedBy -viewedBy")
             .sort({ isFeatured: -1, publishedAt: -1 })
             .lean();
 

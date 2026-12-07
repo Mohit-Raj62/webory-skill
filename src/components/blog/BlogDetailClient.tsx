@@ -13,11 +13,17 @@ import {
     Share2,
     CheckCircle2,
     ShieldCheck,
+    Eye,
 } from "lucide-react";
 import { toast } from "sonner";
 import type { BlogPostData } from "@/lib/data/blogs";
 import { BlogCover, WeborySkillsBrandMark } from "@/components/blog/BlogBrandElements";
-import { BlogLikeButton, BlogSubscribeCard, useBlogLikes } from "@/components/blog/BlogEngagement";
+import {
+    BlogLikeButton,
+    BlogSubscribeCard,
+    getOrCreateBlogVisitorId,
+    useBlogLikes,
+} from "@/components/blog/BlogEngagement";
 
 interface BlogDetailClientProps {
     blog: BlogPostData;
@@ -26,6 +32,7 @@ interface BlogDetailClientProps {
 
 export function BlogDetailClient({ blog, related }: BlogDetailClientProps) {
     const [readProgress, setReadProgress] = useState(0);
+    const [viewsCount, setViewsCount] = useState<number>(blog.viewsCount ?? 0);
     const trackedSlugs = useMemo(
         () => [blog.slug, ...related.map((r) => r.slug)],
         [blog.slug, related]
@@ -54,6 +61,53 @@ export function BlogDetailClient({ blog, related }: BlogDetailClientProps) {
         window.addEventListener("scroll", handleScroll, { passive: true });
         return () => window.removeEventListener("scroll", handleScroll);
     }, []);
+
+    useEffect(() => {
+        setViewsCount(blog.viewsCount ?? 0);
+        if (!blog.slug) return;
+
+        const sessionKey = `webory_blog_viewed_${blog.slug}`;
+        try {
+            if (typeof window !== "undefined" && window.sessionStorage.getItem(sessionKey) === "1") {
+                return;
+            }
+        } catch {
+            // Ignore sessionStorage read errors
+        }
+
+        let cancelled = false;
+        const visitorId = getOrCreateBlogVisitorId();
+
+        fetch("/api/blogs/view", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                ...(visitorId ? { "x-blog-visitor": visitorId } : {}),
+            },
+            body: JSON.stringify({ slug: blog.slug, visitorId }),
+        })
+            .then(async (res) => {
+                if (!res.ok) return;
+                const data = await res.json();
+                if (!cancelled && typeof data.viewsCount === "number") {
+                    setViewsCount(data.viewsCount);
+                }
+                try {
+                    if (typeof window !== "undefined") {
+                        window.sessionStorage.setItem(sessionKey, "1");
+                    }
+                } catch {
+                    // Ignore sessionStorage write errors
+                }
+            })
+            .catch(() => {
+                // Non-critical analytics call
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [blog.slug, blog.viewsCount]);
 
     const handleShare = async () => {
         try {
@@ -165,6 +219,9 @@ export function BlogDetailClient({ blog, related }: BlogDetailClientProps) {
                             </span>
                             <span className="flex items-center gap-1.5">
                                 <Clock size={14} className="text-emerald-400" /> {blog.readTime} min read
+                            </span>
+                            <span className="flex items-center gap-1.5" title="Total views">
+                                <Eye size={14} className="text-emerald-400" /> {viewsCount.toLocaleString("en-IN")} {viewsCount === 1 ? "view" : "views"}
                             </span>
                         </div>
                     </div>
@@ -347,7 +404,12 @@ export function BlogDetailClient({ blog, related }: BlogDetailClientProps) {
                                             {post.title}
                                         </h3>
                                         <div className="mt-auto flex items-center justify-between text-zinc-500 text-xs">
-                                            <span>{post.readTime} min read</span>
+                                            <span className="flex items-center gap-3">
+                                                <span>{post.readTime} min read</span>
+                                                <span className="inline-flex items-center gap-1">
+                                                    <Eye size={12} /> {(post.viewsCount ?? 0).toLocaleString("en-IN")}
+                                                </span>
+                                            </span>
                                             <span className="text-emerald-400 inline-flex items-center gap-1 font-medium">
                                                 Read <ArrowRight size={12} />
                                             </span>

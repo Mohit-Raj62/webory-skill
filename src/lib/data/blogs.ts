@@ -25,6 +25,7 @@ export interface BlogPostData {
     isFeatured: boolean;
     readTime: number;
     likesCount?: number;
+    viewsCount?: number;
     publishedAt: string;
     keyTakeaways?: string[];
     faqs?: { q: string; a: string }[];

@@ -47,6 +47,7 @@ interface Blog {
     coverImage: string | null;
     readTime: number;
     likesCount?: number;
+    viewsCount?: number;
     isFeatured: boolean;
     isAiGenerated?: boolean;
     trendSource?: string | null;
@@ -71,6 +72,7 @@ interface Stats {
     publishedCount: number;
     draftCount: number;
     totalLikes?: number;
+    totalViews?: number;
     subscribersCount?: number;
     lastAiBlog?: { title: string; publishedAt: string; slug: string } | null;
 }
@@ -515,13 +517,14 @@ export default function AdminBlogsPage() {
             )}
 
             {/* Stats */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
+            <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-4 mb-8">
                 {[
                     { label: "Total Blogs", value: stats.totalBlogs, icon: FileText },
                     { label: "Pending Review", value: stats.pendingCount, icon: Clock },
                     { label: "Published", value: stats.publishedCount, icon: Check },
                     { label: "Drafts", value: stats.draftCount, icon: FileText },
-                    { label: "Total Likes", value: stats.totalLikes ?? 0, icon: Heart },
+                    { label: "Total Views", value: (stats.totalViews ?? 0).toLocaleString("en-IN"), icon: Eye },
+                    { label: "Total Likes", value: (stats.totalLikes ?? 0).toLocaleString("en-IN"), icon: Heart },
                 ].map((stat) => (
                     <div
                         key={stat.label}
@@ -529,7 +532,14 @@ export default function AdminBlogsPage() {
                     >
                         <div className="flex items-center justify-between">
                             <p className="text-gray-400 text-xs sm:text-sm">{stat.label}</p>
-                            <stat.icon size={17} className={stat.label === "Total Likes" ? "text-emerald-400" : "text-gray-500"} />
+                            <stat.icon
+                                size={17}
+                                className={
+                                    stat.label === "Total Likes" || stat.label === "Total Views"
+                                        ? "text-emerald-400"
+                                        : "text-gray-500"
+                                }
+                            />
                         </div>
                         <p className="text-2xl sm:text-3xl font-bold text-white mt-2">{stat.value}</p>
                     </div>
@@ -658,6 +668,10 @@ export default function AdminBlogsPage() {
                                                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
                                                     <span className="flex items-center gap-1">
                                                         <Maximize size={12} className="text-blue-400" /> View Full Blog
+                                                    </span>
+                                                    <span>•</span>
+                                                    <span className="flex items-center gap-1 text-emerald-400 font-medium">
+                                                        <Eye size={12} /> {(blog.viewsCount ?? 0).toLocaleString("en-IN")} Views
                                                     </span>
                                                     <span>•</span>
                                                     <span className="flex items-center gap-1 text-emerald-400 font-medium">
