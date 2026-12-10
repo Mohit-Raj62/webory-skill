@@ -18,7 +18,10 @@ export default function SupportChatbotWrapper() {
         pathname?.startsWith("/teacher") ||
         pathname?.startsWith("/payment") ||
         pathname?.startsWith("/checkout") ||
-        pathname?.startsWith("/support")
+        pathname?.startsWith("/support") ||
+        pathname?.startsWith("/schools") ||
+        pathname?.startsWith("/nextgen-genius-program") ||
+        pathname?.startsWith("/nextgen-school-technology")
     ) {
         return null;
     }

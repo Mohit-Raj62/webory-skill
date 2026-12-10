@@ -1,217 +1,284 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { motion } from "framer-motion";
-import { Home, GraduationCap, Briefcase, Bot, BrainCircuit, Code, LayoutGrid } from "lucide-react";
+import { useState, useEffect, useMemo } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  Home,
+  GraduationCap,
+  Briefcase,
+  Bot,
+  BrainCircuit,
+  Code,
+  LayoutGrid,
+  Info,
+  BookOpen,
+  Star,
+  School,
+  User,
+} from "lucide-react";
 import { useAuth } from "@/components/auth/session-provider";
-import { cn } from "@/lib/utils";
-import { useState, useEffect } from "react";
+import Dock, { type DockItemData } from "@/components/ui/Dock";
 
-const NavItem = ({ href, icon: Icon, label, isActive, onClick, isCenter }: { 
-    href?: string; 
-    icon: any; 
-    label: string; 
-    isActive?: boolean;
-    onClick?: () => void;
-    isCenter?: boolean;
-}) => {
-    const content = (
-        <motion.div 
-            whileTap={{ y: -6 }}
-            transition={{ type: "spring", stiffness: 400, damping: 25 }}
-            className="flex flex-col items-center justify-center flex-1 h-full relative group cursor-pointer pt-1 min-w-0"
-        >
-            <div className={cn(
-                "relative transition-all duration-300 flex items-center justify-center",
-                isCenter 
-                    ? "w-11 h-11 rounded-full bg-gradient-to-br from-blue-600 to-purple-600 shadow-lg shadow-blue-500/40 text-white border border-white/20"
-                    : "p-1 rounded-xl",
-                !isCenter && (isActive ? "text-blue-400 bg-blue-500/10" : "text-gray-500 group-hover:text-gray-300")
-            )}>
-                <Icon size={isCenter ? 22 : 22} strokeWidth={isActive || isCenter ? 2.5 : 2} />
-                {isActive && !isCenter && (
-                    <motion.div
-                        layoutId="active-pill"
-                        className="absolute inset-0 bg-blue-500/20 rounded-xl -z-10"
-                        transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                    />
-                )}
-            </div>
-            <span className={cn(
-                "text-[8px] sm:text-[10px] whitespace-nowrap font-bold tracking-tight transition-colors duration-300 truncate w-full px-0.5 text-center mt-0.5",
-                isCenter ? "text-gray-300" : (isActive ? "text-blue-400" : "text-gray-500")
-            )}>
-                {label}
-            </span>
-        </motion.div>
-    );
-
-    if (onClick) {
-        return <div onClick={onClick}>{content}</div>;
-    }
-
-    // Prevent navigation if already active to stop redundant re-mounting
-    if (isActive) {
-        return <div className="flex-1 h-full cursor-default">{content}</div>;
-    }
-
-    return (
-        <Link href={href || "#"} className="flex-1 h-full">
-            {content}
-        </Link>
-    );
-};
+const glyph = (Icon: React.ComponentType<{ size?: string | number; strokeWidth?: number }>) => (
+  <Icon size="1em" strokeWidth={1.85} />
+);
 
 export function MobileBottomNav() {
-    const [isHiddenByMain, setIsHiddenByMain] = useState(false);
-    const pathname = usePathname();
-    const { user } = useAuth();
-    const [isStandalone, setIsStandalone] = useState(false);
+  const [isHiddenByMain, setIsHiddenByMain] = useState(false);
+  const [isStandalone, setIsStandalone] = useState(false);
+  const [ngpDark, setNgpDark] = useState(false);
+  const pathname = usePathname();
+  const router = useRouter();
+  const { user } = useAuth();
 
-    useEffect(() => {
-        const checkStandalone = () => {
-            const isApp = 
-                (typeof window !== 'undefined' && (
-                    window.matchMedia('(display-mode: standalone)').matches || 
-                    (navigator as any).standalone === true ||
-                    window.matchMedia('(display-mode: fullscreen)').matches ||
-                    window.matchMedia('(display-mode: minimal-ui)').matches ||
-                    (typeof document !== 'undefined' && document.referrer.includes('android-app://'))
-                ));
-            setIsStandalone(Boolean(isApp));
-            return Boolean(isApp);
-        };
+  const isNgpRoute = Boolean(
+    pathname?.startsWith("/nextgen-school-technology") ||
+      pathname?.startsWith("/schools") ||
+      pathname?.startsWith("/nextgen-genius-program")
+  );
 
-        checkStandalone();
+  useEffect(() => {
+    const checkStandalone = () => {
+      const isApp =
+        typeof window !== "undefined" &&
+        (window.matchMedia("(display-mode: standalone)").matches ||
+          (navigator as unknown as { standalone?: boolean }).standalone === true ||
+          window.matchMedia("(display-mode: fullscreen)").matches ||
+          window.matchMedia("(display-mode: minimal-ui)").matches ||
+          (typeof document !== "undefined" && document.referrer.includes("android-app://")));
+      setIsStandalone(Boolean(isApp));
+      return Boolean(isApp);
+    };
 
-        const mediaQuery = typeof window !== 'undefined' ? window.matchMedia('(display-mode: standalone)') : null;
-        const handler = () => checkStandalone();
-        if (mediaQuery) {
-            if (mediaQuery.addEventListener) {
-                mediaQuery.addEventListener('change', handler);
-            } else if ((mediaQuery as any).addListener) {
-                (mediaQuery as any).addListener(handler);
-            }
+    const syncNgpTheme = () => {
+      try {
+        setNgpDark(localStorage.getItem("ngp-theme") === "dark");
+      } catch {
+        // Ignore storage errors
+      }
+    };
+
+    checkStandalone();
+    syncNgpTheme();
+
+    const mediaQuery =
+      typeof window !== "undefined" ? window.matchMedia("(display-mode: standalone)") : null;
+    const handler = () => checkStandalone();
+    if (mediaQuery) {
+      if (mediaQuery.addEventListener) {
+        mediaQuery.addEventListener("change", handler);
+      } else if ((mediaQuery as unknown as { addListener?: (fn: () => void) => void }).addListener) {
+        (mediaQuery as unknown as { addListener: (fn: () => void) => void }).addListener(handler);
+      }
+    }
+
+    let observer: MutationObserver | null = null;
+    if (typeof window !== "undefined" && window.MutationObserver) {
+      observer = new window.MutationObserver(() => {
+        setIsHiddenByMain(document.body.classList.contains("hide-mobile-bottom-nav"));
+        syncNgpTheme();
+      });
+      observer.observe(document.body, { attributes: true });
+      setIsHiddenByMain(document.body.classList.contains("hide-mobile-bottom-nav"));
+    }
+
+    window.addEventListener("storage", syncNgpTheme);
+
+    return () => {
+      document.body.classList.remove("pb-32");
+      window.removeEventListener("storage", syncNgpTheme);
+      if (mediaQuery) {
+        if (mediaQuery.removeEventListener) {
+          mediaQuery.removeEventListener("change", handler);
+        } else if ((mediaQuery as unknown as { removeListener?: (fn: () => void) => void }).removeListener) {
+          (mediaQuery as unknown as { removeListener: (fn: () => void) => void }).removeListener(handler);
         }
+      }
+      if (observer) observer.disconnect();
+    };
+  }, []);
 
-        // Specific fix for AI Mentor immersive mode
-        let observer: MutationObserver | null = null;
-        if (typeof window !== 'undefined' && window.MutationObserver) {
-            observer = new window.MutationObserver((mutations) => {
-                mutations.forEach((mutation) => {
-                    if (mutation.type === "attributes" && mutation.attributeName === "class") {
-                        setIsHiddenByMain(document.body.classList.contains("hide-mobile-bottom-nav"));
-                    }
-                });
-            });
+  // Only show in mobile standalone/PWA app mode; hide on admin, teacher, work-os, or active exam test room (/take)
+  const isRestrictedPage =
+    pathname?.startsWith("/admin") ||
+    pathname?.startsWith("/teacher") ||
+    pathname?.startsWith("/work-os") ||
+    pathname?.includes("/take");
 
-            observer.observe(document.body, { attributes: true });
-            setIsHiddenByMain(document.body.classList.contains("hide-mobile-bottom-nav"));
-        }
+  useEffect(() => {
+    if (isStandalone && !isRestrictedPage && !isHiddenByMain) {
+      document.body.classList.add("pb-32");
+    } else {
+      document.body.classList.remove("pb-32");
+    }
+  }, [isStandalone, isRestrictedPage, isHiddenByMain]);
 
-        return () => {
-            document.body.classList.remove('pb-32');
-            if (mediaQuery) {
-                if (mediaQuery.removeEventListener) {
-                    mediaQuery.removeEventListener('change', handler);
-                } else if ((mediaQuery as any).removeListener) {
-                    (mediaQuery as any).removeListener(handler);
-                }
-            }
-            if (observer) observer.disconnect();
-        };
-    }, []);
+  const dockItems = useMemo<DockItemData[]>(() => {
+    if (isNgpRoute) {
+      return [
+        {
+          icon: glyph(Home),
+          label: "Home",
+          active: pathname === "/nextgen-school-technology",
+          onClick: () => router.push("/nextgen-school-technology"),
+        },
+        {
+          icon: glyph(Info),
+          label: "About",
+          active: Boolean(pathname?.startsWith("/nextgen-school-technology/about")),
+          onClick: () => router.push("/nextgen-school-technology/about"),
+        },
+        {
+          icon: glyph(BookOpen),
+          label: "Program",
+          active: Boolean(pathname?.startsWith("/nextgen-school-technology/program")),
+          onClick: () => router.push("/nextgen-school-technology/program"),
+          menu: [
+            {
+              label: "Class 5–7 Foundation",
+              onClick: () => router.push("/nextgen-school-technology/program?grade=5-7"),
+            },
+            {
+              label: "Class 8–10 Builders",
+              onClick: () => router.push("/nextgen-school-technology/program?grade=8-10"),
+            },
+            {
+              label: "Class 11–12 Innovators",
+              onClick: () => router.push("/nextgen-school-technology/program?grade=11-12"),
+            },
+          ],
+        },
+        {
+          icon: glyph(Star),
+          label: "Benefits",
+          active: Boolean(pathname?.startsWith("/nextgen-school-technology/benefits")),
+          onClick: () => router.push("/nextgen-school-technology/benefits"),
+        },
+        {
+          icon: glyph(School),
+          label: "For School",
+          active: Boolean(pathname?.startsWith("/nextgen-school-technology/for-school")),
+          onClick: () => router.push("/nextgen-school-technology/for-school"),
+        },
+        { separator: true },
+        {
+          icon: glyph(User),
+          label: user ? "Dashboard" : "Login",
+          active: Boolean(pathname?.includes("/login") || pathname?.includes("/signup")),
+          onClick: () =>
+            router.push(user ? "/dashboard" : "/nextgen-school-technology/login"),
+          menu: [
+            {
+              label: "Live Coding Lab",
+              onClick: () => router.push("/nextgen-school-technology#try-lab"),
+            },
+            {
+              label: "School FAQs",
+              onClick: () => router.push("/nextgen-school-technology/faq"),
+            },
+            { separator: true },
+            {
+              label: "Student Sign Up",
+              onClick: () => router.push("/nextgen-school-technology/signup"),
+            },
+          ],
+        },
+      ];
+    }
 
-    // Only show on mobile AND in standalone mode
-    // Hide on admin, teacher and active exam test room (/take), or when suppressed by main content
-    const isRestrictedPage =
-        pathname?.startsWith('/admin') ||
-        pathname?.startsWith('/teacher') ||
-        pathname?.startsWith('/work-os') ||
-        pathname?.includes('/take');
+    return [
+      {
+        icon: glyph(Home),
+        label: "Home",
+        active: pathname === "/",
+        onClick: () => router.push("/"),
+      },
+      {
+        icon: glyph(GraduationCap),
+        label: "Courses",
+        active: Boolean(pathname?.startsWith("/courses")),
+        onClick: () => router.push("/courses"),
+      },
+      {
+        icon: glyph(Briefcase),
+        label: "Internships",
+        active: Boolean(pathname?.startsWith("/internships")),
+        onClick: () => router.push("/internships"),
+      },
+      {
+        icon: glyph(LayoutGrid),
+        label: "Explore",
+        active: pathname === "/explore",
+        onClick: () => router.push("/explore"),
+        menu: [
+          {
+            label: "Career Roadmap",
+            onClick: () => router.push("/career-roadmap"),
+          },
+          {
+            label: "Hackathons",
+            onClick: () => router.push("/hackathons"),
+          },
+          {
+            label: "Next Gen School Tech",
+            onClick: () => router.push("/nextgen-school-technology"),
+          },
+          { separator: true },
+          {
+            label: user ? "Dashboard" : "Login",
+            onClick: () => router.push(user ? "/dashboard" : "/login"),
+          },
+        ],
+      },
+      {
+        icon: glyph(Code),
+        label: "DevLab",
+        active: Boolean(pathname?.startsWith("/playground")),
+        onClick: () => router.push("/playground"),
+      },
+      {
+        icon: glyph(Bot),
+        label: "AI Mentor",
+        active: Boolean(pathname?.startsWith("/ai-weboryskills")),
+        onClick: () => router.push("/ai-weboryskills"),
+      },
+      {
+        icon: glyph(BrainCircuit),
+        label: "AI Nexus",
+        active: Boolean(pathname?.startsWith("/ai-prep")),
+        onClick: () => router.push("/ai-prep"),
+      },
+    ];
+  }, [isNgpRoute, pathname, router, user]);
 
-    useEffect(() => {
-        if (isStandalone && !isRestrictedPage && !isHiddenByMain) {
-            document.body.classList.add('pb-32');
-        } else {
-            document.body.classList.remove('pb-32');
-        }
-    }, [isStandalone, isRestrictedPage, isHiddenByMain]);
+  if (!isStandalone || isRestrictedPage || isHiddenByMain) return null;
 
-    if (!isStandalone || isRestrictedPage || isHiddenByMain) return null;
-
-    return (
-        <>
-            <div 
-                className="lg:hidden fixed bottom-0 left-0 right-0 z-[100] pointer-events-none origin-bottom print:!hidden"
-                style={{ WebkitTransform: 'translateZ(0)', transform: 'translateZ(0)' }}
-            >
-                <style jsx>{`
-                    @media print {
-                        div { display: none !important; }
-                    }
-                `}</style>
-                <motion.nav 
-                    initial={{ y: 100, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    className="w-full bg-black/95 backdrop-blur-3xl border-t border-white/10 shadow-2xl pointer-events-auto flex items-center justify-between px-1 pb-[env(safe-area-inset-bottom,0px)] h-[calc(4.5rem+env(safe-area-inset-bottom,0px))] relative"
-                >
-                    {/* Background Glow */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-blue-500/10 to-transparent pointer-events-none" />
-                    
-                    <NavItem 
-                        href="/" 
-                        icon={Home} 
-                        label="Home" 
-                        isActive={pathname === "/"} 
-                    />
-                    
-                    <NavItem 
-                        href="/courses" 
-                        icon={GraduationCap} 
-                        label="Courses" 
-                        isActive={pathname === "/courses"} 
-                    />
-
-                    <NavItem 
-                        href="/internships" 
-                        icon={Briefcase} 
-                        label="Intern" 
-                        isActive={pathname === "/internships"} 
-                    />
-
-                    <NavItem 
-                        href="/explore" 
-                        icon={LayoutGrid} 
-                        label="Menu" 
-                        isActive={pathname === "/explore"}
-                        isCenter={true}
-                    />
-
-                    <NavItem 
-                        href="/playground" 
-                        icon={Code} 
-                        label="DevLab" 
-                        isActive={pathname === "/playground"} 
-                    />
-
-                    <NavItem 
-                        href="/ai-weboryskills" 
-                        icon={Bot} 
-                        label="AI Mentor" 
-                        isActive={pathname === "/ai-weboryskills"} 
-                    />
-
-                    <NavItem 
-                        href="/ai-prep" 
-                        icon={BrainCircuit} 
-                        label="AI Nexus" 
-                        isActive={pathname === "/ai-prep"} 
-                    />
-
-                </motion.nav>
-            </div>
-        </>
-    );
+  return (
+    <div
+      className="lg:hidden fixed inset-x-0 bottom-0 h-[116px] z-[100] pointer-events-none print:!hidden"
+      style={{ WebkitTransform: "translateZ(0)", transform: "translateZ(0)" }}
+    >
+      <Dock
+        items={dockItems}
+        theme={isNgpRoute ? (ngpDark ? "dark" : "light") : "dark"}
+        baseItemSize={46}
+        magnification={64}
+        panelHeight={64}
+        accentColor={isNgpRoute ? "#145C43" : "#0a84ff"}
+        badgeColor="#ff453a"
+        position="bottom"
+        distance={180}
+        gap={8}
+        roundness={0.5}
+        bounce
+        autoHide={false}
+        tiles
+        showLabels
+        showIndicators
+        showBadges
+        className="pointer-events-auto"
+        style={{ bottom: "calc(12px + env(safe-area-inset-bottom, 0px))" }}
+      />
+    </div>
+  );
 }

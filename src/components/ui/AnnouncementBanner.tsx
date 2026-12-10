@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AlertCircle, AlertTriangle, ArrowRight, Bell, Sparkles, X } from "lucide-react";
 
 interface Announcement {
@@ -15,6 +16,7 @@ interface Announcement {
 }
 
 export function AnnouncementBanner() {
+  const pathname = usePathname();
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [dismissedIds, setDismissedIds] = useState<string[]>([]);
@@ -40,7 +42,7 @@ export function AnnouncementBanner() {
       .catch(() => {});
   }, []);
 
-  if (!mounted) return null;
+  if (!mounted || pathname?.startsWith("/schools") || pathname?.startsWith("/nextgen-genius-program") || pathname?.startsWith("/nextgen-school-technology")) return null;
 
   // Filter out dismissed
   const visible = announcements.filter((a) => !dismissedIds.includes(a._id));

@@ -36,13 +36,20 @@ export function Footer({ className }: { className?: string }) {
                                 <div className="absolute -inset-0.5 bg-gradient-to-br from-blue-400 to-purple-400 rounded-xl opacity-30 blur-sm group-hover:opacity-50 transition-opacity"></div>
                             </div> */}
                             <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-blue-300 to-purple-400 font-bold text-2xl tracking-tight">
-                                WEBORY <span className="relative inline-block">
-                                    <span className="absolute -top-1.5 left-[30%] -translate-x-1/2 flex gap-1">
-                                        <span className="w-1.5 h-1.5 rounded-full bg-[#FF9933]"></span>
-                                        <span className="w-1.5 h-1.5 rounded-full bg-white"></span>
-                                        <span className="w-1.5 h-1.5 rounded-full bg-[#138808]"></span>
+                                WEBORY <span className="inline-block">
+                                    <span className="relative inline-block">
+                                        <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-[#FF9933]"></span>
+                                        <span className="bg-clip-text text-transparent bg-gradient-to-r from-green-400 to-emerald-600">S</span>
                                     </span>
-                                    <span className="bg-clip-text text-transparent bg-gradient-to-r from-green-400 to-emerald-600">SKILLS</span>
+                                    <span className="relative inline-block">
+                                        <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-white"></span>
+                                        <span className="bg-clip-text text-transparent bg-gradient-to-r from-green-400 to-emerald-600">K</span>
+                                    </span>
+                                    <span className="relative inline-block">
+                                        <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-[#138808]"></span>
+                                        <span className="bg-clip-text text-transparent bg-gradient-to-r from-green-400 to-emerald-600">I</span>
+                                    </span>
+                                    <span className="bg-clip-text text-transparent bg-gradient-to-r from-green-400 to-emerald-600">LLS</span>
                                 </span>
                             </span>
                         </Link>
@@ -85,6 +92,7 @@ export function Footer({ className }: { className?: string }) {
                                     </h4>
                                     <ul className="space-y-3 text-[13px] sm:text-sm text-gray-400">
                                         <li><Link href="/courses" className="hover:text-white hover:translate-x-1 transition-all duration-200 inline-flex items-center gap-1">All Courses</Link></li>
+                                        <li><Link href="/nextgen-school-technology" className="hover:text-white hover:translate-x-1 transition-all duration-200 inline-flex items-center gap-1.5 text-emerald-400 font-medium"><img src="/images/ngp/ngp-icon.png" alt="" className="w-3.5 h-3.5 object-contain shrink-0" />Next Gen School Tech <span className="text-[9px] px-1.5 py-0.5 bg-emerald-500/20 text-emerald-300 rounded border border-emerald-500/30 font-bold">School</span></Link></li>
                                         <li><Link href="/career-roadmap" className="hover:text-white hover:translate-x-1 transition-all duration-200 inline-flex items-center gap-1">Career Roadmap <span className="text-[9px] px-1 py-0.5 bg-blue-500/20 text-blue-400 rounded border border-blue-500/20 font-bold">New</span></Link></li>
                                         <li><Link href="/internships" className="hover:text-white hover:translate-x-1 transition-all duration-200 inline-flex items-center gap-1">Internships <span className="text-[9px] px-1 py-0.5 bg-green-500/20 text-green-400 rounded border border-green-500/20">New</span></Link></li>
                                         <li><Link href="/hackathons" className="hover:text-white hover:translate-x-1 transition-all duration-200 inline-flex items-center gap-1">Hackathons <span className="text-[9px] px-1 py-0.5 bg-orange-500/20 text-orange-400 rounded border border-orange-500/20">New</span></Link></li>

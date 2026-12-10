@@ -37,7 +37,10 @@ export default function PromoPopupManager() {
       pathname === "/login" ||
       pathname === "/signup" ||
       pathname?.startsWith("/forgot-password") ||
-      pathname?.startsWith("/auth");
+      pathname?.startsWith("/auth") ||
+      pathname?.startsWith("/schools") ||
+      pathname?.startsWith("/nextgen-genius-program") ||
+      pathname?.startsWith("/nextgen-school-technology");
 
     if (!popups || popups.length === 0 || isAuthOrExamRoute) {
       setActivePopup(null);
