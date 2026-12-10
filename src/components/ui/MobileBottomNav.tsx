@@ -1,15 +1,16 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { motion } from "framer-motion";
 import {
   Home,
   GraduationCap,
   Briefcase,
-  Bot,
-  BrainCircuit,
-  Code,
   LayoutGrid,
+  Code2,
+  Bot,
   Info,
   BookOpen,
   Star,
@@ -17,32 +18,22 @@ import {
   User,
 } from "lucide-react";
 import { useAuth } from "@/components/auth/session-provider";
-import Dock, { type DockItemData } from "@/components/ui/Dock";
+import { cn } from "@/lib/utils";
 
-const glassIcon = (
-  Icon: React.ComponentType<{ size?: string | number; strokeWidth?: number }>,
-  active: boolean,
-  isNgp: boolean
-) => (
-  <span
-    className={`w-full h-full flex items-center justify-center rounded-[inherit] transition-colors ${
-      active
-        ? isNgp
-          ? "bg-[#10B981]/15 text-[#145C43] dark:text-[#34D399]"
-          : "bg-[#38BDF8]/15 text-[#60A5FA]"
-        : "text-inherit opacity-85"
-    }`}
-  >
-    <Icon size="1em" strokeWidth={active ? 2.15 : 1.75} />
-  </span>
-);
+interface TabItem {
+  href: string;
+  label: string;
+  isActive: boolean;
+  icon?: React.ComponentType<{ size?: number; strokeWidth?: number; className?: string }>;
+  imageSrc?: string;
+  dot?: boolean;
+}
 
 export function MobileBottomNav() {
   const [isHiddenByMain, setIsHiddenByMain] = useState(false);
   const [isStandalone, setIsStandalone] = useState(false);
   const [ngpDark, setNgpDark] = useState(false);
   const pathname = usePathname();
-  const router = useRouter();
   const { user } = useAuth();
 
   const isNgpRoute = Boolean(
@@ -127,200 +118,193 @@ export function MobileBottomNav() {
     }
   }, [isStandalone, isRestrictedPage, isHiddenByMain]);
 
-  const dockItems = useMemo<DockItemData[]>(() => {
-    if (isNgpRoute) {
-      const isHome = pathname === "/nextgen-school-technology";
-      const isAbout = Boolean(pathname?.startsWith("/nextgen-school-technology/about"));
-      const isProgram = Boolean(pathname?.startsWith("/nextgen-school-technology/program"));
-      const isBenefits = Boolean(pathname?.startsWith("/nextgen-school-technology/benefits"));
-      const isSchool = Boolean(pathname?.startsWith("/nextgen-school-technology/for-school"));
-      const isPortal = Boolean(pathname?.includes("/login") || pathname?.includes("/signup"));
+  if (!isStandalone || isRestrictedPage || isHiddenByMain) return null;
 
-      return [
+  const tabs: TabItem[] = isNgpRoute
+    ? [
         {
-          icon: (
-            <span
-              className={`w-full h-full flex items-center justify-center rounded-[inherit] p-2 ${
-                isHome ? "bg-[#10B981]/12" : ""
-              }`}
-            >
-              <img
-                src="/images/ngp/ngp-icon.png"
-                alt="Next Gen School Technology"
-                className="w-full h-full object-contain"
-              />
-            </span>
-          ),
+          href: "/nextgen-school-technology",
           label: "Home",
-          active: isHome,
-          onClick: () => router.push("/nextgen-school-technology"),
+          imageSrc: "/images/ngp/ngp-icon.png",
+          isActive: pathname === "/nextgen-school-technology",
         },
         {
-          icon: glassIcon(Info, isAbout, true),
+          href: "/nextgen-school-technology/about",
           label: "About",
-          active: isAbout,
-          onClick: () => router.push("/nextgen-school-technology/about"),
+          icon: Info,
+          isActive: Boolean(pathname?.startsWith("/nextgen-school-technology/about")),
         },
         {
-          icon: glassIcon(BookOpen, isProgram, true),
+          href: "/nextgen-school-technology/program",
           label: "Program",
-          active: isProgram,
-          onClick: () => router.push("/nextgen-school-technology/program"),
-          menu: [
-            {
-              label: "Class 5–7 Foundation",
-              onClick: () => router.push("/nextgen-school-technology/program?grade=5-7"),
-            },
-            {
-              label: "Class 8–10 Builders",
-              onClick: () => router.push("/nextgen-school-technology/program?grade=8-10"),
-            },
-            {
-              label: "Class 11–12 Innovators",
-              onClick: () => router.push("/nextgen-school-technology/program?grade=11-12"),
-            },
-          ],
+          icon: BookOpen,
+          isActive: Boolean(pathname?.startsWith("/nextgen-school-technology/program")),
         },
         {
-          icon: glassIcon(Star, isBenefits, true),
+          href: "/nextgen-school-technology/benefits",
           label: "Benefits",
-          active: isBenefits,
-          onClick: () => router.push("/nextgen-school-technology/benefits"),
+          icon: Star,
+          isActive: Boolean(pathname?.startsWith("/nextgen-school-technology/benefits")),
         },
         {
-          icon: glassIcon(School, isSchool, true),
-          label: "For School",
-          active: isSchool,
-          onClick: () => router.push("/nextgen-school-technology/for-school"),
+          href: "/nextgen-school-technology/for-school",
+          label: "Schools",
+          icon: School,
+          isActive: Boolean(pathname?.startsWith("/nextgen-school-technology/for-school")),
         },
-        { separator: true },
         {
-          icon: glassIcon(User, isPortal, true),
-          label: user ? "Dashboard" : "Login",
-          active: isPortal,
-          onClick: () =>
-            router.push(user ? "/dashboard" : "/nextgen-school-technology/login"),
-          menu: [
-            {
-              label: "Live Coding Lab",
-              onClick: () => router.push("/nextgen-school-technology#try-lab"),
-            },
-            {
-              label: "School FAQs",
-              onClick: () => router.push("/nextgen-school-technology/faq"),
-            },
-            { separator: true },
-            {
-              label: "Student Sign Up",
-              onClick: () => router.push("/nextgen-school-technology/signup"),
-            },
-          ],
+          href: user ? "/dashboard" : "/nextgen-school-technology/login",
+          label: user ? "Portal" : "Login",
+          icon: User,
+          isActive: Boolean(pathname?.includes("/login") || pathname?.includes("/signup")),
+        },
+      ]
+    : [
+        {
+          href: "/",
+          label: "Home",
+          icon: Home,
+          isActive: pathname === "/",
+        },
+        {
+          href: "/courses",
+          label: "Courses",
+          icon: GraduationCap,
+          isActive: Boolean(pathname?.startsWith("/courses")),
+        },
+        {
+          href: "/internships",
+          label: "Intern",
+          icon: Briefcase,
+          isActive: Boolean(pathname?.startsWith("/internships")),
+        },
+        {
+          href: "/explore",
+          label: "Explore",
+          icon: LayoutGrid,
+          isActive: pathname === "/explore",
+        },
+        {
+          href: "/playground",
+          label: "DevLab",
+          icon: Code2,
+          isActive: Boolean(pathname?.startsWith("/playground")),
+        },
+        {
+          href: "/ai-weboryskills",
+          label: "AI",
+          icon: Bot,
+          dot: true,
+          isActive: Boolean(
+            pathname?.startsWith("/ai-weboryskills") || pathname?.startsWith("/ai-prep")
+          ),
         },
       ];
-    }
 
-    const isHome = pathname === "/";
-    const isCourses = Boolean(pathname?.startsWith("/courses"));
-    const isInternships = Boolean(pathname?.startsWith("/internships"));
-    const isExplore = pathname === "/explore";
-    const isDevLab = Boolean(pathname?.startsWith("/playground"));
-    const isAiMentor = Boolean(pathname?.startsWith("/ai-weboryskills"));
-    const isAiNexus = Boolean(pathname?.startsWith("/ai-prep"));
-
-    return [
-      {
-        icon: glassIcon(Home, isHome, false),
-        label: "Home",
-        active: isHome,
-        onClick: () => router.push("/"),
-      },
-      {
-        icon: glassIcon(GraduationCap, isCourses, false),
-        label: "Courses",
-        active: isCourses,
-        onClick: () => router.push("/courses"),
-      },
-      {
-        icon: glassIcon(Briefcase, isInternships, false),
-        label: "Internships",
-        active: isInternships,
-        onClick: () => router.push("/internships"),
-      },
-      {
-        icon: glassIcon(LayoutGrid, isExplore, false),
-        label: "Explore",
-        active: isExplore,
-        onClick: () => router.push("/explore"),
-        menu: [
-          {
-            label: "Career Roadmap",
-            onClick: () => router.push("/career-roadmap"),
-          },
-          {
-            label: "Hackathons",
-            onClick: () => router.push("/hackathons"),
-          },
-          {
-            label: "Next Gen School Tech",
-            onClick: () => router.push("/nextgen-school-technology"),
-          },
-          { separator: true },
-          {
-            label: user ? "Dashboard" : "Login",
-            onClick: () => router.push(user ? "/dashboard" : "/login"),
-          },
-        ],
-      },
-      {
-        icon: glassIcon(Code, isDevLab, false),
-        label: "DevLab",
-        active: isDevLab,
-        onClick: () => router.push("/playground"),
-      },
-      {
-        icon: glassIcon(Bot, isAiMentor, false),
-        label: "AI Mentor",
-        badge: true,
-        active: isAiMentor,
-        onClick: () => router.push("/ai-weboryskills"),
-      },
-      {
-        icon: glassIcon(BrainCircuit, isAiNexus, false),
-        label: "AI Nexus",
-        active: isAiNexus,
-        onClick: () => router.push("/ai-prep"),
-      },
-    ];
-  }, [isNgpRoute, pathname, router, user]);
-
-  if (!isStandalone || isRestrictedPage || isHiddenByMain) return null;
+  const isLightNgp = isNgpRoute && !ngpDark;
 
   return (
     <div
-      className="lg:hidden fixed inset-x-0 bottom-0 h-[116px] z-[100] pointer-events-none print:!hidden"
+      className="lg:hidden fixed inset-x-0 bottom-0 z-[100] px-3 pb-[calc(10px+env(safe-area-inset-bottom,0px))] pointer-events-none print:!hidden"
       style={{ WebkitTransform: "translateZ(0)", transform: "translateZ(0)" }}
     >
-      <Dock
-        items={dockItems}
-        theme={isNgpRoute ? (ngpDark ? "dark" : "light") : "dark"}
-        baseItemSize={46}
-        magnification={64}
-        panelHeight={64}
-        accentColor={isNgpRoute ? "#145C43" : "#38BDF8"}
-        badgeColor={isNgpRoute ? "#10B981" : "#38BDF8"}
-        position="bottom"
-        distance={180}
-        gap={8}
-        roundness={0.5}
-        bounce
-        autoHide={false}
-        tiles
-        showLabels
-        showIndicators
-        showBadges
-        className="pointer-events-auto"
-        style={{ bottom: "calc(12px + env(safe-area-inset-bottom, 0px))" }}
-      />
+      <motion.nav
+        initial={{ y: 40, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ type: "spring", stiffness: 320, damping: 28 }}
+        aria-label="Mobile App Navigation"
+        className={cn(
+          "pointer-events-auto mx-auto max-w-md rounded-[22px] backdrop-blur-2xl backdrop-saturate-150 px-1.5 py-1.5 flex items-center justify-between gap-0.5 transition-colors duration-300",
+          isLightNgp
+            ? "bg-white/85 border border-[#DCE5E0] shadow-[0_14px_36px_-10px_rgba(20,92,67,0.18),inset_0_1px_0_rgba(255,255,255,0.95)]"
+            : isNgpRoute
+            ? "bg-[#0B1712]/88 border border-[#1E3B31] shadow-[0_18px_42px_-12px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(110,231,183,0.12)]"
+            : "bg-[#090D16]/85 border border-white/[0.12] shadow-[0_18px_42px_-12px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)]"
+        )}
+      >
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          return (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              className="relative flex-1 min-w-0 select-none [-webkit-tap-highlight-color:transparent]"
+            >
+              <motion.div
+                whileTap={{ scale: 0.92 }}
+                transition={{ type: "spring", stiffness: 450, damping: 26 }}
+                className="relative flex flex-col items-center justify-center h-[54px] rounded-2xl px-1"
+              >
+                {tab.isActive && (
+                  <motion.div
+                    layoutId="mobile-tab-pill"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                    className={cn(
+                      "absolute inset-0 rounded-2xl -z-10",
+                      isLightNgp
+                        ? "bg-[#ECFDF5] border border-[#145C43]/15"
+                        : isNgpRoute
+                        ? "bg-[#10B981]/15 border border-[#6EE7B7]/20"
+                        : "bg-blue-500/15 border border-blue-400/20"
+                    )}
+                  />
+                )}
+
+                <div
+                  className={cn(
+                    "relative flex items-center justify-center transition-colors duration-200",
+                    tab.isActive
+                      ? isLightNgp
+                        ? "text-[#145C43]"
+                        : isNgpRoute
+                        ? "text-[#6EE7B7]"
+                        : "text-blue-400"
+                      : isLightNgp
+                      ? "text-[#4E635D]"
+                      : "text-zinc-400"
+                  )}
+                >
+                  {tab.imageSrc ? (
+                    <img
+                      src={tab.imageSrc}
+                      alt={tab.label}
+                      className="w-5 h-5 object-contain"
+                    />
+                  ) : Icon ? (
+                    <Icon size={20} strokeWidth={tab.isActive ? 2.25 : 1.75} />
+                  ) : null}
+
+                  {tab.dot && (
+                    <span
+                      className={cn(
+                        "absolute -top-0.5 -right-1 w-1.5 h-1.5 rounded-full",
+                        isNgpRoute ? "bg-emerald-400" : "bg-blue-400"
+                      )}
+                    />
+                  )}
+                </div>
+
+                <span
+                  className={cn(
+                    "mt-1 text-[10px] leading-none tracking-tight truncate max-w-full transition-colors duration-200",
+                    tab.isActive
+                      ? isLightNgp
+                        ? "font-extrabold text-[#145C43]"
+                        : isNgpRoute
+                        ? "font-extrabold text-[#6EE7B7]"
+                        : "font-extrabold text-white"
+                      : isLightNgp
+                      ? "font-semibold text-[#4E635D]"
+                      : "font-medium text-zinc-400"
+                  )}
+                >
+                  {tab.label}
+                </span>
+              </motion.div>
+            </Link>
+          );
+        })}
+      </motion.nav>
     </div>
   );
 }
