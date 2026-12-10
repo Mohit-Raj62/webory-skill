@@ -39,7 +39,8 @@ import {
     Bot,
     BrainCircuit,
     Compass,
-    LifeBuoy
+    LifeBuoy,
+    School
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/session-provider";
@@ -80,6 +81,14 @@ const MENU_RAIL_CATEGORIES: Category[] = [
                 icon: GraduationCap, 
                 badge: "POPULAR", 
                 description: "Full-stack development, AI, DSA & core tech modules", 
+                verified: true
+            },
+            { 
+                label: "NEXT GEN SCHOOL TECH", 
+                href: "/nextgen-school-technology", 
+                icon: School, 
+                badge: "CLASS 5-12", 
+                description: "Hands-on coding, Python & safe AI initiative for school students & campuses", 
                 verified: true
             },
             { 

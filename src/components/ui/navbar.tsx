@@ -423,6 +423,36 @@ export function Navbar() {
                                         </div>
                                         <ArrowRight size={14} className="text-purple-300 shrink-0" />
                                     </Link>
+
+                                    <Link
+                                        href="/nextgen-school-technology"
+                                        onClick={() => setIsOpen(false)}
+                                        className="flex items-center justify-between p-2.5 rounded-xl bg-gradient-to-r from-emerald-500/20 via-teal-500/15 to-blue-500/15 border border-emerald-500/35 text-white shadow-md active:scale-[0.98] transition-all"
+                                    >
+                                        <div className="flex items-center gap-2.5 min-w-0">
+                                            <div className="w-7 h-7 rounded-lg bg-white p-1 flex items-center justify-center shrink-0">
+                                                <img
+                                                    src="/images/ngp/ngp-icon.png"
+                                                    alt="Next Gen School Technology"
+                                                    className="w-full h-full object-contain"
+                                                />
+                                            </div>
+                                            <div className="text-left min-w-0">
+                                                <div className="flex items-center gap-1.5">
+                                                    <span className="text-xs font-extrabold text-white truncate">
+                                                        Next Gen School Tech
+                                                    </span>
+                                                    <span className="text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 leading-none shrink-0">
+                                                        5–12
+                                                    </span>
+                                                </div>
+                                                <p className="text-[10px] text-gray-300 leading-tight truncate">
+                                                    Coding, Python &amp; Safe AI for Schools
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <ArrowRight size={14} className="text-emerald-300 shrink-0" />
+                                    </Link>
                                 </div>
 
                                 {/* Compact 2-Column Navigation Grid */}
