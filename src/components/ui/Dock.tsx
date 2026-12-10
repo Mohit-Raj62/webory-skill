@@ -143,7 +143,7 @@ const ITEM =
 const TILE = 'pointer-events-none absolute left-0 top-0 w-[var(--dock-base)] h-[var(--dock-base)] origin-top-left';
 
 const FACE =
-  'absolute inset-0 flex items-center justify-center leading-none rounded-[calc(var(--dock-base)*var(--dock-round)*0.5)] [transition:filter_0.2s_ease] group-active:[filter:var(--dock-press)] group-active:[transition-duration:0s] group-data-[open]:[filter:var(--dock-press)] group-data-[open]:[transition-duration:0s] group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-offset-[3px] group-focus-visible:outline-[color:var(--dock-accent)]';
+  'absolute inset-0 flex items-center justify-center leading-none rounded-[calc(var(--dock-base)*var(--dock-round)*0.5)] [transition:filter_0.2s_ease,box-shadow_0.2s_ease] group-active:[filter:var(--dock-press)] group-active:[transition-duration:0s] group-data-[open]:[filter:var(--dock-press)] group-data-[open]:[transition-duration:0s] group-data-[active]:ring-2 group-data-[active]:ring-[color:var(--dock-accent)] group-data-[active]:ring-offset-1 group-data-[active]:ring-offset-black/20 group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-offset-[3px] group-focus-visible:outline-[color:var(--dock-accent)]';
 
 const FACE_TILE =
   'overflow-hidden [background:var(--dock-tile)] [box-shadow:inset_0_0_0_1px_var(--dock-tile-edge),inset_0_1px_0_var(--dock-tile-highlight),var(--dock-tile-shadow)] [font-size:calc(var(--dock-base)*0.44)]';
@@ -159,13 +159,14 @@ const BADGE_COUNT =
 const BADGE_DOT =
   'top-[calc(var(--dock-base)*(0.1465*var(--dock-round)_-_0.11))] right-[calc(var(--dock-base)*(0.1465*var(--dock-round)_-_0.11))] h-[calc(var(--dock-base)*0.22)] w-[calc(var(--dock-base)*0.22)] rounded-full';
 
-const DOT = 'pointer-events-none absolute h-1 w-1 rounded-full [background:var(--dock-dot)]';
+const DOT =
+  'pointer-events-none absolute rounded-full [background:var(--dock-accent)] shadow-[0_0_8px_var(--dock-accent)]';
 
 const DOT_SIDES = {
-  bottom: 'left-1/2 -ml-[2px] top-[calc(100%_+_max(var(--dock-pad)/2,5px)_-_2px)]',
-  top: 'left-1/2 -ml-[2px] bottom-[calc(100%_+_max(var(--dock-pad)/2,5px)_-_2px)]',
-  left: 'top-1/2 -mt-[2px] right-[calc(100%_+_max(var(--dock-pad)/2,5px)_-_2px)]',
-  right: 'top-1/2 -mt-[2px] left-[calc(100%_+_max(var(--dock-pad)/2,5px)_-_2px)]'
+  bottom: 'left-1/2 -translate-x-1/2 h-[3px] w-3.5 top-[calc(100%_+_max(var(--dock-pad)/2,5px)_-_1.5px)]',
+  top: 'left-1/2 -translate-x-1/2 h-[3px] w-3.5 bottom-[calc(100%_+_max(var(--dock-pad)/2,5px)_-_1.5px)]',
+  left: 'top-1/2 -translate-y-1/2 w-[3px] h-3.5 right-[calc(100%_+_max(var(--dock-pad)/2,5px)_-_1.5px)]',
+  right: 'top-1/2 -translate-y-1/2 w-[3px] h-3.5 left-[calc(100%_+_max(var(--dock-pad)/2,5px)_-_1.5px)]'
 };
 
 const SEPARATOR = 'flex-none self-center rounded-[1px] [background:var(--dock-separator)]';
@@ -1163,6 +1164,7 @@ export default function Dock({
             aria-haspopup={item.menu?.length ? 'menu' : undefined}
             aria-expanded={item.menu?.length ? openIndex === index : undefined}
             data-open={openIndex === index ? '' : undefined}
+            data-active={item.active ? '' : undefined}
             onPointerDown={event => {
               skipRef.current = -1;
               const current = menuRef.current;

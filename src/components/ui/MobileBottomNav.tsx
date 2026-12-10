@@ -19,8 +19,15 @@ import {
 import { useAuth } from "@/components/auth/session-provider";
 import Dock, { type DockItemData } from "@/components/ui/Dock";
 
-const glyph = (Icon: React.ComponentType<{ size?: string | number; strokeWidth?: number }>) => (
-  <Icon size="1em" strokeWidth={1.85} />
+const appTile = (
+  Icon: React.ComponentType<{ size?: string | number; strokeWidth?: number }>,
+  gradient: string
+) => (
+  <span
+    className={`w-full h-full flex items-center justify-center rounded-[inherit] bg-gradient-to-br ${gradient} text-white shadow-inner`}
+  >
+    <Icon size="1em" strokeWidth={2} />
+  </span>
 );
 
 export function MobileBottomNav() {
@@ -117,20 +124,29 @@ export function MobileBottomNav() {
     if (isNgpRoute) {
       return [
         {
-          icon: glyph(Home),
+          icon: (
+            <span className="w-full h-full flex items-center justify-center rounded-[inherit] bg-white p-1.5 shadow-inner">
+              <img
+                src="/images/ngp/ngp-icon.png"
+                alt="Next Gen School Technology"
+                className="w-full h-full object-contain"
+              />
+            </span>
+          ),
           label: "Home",
           active: pathname === "/nextgen-school-technology",
           onClick: () => router.push("/nextgen-school-technology"),
         },
         {
-          icon: glyph(Info),
+          icon: appTile(Info, "from-[#145C43] to-[#059669]"),
           label: "About",
           active: Boolean(pathname?.startsWith("/nextgen-school-technology/about")),
           onClick: () => router.push("/nextgen-school-technology/about"),
         },
         {
-          icon: glyph(BookOpen),
+          icon: appTile(BookOpen, "from-blue-600 to-indigo-600"),
           label: "Program",
+          badge: "5-12",
           active: Boolean(pathname?.startsWith("/nextgen-school-technology/program")),
           onClick: () => router.push("/nextgen-school-technology/program"),
           menu: [
@@ -149,20 +165,20 @@ export function MobileBottomNav() {
           ],
         },
         {
-          icon: glyph(Star),
+          icon: appTile(Star, "from-amber-500 to-orange-500"),
           label: "Benefits",
           active: Boolean(pathname?.startsWith("/nextgen-school-technology/benefits")),
           onClick: () => router.push("/nextgen-school-technology/benefits"),
         },
         {
-          icon: glyph(School),
+          icon: appTile(School, "from-teal-600 to-emerald-700"),
           label: "For School",
           active: Boolean(pathname?.startsWith("/nextgen-school-technology/for-school")),
           onClick: () => router.push("/nextgen-school-technology/for-school"),
         },
         { separator: true },
         {
-          icon: glyph(User),
+          icon: appTile(User, "from-slate-700 to-slate-900"),
           label: user ? "Dashboard" : "Login",
           active: Boolean(pathname?.includes("/login") || pathname?.includes("/signup")),
           onClick: () =>
@@ -188,25 +204,25 @@ export function MobileBottomNav() {
 
     return [
       {
-        icon: glyph(Home),
+        icon: appTile(Home, "from-blue-600 to-indigo-600"),
         label: "Home",
         active: pathname === "/",
         onClick: () => router.push("/"),
       },
       {
-        icon: glyph(GraduationCap),
+        icon: appTile(GraduationCap, "from-emerald-500 to-teal-600"),
         label: "Courses",
         active: Boolean(pathname?.startsWith("/courses")),
         onClick: () => router.push("/courses"),
       },
       {
-        icon: glyph(Briefcase),
+        icon: appTile(Briefcase, "from-amber-500 to-orange-600"),
         label: "Internships",
         active: Boolean(pathname?.startsWith("/internships")),
         onClick: () => router.push("/internships"),
       },
       {
-        icon: glyph(LayoutGrid),
+        icon: appTile(LayoutGrid, "from-violet-600 via-indigo-600 to-blue-600"),
         label: "Explore",
         active: pathname === "/explore",
         onClick: () => router.push("/explore"),
@@ -231,19 +247,20 @@ export function MobileBottomNav() {
         ],
       },
       {
-        icon: glyph(Code),
+        icon: appTile(Code, "from-cyan-500 to-sky-600"),
         label: "DevLab",
         active: Boolean(pathname?.startsWith("/playground")),
         onClick: () => router.push("/playground"),
       },
       {
-        icon: glyph(Bot),
+        icon: appTile(Bot, "from-fuchsia-500 to-purple-600"),
         label: "AI Mentor",
+        badge: "AI",
         active: Boolean(pathname?.startsWith("/ai-weboryskills")),
         onClick: () => router.push("/ai-weboryskills"),
       },
       {
-        icon: glyph(BrainCircuit),
+        icon: appTile(BrainCircuit, "from-teal-500 to-cyan-600"),
         label: "AI Nexus",
         active: Boolean(pathname?.startsWith("/ai-prep")),
         onClick: () => router.push("/ai-prep"),
@@ -264,8 +281,8 @@ export function MobileBottomNav() {
         baseItemSize={46}
         magnification={64}
         panelHeight={64}
-        accentColor={isNgpRoute ? "#145C43" : "#0a84ff"}
-        badgeColor="#ff453a"
+        accentColor={isNgpRoute ? "#10B981" : "#38BDF8"}
+        badgeColor={isNgpRoute ? "#F59E0B" : "#EF4444"}
         position="bottom"
         distance={180}
         gap={8}
