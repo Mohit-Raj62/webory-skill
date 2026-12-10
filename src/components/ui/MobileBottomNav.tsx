@@ -19,14 +19,21 @@ import {
 import { useAuth } from "@/components/auth/session-provider";
 import Dock, { type DockItemData } from "@/components/ui/Dock";
 
-const appTile = (
+const glassIcon = (
   Icon: React.ComponentType<{ size?: string | number; strokeWidth?: number }>,
-  gradient: string
+  active: boolean,
+  isNgp: boolean
 ) => (
   <span
-    className={`w-full h-full flex items-center justify-center rounded-[inherit] bg-gradient-to-br ${gradient} text-white shadow-inner`}
+    className={`w-full h-full flex items-center justify-center rounded-[inherit] transition-colors ${
+      active
+        ? isNgp
+          ? "bg-[#10B981]/15 text-[#145C43] dark:text-[#34D399]"
+          : "bg-[#38BDF8]/15 text-[#60A5FA]"
+        : "text-inherit opacity-85"
+    }`}
   >
-    <Icon size="1em" strokeWidth={2} />
+    <Icon size="1em" strokeWidth={active ? 2.15 : 1.75} />
   </span>
 );
 
@@ -122,10 +129,21 @@ export function MobileBottomNav() {
 
   const dockItems = useMemo<DockItemData[]>(() => {
     if (isNgpRoute) {
+      const isHome = pathname === "/nextgen-school-technology";
+      const isAbout = Boolean(pathname?.startsWith("/nextgen-school-technology/about"));
+      const isProgram = Boolean(pathname?.startsWith("/nextgen-school-technology/program"));
+      const isBenefits = Boolean(pathname?.startsWith("/nextgen-school-technology/benefits"));
+      const isSchool = Boolean(pathname?.startsWith("/nextgen-school-technology/for-school"));
+      const isPortal = Boolean(pathname?.includes("/login") || pathname?.includes("/signup"));
+
       return [
         {
           icon: (
-            <span className="w-full h-full flex items-center justify-center rounded-[inherit] bg-white p-1.5 shadow-inner">
+            <span
+              className={`w-full h-full flex items-center justify-center rounded-[inherit] p-2 ${
+                isHome ? "bg-[#10B981]/12" : ""
+              }`}
+            >
               <img
                 src="/images/ngp/ngp-icon.png"
                 alt="Next Gen School Technology"
@@ -134,20 +152,19 @@ export function MobileBottomNav() {
             </span>
           ),
           label: "Home",
-          active: pathname === "/nextgen-school-technology",
+          active: isHome,
           onClick: () => router.push("/nextgen-school-technology"),
         },
         {
-          icon: appTile(Info, "from-[#145C43] to-[#059669]"),
+          icon: glassIcon(Info, isAbout, true),
           label: "About",
-          active: Boolean(pathname?.startsWith("/nextgen-school-technology/about")),
+          active: isAbout,
           onClick: () => router.push("/nextgen-school-technology/about"),
         },
         {
-          icon: appTile(BookOpen, "from-blue-600 to-indigo-600"),
+          icon: glassIcon(BookOpen, isProgram, true),
           label: "Program",
-          badge: "5-12",
-          active: Boolean(pathname?.startsWith("/nextgen-school-technology/program")),
+          active: isProgram,
           onClick: () => router.push("/nextgen-school-technology/program"),
           menu: [
             {
@@ -165,22 +182,22 @@ export function MobileBottomNav() {
           ],
         },
         {
-          icon: appTile(Star, "from-amber-500 to-orange-500"),
+          icon: glassIcon(Star, isBenefits, true),
           label: "Benefits",
-          active: Boolean(pathname?.startsWith("/nextgen-school-technology/benefits")),
+          active: isBenefits,
           onClick: () => router.push("/nextgen-school-technology/benefits"),
         },
         {
-          icon: appTile(School, "from-teal-600 to-emerald-700"),
+          icon: glassIcon(School, isSchool, true),
           label: "For School",
-          active: Boolean(pathname?.startsWith("/nextgen-school-technology/for-school")),
+          active: isSchool,
           onClick: () => router.push("/nextgen-school-technology/for-school"),
         },
         { separator: true },
         {
-          icon: appTile(User, "from-slate-700 to-slate-900"),
+          icon: glassIcon(User, isPortal, true),
           label: user ? "Dashboard" : "Login",
-          active: Boolean(pathname?.includes("/login") || pathname?.includes("/signup")),
+          active: isPortal,
           onClick: () =>
             router.push(user ? "/dashboard" : "/nextgen-school-technology/login"),
           menu: [
@@ -202,29 +219,37 @@ export function MobileBottomNav() {
       ];
     }
 
+    const isHome = pathname === "/";
+    const isCourses = Boolean(pathname?.startsWith("/courses"));
+    const isInternships = Boolean(pathname?.startsWith("/internships"));
+    const isExplore = pathname === "/explore";
+    const isDevLab = Boolean(pathname?.startsWith("/playground"));
+    const isAiMentor = Boolean(pathname?.startsWith("/ai-weboryskills"));
+    const isAiNexus = Boolean(pathname?.startsWith("/ai-prep"));
+
     return [
       {
-        icon: appTile(Home, "from-blue-600 to-indigo-600"),
+        icon: glassIcon(Home, isHome, false),
         label: "Home",
-        active: pathname === "/",
+        active: isHome,
         onClick: () => router.push("/"),
       },
       {
-        icon: appTile(GraduationCap, "from-emerald-500 to-teal-600"),
+        icon: glassIcon(GraduationCap, isCourses, false),
         label: "Courses",
-        active: Boolean(pathname?.startsWith("/courses")),
+        active: isCourses,
         onClick: () => router.push("/courses"),
       },
       {
-        icon: appTile(Briefcase, "from-amber-500 to-orange-600"),
+        icon: glassIcon(Briefcase, isInternships, false),
         label: "Internships",
-        active: Boolean(pathname?.startsWith("/internships")),
+        active: isInternships,
         onClick: () => router.push("/internships"),
       },
       {
-        icon: appTile(LayoutGrid, "from-violet-600 via-indigo-600 to-blue-600"),
+        icon: glassIcon(LayoutGrid, isExplore, false),
         label: "Explore",
-        active: pathname === "/explore",
+        active: isExplore,
         onClick: () => router.push("/explore"),
         menu: [
           {
@@ -247,22 +272,22 @@ export function MobileBottomNav() {
         ],
       },
       {
-        icon: appTile(Code, "from-cyan-500 to-sky-600"),
+        icon: glassIcon(Code, isDevLab, false),
         label: "DevLab",
-        active: Boolean(pathname?.startsWith("/playground")),
+        active: isDevLab,
         onClick: () => router.push("/playground"),
       },
       {
-        icon: appTile(Bot, "from-fuchsia-500 to-purple-600"),
+        icon: glassIcon(Bot, isAiMentor, false),
         label: "AI Mentor",
-        badge: "AI",
-        active: Boolean(pathname?.startsWith("/ai-weboryskills")),
+        badge: true,
+        active: isAiMentor,
         onClick: () => router.push("/ai-weboryskills"),
       },
       {
-        icon: appTile(BrainCircuit, "from-teal-500 to-cyan-600"),
+        icon: glassIcon(BrainCircuit, isAiNexus, false),
         label: "AI Nexus",
-        active: Boolean(pathname?.startsWith("/ai-prep")),
+        active: isAiNexus,
         onClick: () => router.push("/ai-prep"),
       },
     ];
@@ -281,8 +306,8 @@ export function MobileBottomNav() {
         baseItemSize={46}
         magnification={64}
         panelHeight={64}
-        accentColor={isNgpRoute ? "#10B981" : "#38BDF8"}
-        badgeColor={isNgpRoute ? "#F59E0B" : "#EF4444"}
+        accentColor={isNgpRoute ? "#145C43" : "#38BDF8"}
+        badgeColor={isNgpRoute ? "#10B981" : "#38BDF8"}
         position="bottom"
         distance={180}
         gap={8}

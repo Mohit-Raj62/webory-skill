@@ -143,7 +143,7 @@ const ITEM =
 const TILE = 'pointer-events-none absolute left-0 top-0 w-[var(--dock-base)] h-[var(--dock-base)] origin-top-left';
 
 const FACE =
-  'absolute inset-0 flex items-center justify-center leading-none rounded-[calc(var(--dock-base)*var(--dock-round)*0.5)] [transition:filter_0.2s_ease,box-shadow_0.2s_ease] group-active:[filter:var(--dock-press)] group-active:[transition-duration:0s] group-data-[open]:[filter:var(--dock-press)] group-data-[open]:[transition-duration:0s] group-data-[active]:ring-2 group-data-[active]:ring-[color:var(--dock-accent)] group-data-[active]:ring-offset-1 group-data-[active]:ring-offset-black/20 group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-offset-[3px] group-focus-visible:outline-[color:var(--dock-accent)]';
+  'absolute inset-0 flex items-center justify-center leading-none rounded-[calc(var(--dock-base)*var(--dock-round)*0.5)] [transition:filter_0.2s_ease,box-shadow_0.2s_ease] group-active:[filter:var(--dock-press)] group-active:[transition-duration:0s] group-data-[open]:[filter:var(--dock-press)] group-data-[open]:[transition-duration:0s] group-data-[active]:ring-[1.5px] group-data-[active]:ring-[color:var(--dock-accent)] group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-offset-[3px] group-focus-visible:outline-[color:var(--dock-accent)]';
 
 const FACE_TILE =
   'overflow-hidden [background:var(--dock-tile)] [box-shadow:inset_0_0_0_1px_var(--dock-tile-edge),inset_0_1px_0_var(--dock-tile-highlight),var(--dock-tile-shadow)] [font-size:calc(var(--dock-base)*0.44)]';
@@ -208,48 +208,48 @@ const MUTED = 'text-[color:var(--dock-menu-muted)]';
 
 const THEMES: Record<'dark' | 'light', Tokens> = {
   dark: {
-    '--dock-panel': 'rgba(38, 35, 46, 0.72)',
-    '--dock-panel-edge': 'rgba(255, 255, 255, 0.1)',
-    '--dock-panel-highlight': 'rgba(255, 255, 255, 0.08)',
-    '--dock-panel-shadow': '0 22px 44px -20px rgba(0, 0, 0, 0.8), 0 6px 16px -8px rgba(0, 0, 0, 0.5)',
-    '--dock-tile': 'linear-gradient(180deg, #3a3644 0%, #27242f 100%)',
-    '--dock-tile-edge': 'rgba(255, 255, 255, 0.08)',
-    '--dock-tile-highlight': 'rgba(255, 255, 255, 0.12)',
-    '--dock-tile-shadow': '0 4px 10px -4px rgba(0, 0, 0, 0.7)',
-    '--dock-ink': '#f4f4f5',
-    '--dock-label': '#2a2731',
-    '--dock-label-ink': '#f4f4f5',
-    '--dock-dot': 'rgba(255, 255, 255, 0.72)',
-    '--dock-separator': 'rgba(255, 255, 255, 0.12)',
-    '--dock-press': 'brightness(0.75)',
-    '--dock-menu': 'rgba(40, 37, 47, 0.88)',
-    '--dock-menu-edge': 'rgba(255, 255, 255, 0.13)',
-    '--dock-menu-ink': '#f4f4f5',
-    '--dock-menu-muted': 'rgba(244, 244, 245, 0.42)',
-    '--dock-menu-separator': 'rgba(255, 255, 255, 0.1)',
-    '--dock-menu-shadow': '0 18px 40px -12px rgba(0, 0, 0, 0.65), 0 3px 10px rgba(0, 0, 0, 0.3)'
+    '--dock-panel': 'rgba(13, 18, 28, 0.72)',
+    '--dock-panel-edge': 'rgba(255, 255, 255, 0.14)',
+    '--dock-panel-highlight': 'rgba(255, 255, 255, 0.16)',
+    '--dock-panel-shadow': '0 24px 48px -18px rgba(0, 0, 0, 0.85), 0 6px 18px -6px rgba(0, 0, 0, 0.55)',
+    '--dock-tile': 'linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%)',
+    '--dock-tile-edge': 'rgba(255, 255, 255, 0.14)',
+    '--dock-tile-highlight': 'rgba(255, 255, 255, 0.2)',
+    '--dock-tile-shadow': '0 4px 12px -4px rgba(0, 0, 0, 0.65)',
+    '--dock-ink': '#f1f5f9',
+    '--dock-label': 'rgba(15, 23, 42, 0.92)',
+    '--dock-label-ink': '#f8fafc',
+    '--dock-dot': 'rgba(255, 255, 255, 0.78)',
+    '--dock-separator': 'rgba(255, 255, 255, 0.16)',
+    '--dock-press': 'brightness(0.8)',
+    '--dock-menu': 'rgba(18, 24, 36, 0.88)',
+    '--dock-menu-edge': 'rgba(255, 255, 255, 0.15)',
+    '--dock-menu-ink': '#f1f5f9',
+    '--dock-menu-muted': 'rgba(241, 245, 249, 0.45)',
+    '--dock-menu-separator': 'rgba(255, 255, 255, 0.12)',
+    '--dock-menu-shadow': '0 18px 40px -12px rgba(0, 0, 0, 0.7), 0 3px 10px rgba(0, 0, 0, 0.35)'
   },
   light: {
-    '--dock-panel': 'rgba(240, 240, 243, 0.86)',
-    '--dock-panel-edge': 'rgba(24, 24, 27, 0.08)',
-    '--dock-panel-highlight': 'rgba(255, 255, 255, 0.95)',
-    '--dock-panel-shadow': '0 22px 44px -22px rgba(24, 24, 27, 0.3), 0 6px 16px -10px rgba(24, 24, 27, 0.16)',
-    '--dock-tile': 'linear-gradient(180deg, #ffffff 0%, #f6f6f8 100%)',
-    '--dock-tile-edge': 'rgba(24, 24, 27, 0.08)',
+    '--dock-panel': 'rgba(255, 255, 255, 0.78)',
+    '--dock-panel-edge': 'rgba(15, 23, 42, 0.09)',
+    '--dock-panel-highlight': 'rgba(255, 255, 255, 0.98)',
+    '--dock-panel-shadow': '0 22px 44px -20px rgba(15, 23, 42, 0.25), 0 6px 16px -8px rgba(15, 23, 42, 0.14)',
+    '--dock-tile': 'linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(241, 245, 249, 0.84) 100%)',
+    '--dock-tile-edge': 'rgba(15, 23, 42, 0.09)',
     '--dock-tile-highlight': 'rgba(255, 255, 255, 1)',
-    '--dock-tile-shadow': '0 4px 10px -5px rgba(24, 24, 27, 0.25)',
-    '--dock-ink': '#27272a',
-    '--dock-label': '#ffffff',
-    '--dock-label-ink': '#18181b',
-    '--dock-dot': 'rgba(24, 24, 27, 0.55)',
-    '--dock-separator': 'rgba(24, 24, 27, 0.12)',
-    '--dock-press': 'brightness(0.9)',
-    '--dock-menu': 'rgba(248, 248, 250, 0.92)',
-    '--dock-menu-edge': 'rgba(24, 24, 27, 0.1)',
-    '--dock-menu-ink': '#18181b',
-    '--dock-menu-muted': 'rgba(24, 24, 27, 0.4)',
-    '--dock-menu-separator': 'rgba(24, 24, 27, 0.1)',
-    '--dock-menu-shadow': '0 18px 40px -14px rgba(24, 24, 27, 0.3), 0 3px 10px rgba(24, 24, 27, 0.1)'
+    '--dock-tile-shadow': '0 4px 10px -4px rgba(15, 23, 42, 0.18)',
+    '--dock-ink': '#1e293b',
+    '--dock-label': 'rgba(255, 255, 255, 0.96)',
+    '--dock-label-ink': '#0f172a',
+    '--dock-dot': 'rgba(15, 23, 42, 0.55)',
+    '--dock-separator': 'rgba(15, 23, 42, 0.14)',
+    '--dock-press': 'brightness(0.92)',
+    '--dock-menu': 'rgba(255, 255, 255, 0.92)',
+    '--dock-menu-edge': 'rgba(15, 23, 42, 0.1)',
+    '--dock-menu-ink': '#0f172a',
+    '--dock-menu-muted': 'rgba(15, 23, 42, 0.42)',
+    '--dock-menu-separator': 'rgba(15, 23, 42, 0.1)',
+    '--dock-menu-shadow': '0 18px 40px -14px rgba(15, 23, 42, 0.25), 0 3px 10px rgba(15, 23, 42, 0.1)'
   }
 };
 
