@@ -349,7 +349,7 @@ export function WhyWeboryAndTrust() {
                                             <Users size={14} />
                                         </div>
                                         <div>
-                                            <h5 className="text-[11px] font-bold text-white leading-tight">Tech Leads & Devs</h5>
+                                            <h4 className="text-[11px] font-bold text-white leading-tight">Tech Leads & Devs</h4>
                                             <span className="text-[9px] text-blue-400 font-mono font-semibold uppercase tracking-wider">Practitioners</span>
                                         </div>
                                     </div>
@@ -364,7 +364,7 @@ export function WhyWeboryAndTrust() {
                                             <Brain size={14} />
                                         </div>
                                         <div>
-                                            <h5 className="text-[11px] font-bold text-white leading-tight">IIT Mandi Mentored</h5>
+                                            <h4 className="text-[11px] font-bold text-white leading-tight">IIT Mandi Mentored</h4>
                                             <span className="text-[9px] text-purple-400 font-mono font-semibold uppercase tracking-wider">Faculty Aligned</span>
                                         </div>
                                     </div>

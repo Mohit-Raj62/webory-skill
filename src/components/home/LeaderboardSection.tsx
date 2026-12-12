@@ -83,9 +83,9 @@ export function LeaderboardSection({ initialLearners }: { initialLearners?: Lear
                                     )}
                                 </div>
                                 
-                                <h4 className="text-white font-bold text-sm mb-1.5 tracking-tight line-clamp-1">
+                                <h3 className="text-white font-bold text-sm mb-1.5 tracking-tight line-clamp-1">
                                     {learner.firstName} {learner.lastName}
-                                </h4>
+                                </h3>
                                 
                                 <div className="flex items-center gap-1.5 bg-blue-500/10 px-2.5 py-1 rounded-full border border-blue-500/20">
                                     <Zap size={10} className="text-blue-500 fill-blue-500" />

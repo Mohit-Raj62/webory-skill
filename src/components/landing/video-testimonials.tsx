@@ -89,10 +89,13 @@ function TestimonialCard({ testimonial, isActive, setActive }: { testimonial: Vi
                 <video 
                     ref={videoRef}
                     src={testimonial.videoUrl} 
-                    autoPlay 
+                    poster={testimonial.videoUrl.includes('res.cloudinary.com') ? testimonial.videoUrl.replace('/video/upload/', '/video/upload/so_0,f_auto,q_auto,w_480/').replace(/\.(mp4|webm|mov)$/i, '.jpg') : undefined}
+                    preload="none"
+                    autoPlay={isActive}
                     muted 
                     loop 
                     playsInline
+                    aria-hidden="true"
                     className={`w-full h-full ${isActive ? 'object-contain' : 'object-cover pointer-events-none'}`}
                 />
             ) : (

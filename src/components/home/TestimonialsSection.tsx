@@ -113,9 +113,9 @@ export function TestimonialsSection() {
                                         )}
                                     </div>
                                     <div className="min-w-0">
-                                        <h4 className="text-white font-semibold text-sm sm:text-base truncate">
+                                        <h3 className="text-white font-semibold text-sm sm:text-base truncate">
                                             {feedback.user?.firstName || 'Unknown'} {feedback.user?.lastName || 'User'}
-                                        </h4>
+                                        </h3>
                                         <span className="text-[10px] sm:text-xs text-blue-400 uppercase tracking-wider font-medium">
                                             {feedback.category}
                                         </span>

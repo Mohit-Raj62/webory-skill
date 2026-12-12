@@ -15,6 +15,7 @@ export function StarRating({ rating, setRating, size = 20, readOnly = false }: S
                     key={star}
                     type="button"
                     disabled={readOnly}
+                    aria-label={`Rate ${star} out of 5 stars`}
                     onClick={() => setRating && setRating(star)}
                     className={`${readOnly ? "cursor-default" : "cursor-pointer hover:scale-110"} transition-transform`}
                 >

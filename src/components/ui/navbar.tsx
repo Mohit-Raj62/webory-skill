@@ -310,7 +310,7 @@ export function Navbar() {
                             </Link>
                         ) : (
                             <div className="flex items-center space-x-1.5 xl:space-x-2">
-                                <Link href="/login">
+                                <Link href="/login" aria-label="Login">
                                     <Button variant="ghost" size="sm" className="h-8 px-2.5 text-xs xl:text-sm text-gray-300 hover:text-white hover:bg-white/[0.06] rounded-xl transition-all duration-300">
                                         Log In
                                     </Button>
@@ -342,7 +342,7 @@ export function Navbar() {
                                 </div>
                             </Link>
                         ) : (
-                            <Link href="/login">
+                            <Link href="/login" aria-label="Login">
                                 <div className="p-2 rounded-xl bg-white/[0.06] border border-white/[0.08] text-gray-300 hover:text-white transition-all active:scale-90">
                                     <User size={17} />
                                 </div>

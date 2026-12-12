@@ -147,25 +147,25 @@ export function Footer({ className }: { className?: string }) {
                                     </h4>
                                     
                                     <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 w-full mb-6">
-                                        <SocialLink href="#" icon={<Github size={18} />} brandColor="hover:text-white hover:bg-gray-800" />
-                                        <SocialLink href="#" icon={
+                                        <SocialLink href="#" label="GitHub" icon={<Github size={18} />} brandColor="hover:text-white hover:bg-gray-800" />
+                                        <SocialLink href="#" label="X (Twitter)" icon={
                                             <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[18px] w-[18px] fill-current">
                                                 <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
                                             </svg>
                                         } brandColor="hover:text-white hover:bg-black" />
-                                        <SocialLink href="https://www.linkedin.com/in/webory-skills-01244b3a9?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app" icon={<Linkedin size={18} />} brandColor="hover:text-white hover:bg-[#0077b5]" />
-                                        <SocialLink href="https://www.instagram.com/weboryskills?igsh=anJ2Zmc0MmdjdmEy&utm_source=qr" icon={<Instagram size={18} />} brandColor="hover:text-white hover:bg-gradient-to-tr hover:from-[#f9ce34] hover:via-[#ee2a7b] hover:to-[#6228d7]" />
-                                        <SocialLink href="https://www.youtube.com/@CodeWithWebory" icon={<Youtube size={18} />} brandColor="hover:text-white hover:bg-[#ff0000]" />
+                                        <SocialLink href="https://www.linkedin.com/in/webory-skills-01244b3a9?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app" label="LinkedIn" icon={<Linkedin size={18} />} brandColor="hover:text-white hover:bg-[#0077b5]" />
+                                        <SocialLink href="https://www.instagram.com/weboryskills?igsh=anJ2Zmc0MmdjdmEy&utm_source=qr" label="Instagram" icon={<Instagram size={18} />} brandColor="hover:text-white hover:bg-gradient-to-tr hover:from-[#f9ce34] hover:via-[#ee2a7b] hover:to-[#6228d7]" />
+                                        <SocialLink href="https://www.youtube.com/@CodeWithWebory" label="YouTube" icon={<Youtube size={18} />} brandColor="hover:text-white hover:bg-[#ff0000]" />
                                     </div>
 
-                                    <div className="mt-4 pt-3 border-t border-white/5 space-y-1.5 text-[11px] text-gray-400">
+                                    <div className="mt-4 pt-3 border-t border-white/5 space-y-2 text-[11px] text-gray-400">
                                         <p className="flex items-center gap-1.5 truncate">
                                             <span className="text-gray-500">Desk:</span>
-                                            <a href="mailto:info@weboryskills.in" className="text-gray-300 hover:text-blue-400 font-mono transition-colors">info@weboryskills.in</a>
+                                            <a href="mailto:info@weboryskills.in" className="inline-flex items-center min-h-[24px] py-1 text-gray-300 hover:text-blue-400 font-mono transition-colors">info@weboryskills.in</a>
                                         </p>
                                         <p className="flex items-center gap-1.5 truncate">
                                             <span className="text-gray-500">Help:</span>
-                                            <a href="mailto:support@weboryskills.in" className="text-gray-300 hover:text-blue-400 font-mono transition-colors">support@weboryskills.in</a>
+                                            <a href="mailto:support@weboryskills.in" className="inline-flex items-center min-h-[24px] py-1 text-gray-300 hover:text-blue-400 font-mono transition-colors">support@weboryskills.in</a>
                                         </p>
                                     </div>
                                 </div>
@@ -207,7 +207,7 @@ export function Footer({ className }: { className?: string }) {
                                             </span>
                                             <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                                                 <Sparkles className="w-2.5 h-2.5 text-amber-300" />
-                                                Class 5 – 12
+                                                Cl<sup>th</sup> – 12<sup>th</sup> – 12
                                             </span>
                                         </div>
                                         <p className="text-xs text-gray-400">
@@ -267,10 +267,11 @@ export function Footer({ className }: { className?: string }) {
     );
 }
 
-function SocialLink({ href, icon, brandColor }: { href: string; icon: React.ReactNode; brandColor: string }) {
+function SocialLink({ href, icon, brandColor, label }: { href: string; icon: React.ReactNode; brandColor: string; label: string }) {
     return (
         <Link 
             href={href} 
+            aria-label={label}
             className={`flex-shrink-0 w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-center text-gray-400 transition-all duration-300 hover:scale-105 active:scale-95 ${brandColor} group/icon overflow-hidden relative shadow-lg shadow-black/20`}
         >
             <div className="absolute inset-0 bg-white/10 opacity-0 group-hover/icon:opacity-20 blur-xl transition-opacity duration-300"></div>
