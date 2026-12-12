@@ -4,136 +4,179 @@ import Course from "@/models/Course";
 import Internship from "@/models/Internship";
 import { getMergedPublishedBlogs } from "@/lib/blog-queries";
 
+export const dynamic = "force-dynamic";
+
+const BASE_URL = "https://www.weboryskills.in";
+
+function safeDate(value: unknown, fallback: Date): Date {
+  if (!value) return fallback;
+  const parsed = value instanceof Date ? value : new Date(String(value));
+  return Number.isNaN(parsed.getTime()) ? fallback : parsed;
+}
+
+function buildDynamicUrl(prefix: string, slugOrId: unknown): string | null {
+  if (!slugOrId) return null;
+  const raw = String(slugOrId).trim();
+  if (!raw) return null;
+  // Encode spaces and reserved XML/URI characters so every <loc> passes Google Search Console validation
+  return `${BASE_URL}${prefix}/${encodeURIComponent(raw)}`;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = "https://www.weboryskills.in"; // Using your production domain
+  const now = new Date();
 
-  // Connect to database
-  await dbConnect();
+  let courses: any[] = [];
+  let internships: any[] = [];
+  let blogs: any[] = [];
 
-  // Fetch all courses, internships, and blogs
-  const courses = await Course.find({}).select("_id title slug updatedAt").lean();
+  try {
+    await dbConnect();
+    [courses, internships, blogs] = await Promise.all([
+      Course.find({ isAvailable: { $ne: false } })
+        .select("_id title slug updatedAt")
+        .lean(),
+      Internship.find({ isActive: { $ne: false } })
+        .select("_id title slug updatedAt")
+        .lean(),
+      getMergedPublishedBlogs(),
+    ]);
+  } catch (err) {
+    console.error("Sitemap dynamic fetch error:", err);
+  }
 
-  const internships = await Internship.find({ isActive: { $ne: false } })
-    .select("_id title slug updatedAt")
-    .lean();
+  const courseUrls: MetadataRoute.Sitemap = courses
+    .map((course) => {
+      const url = buildDynamicUrl("/courses", course.slug || course._id);
+      if (!url) return null;
+      return {
+        url,
+        lastModified: safeDate(course.updatedAt, now),
+        changeFrequency: "weekly" as const,
+        priority: 0.8,
+      };
+    })
+    .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
 
-  const blogs = await getMergedPublishedBlogs();
+  const internshipUrls: MetadataRoute.Sitemap = internships
+    .map((internship) => {
+      const url = buildDynamicUrl("/internships", internship.slug || internship._id);
+      if (!url) return null;
+      return {
+        url,
+        lastModified: safeDate(internship.updatedAt, now),
+        changeFrequency: "weekly" as const,
+        priority: 0.8,
+      };
+    })
+    .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
 
-  const courseUrls = courses.map((course) => ({
-    url: `${baseUrl}/courses/${course.slug || course._id}`,
-    lastModified: course.updatedAt || new Date(),
-    changeFrequency: "weekly" as const,
-    priority: 0.8,
-  }));
+  const blogUrls: MetadataRoute.Sitemap = blogs
+    .map((post) => {
+      const url = buildDynamicUrl("/blog", post.slug);
+      if (!url) return null;
+      return {
+        url,
+        lastModified: safeDate(post.publishedAt, now),
+        changeFrequency: "monthly" as const,
+        priority: 0.75,
+      };
+    })
+    .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
 
-  const internshipUrls = internships.map((internship) => ({
-    url: `${baseUrl}/internships/${internship.slug || internship._id}`,
-    lastModified: internship.updatedAt || new Date(),
-    changeFrequency: "weekly" as const,
-    priority: 0.8,
-  }));
-
-  const blogUrls = blogs.map((post) => ({
-    url: `${baseUrl}/blog/${post.slug}`,
-    lastModified: new Date(post.publishedAt),
-    changeFrequency: "monthly" as const,
-    priority: 0.75,
-  }));
-
-  return [
+  const entries: MetadataRoute.Sitemap = [
     {
-      url: baseUrl,
-      lastModified: new Date(),
+      url: BASE_URL,
+      lastModified: now,
       changeFrequency: "daily",
       priority: 1,
     },
     {
-      url: `${baseUrl}/courses`,
-      lastModified: new Date(),
+      url: `${BASE_URL}/courses`,
+      lastModified: now,
       changeFrequency: "daily",
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/internships`,
-      lastModified: new Date(),
+      url: `${BASE_URL}/internships`,
+      lastModified: now,
       changeFrequency: "daily",
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/mentorship`,
-      lastModified: new Date(),
+      url: `${BASE_URL}/mentorship`,
+      lastModified: now,
       changeFrequency: "weekly",
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/blog`,
-      lastModified: new Date(),
+      url: `${BASE_URL}/blog`,
+      lastModified: now,
       changeFrequency: "daily",
       priority: 0.85,
     },
     {
-      url: `${baseUrl}/about`,
-      lastModified: new Date(),
+      url: `${BASE_URL}/about`,
+      lastModified: now,
       changeFrequency: "monthly",
       priority: 0.5,
     },
     {
-      url: `${baseUrl}/contact`,
-      lastModified: new Date(),
+      url: `${BASE_URL}/contact`,
+      lastModified: now,
       changeFrequency: "monthly",
       priority: 0.5,
     },
     {
-      url: `${baseUrl}/nextgen-school-technology`,
-      lastModified: new Date(),
+      url: `${BASE_URL}/nextgen-school-technology`,
+      lastModified: now,
       changeFrequency: "weekly",
       priority: 0.95,
     },
     {
-      url: `${baseUrl}/nextgen-school-technology/student-hub`,
-      lastModified: new Date(),
+      url: `${BASE_URL}/nextgen-school-technology/student-hub`,
+      lastModified: now,
       changeFrequency: "weekly",
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/nextgen-school-technology/program`,
-      lastModified: new Date(),
+      url: `${BASE_URL}/nextgen-school-technology/program`,
+      lastModified: now,
       changeFrequency: "weekly",
       priority: 0.85,
     },
     {
-      url: `${baseUrl}/nextgen-school-technology/for-school`,
-      lastModified: new Date(),
+      url: `${BASE_URL}/nextgen-school-technology/for-school`,
+      lastModified: now,
       changeFrequency: "weekly",
       priority: 0.85,
     },
     {
-      url: `${baseUrl}/nextgen-school-technology/benefits`,
-      lastModified: new Date(),
+      url: `${BASE_URL}/nextgen-school-technology/benefits`,
+      lastModified: now,
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/nextgen-school-technology/about`,
-      lastModified: new Date(),
+      url: `${BASE_URL}/nextgen-school-technology/about`,
+      lastModified: now,
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/nextgen-school-technology/faq`,
-      lastModified: new Date(),
+      url: `${BASE_URL}/nextgen-school-technology/faq`,
+      lastModified: now,
       changeFrequency: "monthly",
       priority: 0.75,
     },
     {
-      url: `${baseUrl}/nextgen-school-technology/privacy`,
-      lastModified: new Date(),
+      url: `${BASE_URL}/nextgen-school-technology/privacy`,
+      lastModified: now,
       changeFrequency: "yearly",
       priority: 0.4,
     },
     {
-      url: `${baseUrl}/nextgen-school-technology/terms`,
-      lastModified: new Date(),
+      url: `${BASE_URL}/nextgen-school-technology/terms`,
+      lastModified: now,
       changeFrequency: "yearly",
       priority: 0.4,
     },
@@ -141,4 +184,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...internshipUrls,
     ...blogUrls,
   ];
+
+  // Deduplicate URLs so Google Search Console never flags duplicate <loc> entries
+  const seen = new Set<string>();
+  return entries.filter((item) => {
+    if (seen.has(item.url)) return false;
+    seen.add(item.url);
+    return true;
+  });
 }
