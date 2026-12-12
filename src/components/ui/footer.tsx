@@ -207,7 +207,9 @@ export function Footer({ className }: { className?: string }) {
                                             </span>
                                             <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                                                 <Sparkles className="w-2.5 h-2.5 text-amber-300" />
-                                           classes 5th to 12th     
+                                                <span>
+                                                    Classes 5<sup>th</sup> – 12<sup>th</sup>
+                                                </span>
                                             </span>
                                         </div>
                                         <p className="text-xs text-gray-400">
