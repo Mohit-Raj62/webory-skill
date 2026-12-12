@@ -6,6 +6,7 @@ import Image from "next/image";
 import { MessageCircle, X, Send, Loader2, Minimize2, Bot, Terminal } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import ReactMarkdown from "react-markdown";
+import Strands from "./Strands";
 
 interface Message {
   role: "user" | "assistant";
@@ -40,6 +41,8 @@ export default function SupportChatbot() {
   const pathname = usePathname();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const dragConstraintsRef = useRef<HTMLDivElement>(null);
+  const isDraggingRef = useRef(false);
 
   const shouldShow = !HIDDEN_PATHS.some((hiddenPath) =>
     pathname?.startsWith(hiddenPath)
@@ -156,55 +159,62 @@ export default function SupportChatbot() {
 
   return (
     <>
-      {/* Floating Chat Button */}
+      {/* Viewport Drag Constraints */}
+      <div
+        ref={dragConstraintsRef}
+        className="fixed inset-4 pointer-events-none z-[998] print:hidden"
+      />
+
+      {/* Floating Draggable Chat Orb */}
       <AnimatePresence>
         {!isOpen && !isMobileMenuOpen && (
           <motion.div
+            drag
+            dragConstraints={dragConstraintsRef}
+            dragElastic={0.05}
+            dragMomentum={false}
+            onDragStart={() => {
+              isDraggingRef.current = true;
+            }}
+            onDragEnd={() => {
+              setTimeout(() => {
+                isDraggingRef.current = false;
+              }, 100);
+            }}
             initial={{ scale: 0, opacity: 0, y: 15 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
+            animate={{ scale: 1, opacity: 0.88, y: 0 }}
+            whileHover={{ opacity: 1, scale: 1.05 }}
+            whileDrag={{ opacity: 1, scale: 1.08 }}
             exit={{ scale: 0, opacity: 0, y: 15 }}
             transition={{ type: "spring", stiffness: 350, damping: 25 }}
-            className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] right-4 md:bottom-6 md:right-6 z-[999] flex items-center print:hidden group select-none"
+            className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] right-4 md:bottom-6 md:right-6 z-[999] flex items-center print:hidden group select-none cursor-grab active:cursor-grabbing"
           >
-            {/* Desktop Clean Pill */}
-            <motion.div
-              initial={{ opacity: 0, x: 10 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.2 }}
-              onClick={() => setIsOpen(true)}
-              className="hidden md:flex items-center gap-2 mr-3 px-3.5 py-1.5 rounded-full bg-slate-900/90 hover:bg-slate-800 text-slate-200 text-xs font-medium border border-slate-700/80 shadow-md backdrop-blur-md cursor-pointer transition-colors duration-200"
-            >
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              <span>Chat with Nexus</span>
-            </motion.div>
-
-            {/* Clean Professional Action Button */}
+            {/* Transparent Draggable Strands Orb */}
             <motion.button
-              whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              onClick={() => setIsOpen(true)}
-              className="relative flex h-13 w-13 md:h-14 md:w-14 items-center justify-center rounded-full bg-slate-900 hover:bg-slate-800 text-white border border-slate-700/80 shadow-lg shadow-black/25 hover:shadow-xl transition-all duration-200 cursor-pointer"
-              aria-label="Open support chat"
+              onClick={() => {
+                if (!isDraggingRef.current) {
+                  setIsOpen(true);
+                }
+              }}
+              className="relative flex h-14 w-14 md:h-16 md:w-16 items-center justify-center rounded-full bg-slate-950/40 backdrop-blur-md border border-white/15 shadow-lg shadow-black/25 hover:shadow-xl transition-shadow duration-200 overflow-hidden"
+              aria-label="Open support chat (drag to move)"
+              title="Drag to move · Click to chat"
             >
-              {/* Clean Minimalist Chat Bubble Icon */}
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-6 h-6 text-white transition-transform duration-200 group-hover:scale-105"
-              >
-                <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" fill="currentColor" fillOpacity="0.15" />
-                <circle cx="8" cy="12" r="1" fill="currentColor" stroke="none" />
-                <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" />
-                <circle cx="16" cy="12" r="1" fill="currentColor" stroke="none" />
-              </svg>
+              <div className="w-full h-full pointer-events-none">
+                <Strands
+                  glass
+                  glassSize={1.1}
+                  energy={0.7}
+                  opacity={0.9}
+                  interactive={false}
+                  intro={false}
+                />
+              </div>
 
               {/* Status Indicator */}
-              <span className="absolute top-0 right-0 flex h-3 w-3">
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 border-2 border-slate-900" />
+              <span className="absolute top-0.5 right-0.5 flex h-3 w-3">
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 border-2 border-slate-950/80" />
               </span>
             </motion.button>
           </motion.div>
@@ -219,19 +229,19 @@ export default function SupportChatbot() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 100, scale: 0.8 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="fixed z-[999] flex flex-col overflow-hidden bg-white dark:bg-gray-900 shadow-2xl border border-gray-200 dark:border-gray-800 bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] left-4 right-4 h-[65vh] max-h-[500px] md:max-h-[80vh] rounded-2xl md:left-auto md:right-6 md:bottom-6 md:w-[380px] md:h-[600px] print:hidden"
+            className="fixed z-[999] flex flex-col overflow-hidden bg-zinc-950 shadow-2xl shadow-black/50 border border-zinc-800 bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] left-4 right-4 h-[65vh] max-h-[520px] md:max-h-[80vh] rounded-2xl md:left-auto md:right-6 md:bottom-6 md:w-[390px] md:h-[600px] print:hidden"
           >
             {/* Header - Professional Neutral Dark */}
             <div className="flex items-center justify-between p-4 bg-slate-900 text-white border-b border-slate-800 shadow-sm">
               <div className="flex items-center gap-3">
-                <div className="relative h-10 w-10 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center overflow-hidden p-0.5 shrink-0">
-                  <Image
-                    src="/webory-logo.png"
-                    alt="Webory Logo"
-                    width={40}
-                    height={40}
-                    className="h-full w-full object-contain rounded-full"
-                    priority
+                <div className="relative h-10 w-10 rounded-full bg-slate-950 border border-slate-700 flex items-center justify-center overflow-hidden shrink-0">
+                  <Strands
+                    glass
+                    glassSize={1.15}
+                    energy={isLoading ? 0.9 : 0.6}
+                    listening={isLoading}
+                    interactive={false}
+                    intro={false}
                   />
                 </div>
                 <div>
@@ -252,46 +262,47 @@ export default function SupportChatbot() {
             </div>
 
             {/* Messages Area */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50 dark:bg-gray-800">
+            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#09090b]">
               {messages.length === 0 && (
-                <div className="text-center text-gray-500 dark:text-gray-400 mt-6">
-                  <div className="relative h-14 w-14 mx-auto mb-3 rounded-full overflow-hidden ring-4 ring-blue-500/20 shadow-lg bg-gray-900/80 p-1">
-                    <Image
-                      src="/webory-logo.png"
-                      alt="Webory Nexus"
-                      width={56}
-                      height={56}
-                      className="h-full w-full object-contain"
+                <div className="text-center mt-4 px-2">
+                  <div className="relative h-20 w-20 mx-auto mb-3 rounded-full overflow-hidden border border-zinc-800 bg-zinc-950 shadow-lg">
+                    <Strands
+                      glass
+                      glassSize={1.15}
+                      energy={0.7}
+                      interactive
+                      clickPulse
+                      intro={false}
                     />
                   </div>
-                  <h4 className="font-semibold text-gray-800 dark:text-gray-100 text-base">
-                    Webory Nexus AI Support
+                  <h4 className="font-semibold text-white text-base">
+                    Webory Nexus
                   </h4>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                    Hi! How can I help you today? 😊
+                  <p className="text-xs text-zinc-400 mt-1">
+                    Ask anything about courses, certificates, or AI Practice.
                   </p>
-                  <div className="mt-4 space-y-2">
+                  <div className="mt-5 space-y-2">
                     <button
                       onClick={() =>
                         setInputMessage("What courses do you offer?")
                       }
-                      className="block w-full text-left px-4 py-2 bg-white dark:bg-gray-700 rounded-lg text-sm hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
+                      className="block w-full text-left px-4 py-2.5 bg-zinc-900/80 border border-zinc-800 rounded-xl text-xs font-medium text-zinc-300 hover:bg-zinc-900 hover:border-zinc-700 hover:text-white transition-colors"
                     >
-                      📚 What courses do you offer?
+                      What courses do you offer?
                     </button>
                     <button
                       onClick={() =>
                         setInputMessage("How do I get a certificate?")
                       }
-                      className="block w-full text-left px-4 py-2 bg-white dark:bg-gray-700 rounded-lg text-sm hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
+                      className="block w-full text-left px-4 py-2.5 bg-zinc-900/80 border border-zinc-800 rounded-xl text-xs font-medium text-zinc-300 hover:bg-zinc-900 hover:border-zinc-700 hover:text-white transition-colors"
                     >
-                      🎓 How do I get a certificate?
+                      How do I get a certificate?
                     </button>
                     <button
                       onClick={() => setInputMessage("Tell me about AI Practice")}
-                      className="block w-full text-left px-4 py-2 bg-white dark:bg-gray-700 rounded-lg text-sm hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
+                      className="block w-full text-left px-4 py-2.5 bg-zinc-900/80 border border-zinc-800 rounded-xl text-xs font-medium text-zinc-300 hover:bg-zinc-900 hover:border-zinc-700 hover:text-white transition-colors"
                     >
-                      🤖 Tell me about AI Practice
+                      Tell me about AI Practice
                     </button>
                   </div>
                 </div>
@@ -314,10 +325,10 @@ export default function SupportChatbot() {
                     </div>
                   )}
                   <div
-                    className={`max-w-[80%] rounded-2xl px-4 py-3 shadow-sm ${
+                    className={`max-w-[82%] rounded-2xl px-4 py-3 ${
                       msg.role === "user"
                         ? "bg-blue-600 text-white"
-                        : "bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 border border-gray-100 dark:border-gray-600"
+                        : "bg-zinc-900 text-zinc-100 border border-zinc-800"
                     }`}
                   >
                     {msg.role === "assistant" ? (
@@ -326,7 +337,7 @@ export default function SupportChatbot() {
                       <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
                     )}
                     <p
-                      className={`text-xs mt-1 ${msg.role === "user" ? "text-white/70" : "text-gray-500 dark:text-gray-400"}`}
+                      className={`text-xs mt-1.5 ${msg.role === "user" ? "text-white/75" : "text-zinc-400"}`}
                     >
                       {new Date(msg.timestamp).toLocaleTimeString([], {
                         hour: "2-digit",
@@ -363,29 +374,29 @@ export default function SupportChatbot() {
             </div>
 
             {/* Input Area */}
-            <div className="p-4 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700">
+            <div className="p-3.5 bg-zinc-950 border-t border-zinc-800">
               <div className="flex items-end gap-2">
                 <textarea
                   ref={inputRef}
                   value={inputMessage}
                   onChange={(e) => setInputMessage(e.target.value)}
                   onKeyPress={handleKeyPress}
-                  placeholder="Type your message..."
+                  placeholder="Ask anything..."
                   rows={1}
-                  className="flex-1 resize-none rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 px-4 py-2 text-sm text-gray-900 dark:text-gray-100 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="flex-1 resize-none rounded-xl border border-zinc-800 bg-zinc-900 px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-blue-500/60"
                   disabled={isLoading}
                 />
                 <button
                   onClick={sendMessage}
                   disabled={!inputMessage.trim() || isLoading}
-                  className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white hover:bg-blue-700 hover:shadow-md hover:scale-105 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white hover:bg-blue-500 transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
                   aria-label="Send message"
                 >
                   <Send className="h-4 w-4" />
                 </button>
               </div>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                Press Enter to send, Shift+Enter for new line
+              <p className="text-[11px] text-zinc-500 mt-2">
+                Enter to send · Shift+Enter for new line
               </p>
             </div>
           </motion.div>
@@ -407,7 +418,7 @@ function AssistantMessage({ content }: { content: string }) {
 
   return (
     <div className="space-y-2">
-      <div className="text-sm prose prose-sm dark:prose-invert max-w-none">
+      <div className="text-sm prose prose-sm prose-invert text-zinc-100 max-w-none prose-p:text-zinc-100 prose-li:text-zinc-100 prose-strong:text-white prose-headings:text-white">
         <ReactMarkdown>{data.message}</ReactMarkdown>
       </div>
 

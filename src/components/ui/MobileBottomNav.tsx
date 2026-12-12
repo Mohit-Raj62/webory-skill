@@ -11,7 +11,6 @@ import {
   LayoutGrid,
   Code2,
   Bot,
-  Info,
   BookOpen,
   Star,
   School,
@@ -129,16 +128,17 @@ export function MobileBottomNav() {
           isActive: pathname === "/nextgen-school-technology",
         },
         {
-          href: "/nextgen-school-technology/about",
-          label: "About",
-          icon: Info,
-          isActive: Boolean(pathname?.startsWith("/nextgen-school-technology/about")),
-        },
-        {
           href: "/nextgen-school-technology/program",
           label: "Program",
           icon: BookOpen,
           isActive: Boolean(pathname?.startsWith("/nextgen-school-technology/program")),
+        },
+        {
+          href: "/nextgen-school-technology/student-hub",
+          label: "Hub",
+          icon: Code2,
+          dot: true,
+          isActive: Boolean(pathname?.startsWith("/nextgen-school-technology/student-hub")),
         },
         {
           href: "/nextgen-school-technology/benefits",

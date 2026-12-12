@@ -129,6 +129,7 @@ export function NextGenGeniusPage() {
     { href: "/nextgen-school-technology/about", label: "About" },
     { href: "/nextgen-school-technology/program", label: "Program" },
     { href: "/nextgen-school-technology/benefits", label: "Benefits" },
+    { href: "/nextgen-school-technology/student-hub", label: "Student Hub" },
     { href: "/nextgen-school-technology/for-school", label: "For School" },
   ];
 
@@ -697,6 +698,53 @@ export function NextGenGeniusPage() {
             </div>
 
             <JuniorCodeLab />
+
+            {/* Student Practice Hub Quick Launch Grid */}
+            <div className="mt-8 rounded-3xl bg-[#F3F6F4] dark:bg-[#0D1E18] border border-[#DCE5E0] dark:border-[#1E3B31] p-5 sm:p-7 space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#059669] dark:text-[#6EE7B7]">
+                    All-in-One Student Toolkit
+                  </span>
+                  <h3 className="text-lg sm:text-2xl font-black text-[#253B35] dark:text-white">
+                    Practicals, Projects, Quizzes &amp; Notes
+                  </h3>
+                </div>
+                <Link
+                  href="/nextgen-school-technology/student-hub"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#145C43] hover:bg-[#0F4633] text-white text-xs sm:text-sm font-bold shrink-0 transition-colors w-fit"
+                >
+                  Open Student Hub <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                {[
+                  { tab: "practicals", title: "Board Practicals", sub: "CBSE & ICSE Labs", badge: "Run Live" },
+                  { tab: "projects", title: "Starter Projects", sub: "Editable Apps", badge: "6 Kits" },
+                  { tab: "quizzes", title: "5-Min Quizzes", sub: "Earn XP & Streak", badge: "+25 XP" },
+                  { tab: "ai", title: "AI Study Buddy", sub: "Hint-First Tutor", badge: "Safe AI" },
+                  { tab: "cheatsheets", title: "Cheat Sheets", sub: "2-Min Revision", badge: "Printable" },
+                  { tab: "showcase", title: "Student Builds", sub: "Peer Creations", badge: "Inspire" },
+                ].map((tool) => (
+                  <Link
+                    key={tool.tab}
+                    href={`/nextgen-school-technology/student-hub?tab=${tool.tab}`}
+                    className="group rounded-2xl bg-[#FFFFFF] dark:bg-[#081410] border border-[#DCE5E0] dark:border-[#1E3B31] hover:border-[#145C43] p-4 space-y-1.5 transition-all hover:-translate-y-0.5"
+                  >
+                    <span className="inline-block px-2 py-0.5 rounded-full bg-[#D1FAE5] dark:bg-[#064E3B] text-[#065F46] dark:text-[#6EE7B7] text-[9px] font-extrabold">
+                      {tool.badge}
+                    </span>
+                    <div className="text-xs sm:text-sm font-extrabold text-[#253B35] dark:text-white group-hover:text-[#145C43] dark:group-hover:text-[#6EE7B7]">
+                      {tool.title}
+                    </div>
+                    <div className="text-[11px] text-[#4E635D] dark:text-[#A9C2B8]">
+                      {tool.sub}
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
           </section>
 
           {/* 7B. INTERACTIVE 3D STUDENT TECH PASS */}

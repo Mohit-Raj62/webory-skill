@@ -699,6 +699,7 @@ export function ProgramNgpPage() {
     { href: "/nextgen-school-technology/about", label: "About" },
     { href: "/nextgen-school-technology/program", label: "Program", active: true },
     { href: "/nextgen-school-technology/benefits", label: "Benefits" },
+    { href: "/nextgen-school-technology/student-hub", label: "Student Hub" },
     { href: "/nextgen-school-technology/for-school", label: "For School" },
   ];
 

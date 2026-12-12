@@ -275,8 +275,18 @@ export function NgpFooter({ variant = "forest" }: NgpFooterProps) {
                     </Link>
                   </li>
                   <li>
-                    <Link href="/nextgen-school-technology#try-lab" className={`${hoverText} transition-colors`}>
-                      Live Coding Lab
+                    <Link href="/nextgen-school-technology/student-hub" className={`${hoverText} transition-colors`}>
+                      Student Practice Hub
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/nextgen-school-technology/student-hub?tab=practicals" className={`${hoverText} transition-colors`}>
+                      Board Practicals
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/nextgen-school-technology/student-hub?tab=cheatsheets" className={`${hoverText} transition-colors`}>
+                      Revision Cheat Sheets
                     </Link>
                   </li>
                 </ul>
