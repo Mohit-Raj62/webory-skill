@@ -205,10 +205,10 @@ export function Footer({ className }: { className?: string }) {
                                             <span className="text-sm sm:text-base font-black tracking-tight bg-gradient-to-r from-white via-emerald-200 to-teal-300 bg-clip-text text-transparent">
                                                 NEXT GEN SCHOOL TECHNOLOGY
                                             </span>
-                                            <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                                                <Sparkles className="w-2.5 h-2.5 text-amber-300" />
+                                            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wide px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 shadow-[0_0_12px_rgba(16,185,129,0.15)] backdrop-blur-sm">
+                                                <Sparkles className="w-3 h-3 text-amber-300 shrink-0" />
                                                 <span>
-                                                    Classes 5<sup>th</sup> – 12<sup>th</sup>
+                                                    Classes 5<sup className="text-[8px] font-semibold">th</sup> – 12<sup className="text-[8px] font-semibold">th</sup>
                                                 </span>
                                             </span>
                                         </div>
