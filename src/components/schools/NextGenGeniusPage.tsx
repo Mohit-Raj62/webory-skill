@@ -2,17 +2,26 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useAuth } from "@/components/auth/session-provider";
 import { NgpLogo } from "@/components/schools/NgpLogo";
 import { NgpFooter } from "@/components/schools/NgpFooter";
 import { JuniorCodeLab } from "@/components/schools/JuniorCodeLab";
 import { GradeExplorer } from "@/components/schools/GradeExplorer";
 import { SchoolPartnerForm } from "@/components/schools/SchoolPartnerForm";
-import DitherVeil from "./DitherVeil";
 import ScrollExpand from "./ScrollExpand";
-import Lanyard from "./Lanyard";
 import BorderGlow from "./BorderGlow";
 import FlowingMenu from "./FlowingMenu";
+
+const DitherVeil = dynamic(() => import("./DitherVeil"), {
+  ssr: false,
+  loading: () => <div className="w-full h-full bg-[#F4F8F6] dark:bg-[#0D1E18]" />,
+});
+
+const Lanyard = dynamic(() => import("./Lanyard"), {
+  ssr: false,
+  loading: () => <div className="w-full h-full bg-[#F4F8F6] dark:bg-[#0D1E18]" />,
+});
 import {
   Sun,
   Moon,

@@ -3,10 +3,25 @@ import { ProgramNgpPage } from "@/components/schools/ProgramNgpPage";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "Program & Curriculum | NEXT GEN SCHOOL TECHNOLOGY",
+    absolute: "Program & Curriculum (Class 5–12) | NEXT GEN SCHOOL TECHNOLOGY",
   },
   description:
-    "Explore grade-wise coding, Python, Web Development, and AI modules for Classes 5–12 inside Next Gen School Technology by Webory Skills.",
+    "Explore grade-wise coding, Python, HTML/Web Development, and AI modules for Classes 5–12 aligned with CBSE, ICSE, and NEP 2020 inside Next Gen School Technology.",
+  keywords: [
+    "Class 5 to 12 coding curriculum",
+    "CBSE Python curriculum school",
+    "NEP 2020 computer syllabus India",
+    "school AI curriculum Class 8 9 10 11 12",
+  ],
+  alternates: {
+    canonical: "/nextgen-school-technology/program",
+  },
+  openGraph: {
+    url: "https://www.weboryskills.in/nextgen-school-technology/program",
+    title: "Program & Curriculum (Class 5–12) | NEXT GEN SCHOOL TECHNOLOGY",
+    description:
+      "Structured Class 5–12 Coding, Python, Web, and AI Literacy curriculum for Indian schools.",
+  },
 };
 
 export default function NextGenSchoolTechProgramPage() {
