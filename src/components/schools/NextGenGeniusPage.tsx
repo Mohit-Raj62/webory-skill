@@ -137,11 +137,11 @@ export function NextGenGeniusPage() {
 
   const navItems = [
     { href: "#home", label: "Home" },
-    { href: "/nextgen-school-technology/about", label: "About" },
-    { href: "/nextgen-school-technology/program", label: "Program" },
-    { href: "/nextgen-school-technology/benefits", label: "Benefits" },
-    { href: "/nextgen-school-technology/student-hub", label: "Student Hub" },
-    { href: "/nextgen-school-technology/for-school", label: "For School" },
+    { href: "/kenza/about", label: "About" },
+    { href: "/kenza/program", label: "Program" },
+    { href: "/kenza/benefits", label: "Benefits" },
+    { href: "/kenza/student-hub", label: "Student Hub" },
+    { href: "/kenza/for-school", label: "For School" },
   ];
 
   return (
@@ -150,7 +150,7 @@ export function NextGenGeniusPage() {
         {/* Standalone Header */}
         <header className="sticky top-0 z-40 bg-[#FFFFFF]/95 dark:bg-[#081410]/95 backdrop-blur-md border-b border-[#E3ECE7] dark:border-[#1B332A]">
           <div className="container mx-auto px-4 sm:px-6 h-16 md:h-[74px] flex items-center justify-between gap-3">
-            <Link href="/nextgen-school-technology" className="min-w-0">
+            <Link href="/kenza" className="min-w-0">
               <NgpLogo />
             </Link>
 
@@ -311,7 +311,7 @@ export function NextGenGeniusPage() {
                       <ArrowRight className="w-4 h-4" />
                     </a>
                     <Link
-                      href="/nextgen-school-technology/for-school"
+                      href="/kenza/for-school"
                       className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#FEF3C7] dark:bg-[#78350F]/40 border border-[#F59E0B]/40 text-[#92400E] dark:text-[#FCD34D] hover:bg-[#FDE68A] font-bold text-sm sm:text-base transition-colors"
                     >
                       Partner Your School
@@ -433,7 +433,7 @@ export function NextGenGeniusPage() {
 
                 <div className="pt-1">
                   <Link
-                    href="/nextgen-school-technology/about"
+                    href="/kenza/about"
                     className="inline-flex items-center gap-2 text-sm font-extrabold text-[#145C43] dark:text-[#6EE7B7] hover:underline"
                   >
                     Read Full About (What We Do &amp; Don&apos;t Do)
@@ -644,28 +644,28 @@ export function NextGenGeniusPage() {
               <FlowingMenu
                 items={[
                   {
-                    link: "/nextgen-school-technology/program?grade=5-7",
+                    link: "/kenza/program?grade=5-7",
                     text: "Foundation (5–7)",
                     marquee: "Logic • HTML/CSS • First Python",
                     meta: "Class 5–7",
                     image: "/images/ngp/student-home-coding.jpg",
                   },
                   {
-                    link: "/nextgen-school-technology/program?grade=8-10",
+                    link: "/kenza/program?grade=8-10",
                     text: "Builders (8–10)",
                     marquee: "Python 3 • JavaScript • AI Literacy",
                     meta: "Class 8–10",
                     image: "/images/ngp/computer-lab.jpg",
                   },
                   {
-                    link: "/nextgen-school-technology/program?grade=11-12",
+                    link: "/kenza/program?grade=11-12",
                     text: "Innovators (11–12)",
                     marquee: "Data • SQL • APIs • Applied AI",
                     meta: "Class 11–12",
                     image: "/images/ngp/tech-exhibition.jpg",
                   },
                   {
-                    link: "/nextgen-school-technology/for-school",
+                    link: "/kenza/for-school",
                     text: "Partner Schools",
                     marquee: "7-Day Campus Setup • Teacher Support",
                     meta: "For Schools",
@@ -728,7 +728,7 @@ export function NextGenGeniusPage() {
                   </h3>
                 </div>
                 <Link
-                  href="/nextgen-school-technology/student-hub"
+                  href="/kenza/student-hub"
                   className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#145C43] hover:bg-[#0F4633] text-white text-xs sm:text-sm font-bold shrink-0 transition-colors w-fit"
                 >
                   Open Student Hub <ArrowRight className="w-4 h-4" />
@@ -746,7 +746,7 @@ export function NextGenGeniusPage() {
                 ].map((tool) => (
                   <Link
                     key={tool.tab}
-                    href={`/nextgen-school-technology/student-hub?tab=${tool.tab}`}
+                    href={`/kenza/student-hub?tab=${tool.tab}`}
                     className="group rounded-2xl bg-[#FFFFFF] dark:bg-[#081410] border border-[#DCE5E0] dark:border-[#1E3B31] hover:border-[#145C43] p-4 space-y-1.5 transition-all hover:-translate-y-0.5"
                   >
                     <span className="inline-block px-2 py-0.5 rounded-full bg-[#D1FAE5] dark:bg-[#064E3B] text-[#065F46] dark:text-[#6EE7B7] text-[9px] font-extrabold">
@@ -795,13 +795,13 @@ export function NextGenGeniusPage() {
                   </ul>
                   <div className="pt-1 flex flex-wrap gap-3">
                     <Link
-                      href="/nextgen-school-technology/signup"
+                      href="/kenza/signup"
                       className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#145C43] hover:bg-[#0F4633] text-white text-sm font-bold transition-colors"
                     >
                       Get Student Pass <ArrowRight className="w-4 h-4" />
                     </Link>
                     <Link
-                      href="/nextgen-school-technology/benefits"
+                      href="/kenza/benefits"
                       className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#FFFFFF] dark:bg-[#081410] border border-[#DCE5E0] dark:border-[#1E3B31] text-[#253B35] dark:text-white hover:border-[#145C43] text-sm font-bold transition-colors"
                     >
                       View Credentials
@@ -894,7 +894,7 @@ export function NextGenGeniusPage() {
                       <ArrowRight className="w-4 h-4" />
                     </a>
                     <Link
-                      href="/nextgen-school-technology/for-school"
+                      href="/kenza/for-school"
                       className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#FFFFFF] dark:bg-[#0D1E18] border border-[#DCE5E0] dark:border-[#1E3B31] text-[#253B35] dark:text-white hover:border-[#145C43] text-sm font-bold transition-colors"
                     >
                       Explore School Partnership

@@ -36,7 +36,8 @@ export function MobileBottomNav() {
   const { user } = useAuth();
 
   const isNgpRoute = Boolean(
-    pathname?.startsWith("/nextgen-school-technology") ||
+    pathname?.startsWith("/kenza") ||
+      pathname?.startsWith("/nextgen-school-technology") ||
       pathname?.startsWith("/schools") ||
       pathname?.startsWith("/nextgen-genius-program")
   );
@@ -122,38 +123,38 @@ export function MobileBottomNav() {
   const tabs: TabItem[] = isNgpRoute
     ? [
         {
-          href: "/nextgen-school-technology",
+          href: "/kenza",
           label: "Home",
           imageSrc: "/images/ngp/ngp-icon.png",
-          isActive: pathname === "/nextgen-school-technology",
+          isActive: pathname === "/kenza",
         },
         {
-          href: "/nextgen-school-technology/program",
+          href: "/kenza/program",
           label: "Program",
           icon: BookOpen,
-          isActive: Boolean(pathname?.startsWith("/nextgen-school-technology/program")),
+          isActive: Boolean(pathname?.startsWith("/kenza/program")),
         },
         {
-          href: "/nextgen-school-technology/student-hub",
+          href: "/kenza/student-hub",
           label: "Hub",
           icon: Code2,
           dot: true,
-          isActive: Boolean(pathname?.startsWith("/nextgen-school-technology/student-hub")),
+          isActive: Boolean(pathname?.startsWith("/kenza/student-hub")),
         },
         {
-          href: "/nextgen-school-technology/benefits",
+          href: "/kenza/benefits",
           label: "Benefits",
           icon: Star,
-          isActive: Boolean(pathname?.startsWith("/nextgen-school-technology/benefits")),
+          isActive: Boolean(pathname?.startsWith("/kenza/benefits")),
         },
         {
-          href: "/nextgen-school-technology/for-school",
+          href: "/kenza/for-school",
           label: "Schools",
           icon: School,
-          isActive: Boolean(pathname?.startsWith("/nextgen-school-technology/for-school")),
+          isActive: Boolean(pathname?.startsWith("/kenza/for-school")),
         },
         {
-          href: user ? "/dashboard" : "/nextgen-school-technology/login",
+          href: user ? "/dashboard" : "/kenza/login",
           label: user ? "Portal" : "Login",
           icon: User,
           isActive: Boolean(pathname?.includes("/login") || pathname?.includes("/signup")),

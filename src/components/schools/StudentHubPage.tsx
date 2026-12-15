@@ -270,12 +270,12 @@ export function StudentHubPage() {
   ];
 
   const navItems = [
-    { href: "/nextgen-school-technology", label: "Home" },
-    { href: "/nextgen-school-technology/about", label: "About" },
-    { href: "/nextgen-school-technology/program", label: "Program" },
-    { href: "/nextgen-school-technology/benefits", label: "Benefits" },
-    { href: "/nextgen-school-technology/student-hub", label: "Student Hub", active: true },
-    { href: "/nextgen-school-technology/for-school", label: "For School" },
+    { href: "/kenza", label: "Home" },
+    { href: "/kenza/about", label: "About" },
+    { href: "/kenza/program", label: "Program" },
+    { href: "/kenza/benefits", label: "Benefits" },
+    { href: "/kenza/student-hub", label: "Student Hub", active: true },
+    { href: "/kenza/for-school", label: "For School" },
   ];
 
   const showLiveRunner =
@@ -287,7 +287,7 @@ export function StudentHubPage() {
         {/* Standalone Header */}
         <header className="sticky top-0 z-40 bg-[#FFFFFF]/95 dark:bg-[#081410]/95 backdrop-blur-md border-b border-[#E3ECE7] dark:border-[#1B332A]">
           <div className="container mx-auto px-4 sm:px-6 h-16 md:h-[74px] flex items-center justify-between gap-3">
-            <Link href="/nextgen-school-technology" className="min-w-0">
+            <Link href="/kenza" className="min-w-0">
               <NgpLogo />
             </Link>
 
@@ -337,7 +337,7 @@ export function StudentHubPage() {
                 </Link>
               ) : (
                 <Link
-                  href="/nextgen-school-technology/signup"
+                  href="/kenza/signup"
                   className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#145C43] hover:bg-[#0F4633] text-white text-xs sm:text-sm font-bold shadow-sm transition-colors whitespace-nowrap"
                 >
                   Join Free <ArrowRight className="w-3.5 h-3.5" />

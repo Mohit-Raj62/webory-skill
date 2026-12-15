@@ -141,7 +141,7 @@ const JOURNEY_STEPS: JourneyStep[] = [
     title: "QR-Verified Credentials",
     desc: "Complete modules and projects to earn QR-verifiable certificates backed by Webory Skills for schools and parents.",
     ctaLabel: "START YOUR JOURNEY",
-    ctaHref: "/nextgen-school-technology/student-hub",
+    ctaHref: "/kenza/student-hub",
     panelTitle: "VERIFIED STUDENT PASS",
     panelIcon: Award,
     items: [

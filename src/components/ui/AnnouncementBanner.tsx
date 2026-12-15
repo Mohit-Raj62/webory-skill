@@ -42,7 +42,7 @@ export function AnnouncementBanner() {
       .catch(() => {});
   }, []);
 
-  if (!mounted || pathname?.startsWith("/schools") || pathname?.startsWith("/nextgen-genius-program") || pathname?.startsWith("/nextgen-school-technology")) return null;
+  if (!mounted || pathname?.startsWith("/kenza") || pathname?.startsWith("/schools") || pathname?.startsWith("/nextgen-genius-program") || pathname?.startsWith("/nextgen-school-technology")) return null;
 
   // Filter out dismissed
   const visible = announcements.filter((a) => !dismissedIds.includes(a._id));

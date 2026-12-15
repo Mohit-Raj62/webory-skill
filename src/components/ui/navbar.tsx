@@ -425,7 +425,7 @@ export function Navbar() {
                                     </Link>
 
                                     <Link
-                                        href="/nextgen-school-technology"
+                                        href="/kenza"
                                         onClick={() => setIsOpen(false)}
                                         className="flex items-center justify-between p-2.5 rounded-xl bg-gradient-to-r from-emerald-500/20 via-teal-500/15 to-blue-500/15 border border-emerald-500/35 text-white shadow-md active:scale-[0.98] transition-all"
                                     >

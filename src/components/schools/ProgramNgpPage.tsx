@@ -169,7 +169,7 @@ const PROGRAM_DATA: Record<GradeBand, GradeProgramData> = {
         ],
         assessment: "Live Webpage Review + HTML Tag Check",
         project: "My Hobby & Book Showcase Webpage",
-        labLink: "/nextgen-school-technology#try-lab",
+        labLink: "/kenza#try-lab",
         labName: "HTML Studio",
       },
       {
@@ -338,7 +338,7 @@ const PROGRAM_DATA: Record<GradeBand, GradeProgramData> = {
         ],
         assessment: "Interactive Web App Rubric",
         project: "Physics & Math Formula Calculator App",
-        labLink: "/nextgen-school-technology#try-lab",
+        labLink: "/kenza#try-lab",
         labName: "HTML Studio",
       },
       {
@@ -695,12 +695,12 @@ export function ProgramNgpPage() {
   };
 
   const navItems = [
-    { href: "/nextgen-school-technology#home", label: "Home" },
-    { href: "/nextgen-school-technology/about", label: "About" },
-    { href: "/nextgen-school-technology/program", label: "Program", active: true },
-    { href: "/nextgen-school-technology/benefits", label: "Benefits" },
-    { href: "/nextgen-school-technology/student-hub", label: "Student Hub" },
-    { href: "/nextgen-school-technology/for-school", label: "For School" },
+    { href: "/kenza#home", label: "Home" },
+    { href: "/kenza/about", label: "About" },
+    { href: "/kenza/program", label: "Program", active: true },
+    { href: "/kenza/benefits", label: "Benefits" },
+    { href: "/kenza/student-hub", label: "Student Hub" },
+    { href: "/kenza/for-school", label: "For School" },
   ];
 
   const currentTrack = PROGRAM_DATA[activeGrade];
@@ -711,7 +711,7 @@ export function ProgramNgpPage() {
         {/* Standalone Header */}
         <header className="sticky top-0 z-40 bg-[#FFFFFF]/95 dark:bg-[#0B1120]/95 backdrop-blur-md border-b border-[#E2E8F0] dark:border-[#1E293B]">
           <div className="container mx-auto px-4 sm:px-6 h-16 md:h-[74px] flex items-center justify-between gap-3">
-            <Link href="/nextgen-school-technology" className="min-w-0">
+            <Link href="/kenza" className="min-w-0">
               <NgpLogo />
             </Link>
 
@@ -762,7 +762,7 @@ export function ProgramNgpPage() {
               )}
 
               <Link
-                href="/nextgen-school-technology#join-ngp"
+                href="/kenza#join-ngp"
                 className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs sm:text-sm font-bold shadow-sm transition-colors whitespace-nowrap"
               >
                 Enquire Now
@@ -808,7 +808,7 @@ export function ProgramNgpPage() {
                   </Link>
                 )}
                 <Link
-                  href="/nextgen-school-technology#join-ngp"
+                  href="/kenza#join-ngp"
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex-1 text-center px-3 py-2.5 rounded-xl bg-[#1D4ED8] text-white text-xs font-bold"
                 >
@@ -1407,7 +1407,7 @@ export function ProgramNgpPage() {
                   { icon: Terminal, title: "DevLab Browser IDE", href: "/playground" },
                   { icon: Layers, title: "LogicRoom Visuals", href: "/viz" },
                   { icon: Cpu, title: "AI Study Buddy", href: "/ai-weboryskills" },
-                  { icon: Globe, title: "Live Kenza Sandbox", href: "/nextgen-school-technology#try-lab" },
+                  { icon: Globe, title: "Live Kenza Sandbox", href: "/kenza#try-lab" },
                 ].map((tool) => {
                   const Icon = tool.icon;
                   return (
@@ -1441,13 +1441,13 @@ export function ProgramNgpPage() {
               </div>
               <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
                 <Link
-                  href="/nextgen-school-technology#join-ngp"
+                  href="/kenza#join-ngp"
                   className="px-5 py-3 rounded-xl bg-white text-[#1E3A8A] font-extrabold text-sm hover:bg-[#F1F5F9] transition-colors"
                 >
                   Book School Demo
                 </Link>
                 <Link
-                  href="/nextgen-school-technology/signup"
+                  href="/kenza/signup"
                   className="px-5 py-3 rounded-xl border border-white/30 bg-white/10 hover:bg-white/20 text-white font-bold text-sm transition-colors"
                 >
                   Student Sign Up

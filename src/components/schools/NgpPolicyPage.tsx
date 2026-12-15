@@ -170,12 +170,12 @@ export function NgpPolicyPage({ mode }: { mode: NgpPolicyMode }) {
   };
 
   const navItems = [
-    { href: "/nextgen-school-technology", label: "Home" },
-    { href: "/nextgen-school-technology/about", label: "About" },
-    { href: "/nextgen-school-technology/program", label: "Program" },
-    { href: "/nextgen-school-technology/benefits", label: "Benefits" },
-    { href: "/nextgen-school-technology/student-hub", label: "Student Hub" },
-    { href: "/nextgen-school-technology/for-school", label: "For School" },
+    { href: "/kenza", label: "Home" },
+    { href: "/kenza/about", label: "About" },
+    { href: "/kenza/program", label: "Program" },
+    { href: "/kenza/benefits", label: "Benefits" },
+    { href: "/kenza/student-hub", label: "Student Hub" },
+    { href: "/kenza/for-school", label: "For School" },
   ];
 
   const meta = {
@@ -210,7 +210,7 @@ export function NgpPolicyPage({ mode }: { mode: NgpPolicyMode }) {
       <div className="min-h-screen flex flex-col bg-[#FFFFFF] dark:bg-[#081410] text-[#253B35] dark:text-[#EEF3F0] transition-colors duration-300 relative overflow-x-hidden">
         <header className="sticky top-0 z-40 bg-[#FFFFFF]/95 dark:bg-[#081410]/95 backdrop-blur-md border-b border-[#E3ECE7] dark:border-[#1B332A]">
           <div className="container mx-auto px-4 sm:px-6 h-16 md:h-[74px] flex items-center justify-between gap-3">
-            <Link href="/nextgen-school-technology" className="min-w-0">
+            <Link href="/kenza" className="min-w-0">
               <NgpLogo />
             </Link>
 
@@ -247,7 +247,7 @@ export function NgpPolicyPage({ mode }: { mode: NgpPolicyMode }) {
               </button>
 
               <Link
-                href="/nextgen-school-technology#join-ngp"
+                href="/kenza#join-ngp"
                 className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#145C43] hover:bg-[#0F4633] text-white text-xs sm:text-sm font-bold shadow-sm transition-colors whitespace-nowrap"
               >
                 Enquire Now
@@ -305,9 +305,9 @@ export function NgpPolicyPage({ mode }: { mode: NgpPolicyMode }) {
 
               <div className="flex flex-wrap gap-2 pt-2">
                 {[
-                  { href: "/nextgen-school-technology/faq", label: "School FAQs", key: "faq" },
-                  { href: "/nextgen-school-technology/privacy", label: "Student Privacy", key: "privacy" },
-                  { href: "/nextgen-school-technology/terms", label: "School Terms", key: "terms" },
+                  { href: "/kenza/faq", label: "School FAQs", key: "faq" },
+                  { href: "/kenza/privacy", label: "Student Privacy", key: "privacy" },
+                  { href: "/kenza/terms", label: "School Terms", key: "terms" },
                 ].map((tab) => (
                   <Link
                     key={tab.key}
@@ -405,7 +405,7 @@ export function NgpPolicyPage({ mode }: { mode: NgpPolicyMode }) {
                 </div>
               </div>
               <Link
-                href="/nextgen-school-technology/for-school"
+                href="/kenza/for-school"
                 className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#145C43] hover:bg-[#0F4633] text-white text-xs sm:text-sm font-bold shrink-0 transition-colors"
               >
                 <ShieldCheck className="w-4 h-4" /> For Schools

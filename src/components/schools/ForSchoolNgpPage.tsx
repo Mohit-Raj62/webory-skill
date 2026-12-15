@@ -128,12 +128,12 @@ export function ForSchoolNgpPage() {
   };
 
   const navItems = [
-    { href: "/nextgen-school-technology#home", label: "Home" },
-    { href: "/nextgen-school-technology/about", label: "About" },
-    { href: "/nextgen-school-technology/program", label: "Program" },
-    { href: "/nextgen-school-technology/benefits", label: "Benefits" },
-    { href: "/nextgen-school-technology/student-hub", label: "Student Hub" },
-    { href: "/nextgen-school-technology/for-school", label: "For School", active: true },
+    { href: "/kenza#home", label: "Home" },
+    { href: "/kenza/about", label: "About" },
+    { href: "/kenza/program", label: "Program" },
+    { href: "/kenza/benefits", label: "Benefits" },
+    { href: "/kenza/student-hub", label: "Student Hub" },
+    { href: "/kenza/for-school", label: "For School", active: true },
   ];
 
   const plannerSummary = {
@@ -161,7 +161,7 @@ export function ForSchoolNgpPage() {
         {/* Standalone Header */}
         <header className="sticky top-0 z-40 bg-[#FFFFFF]/95 dark:bg-[#081410]/95 backdrop-blur-md border-b border-[#E3ECE7] dark:border-[#1B332A]">
           <div className="container mx-auto px-4 sm:px-6 h-16 md:h-[74px] flex items-center justify-between gap-3">
-            <Link href="/nextgen-school-technology" className="min-w-0">
+            <Link href="/kenza" className="min-w-0">
               <NgpLogo />
             </Link>
 

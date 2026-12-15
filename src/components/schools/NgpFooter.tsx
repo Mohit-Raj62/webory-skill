@@ -63,7 +63,7 @@ export function NgpFooter({ variant = "forest" }: NgpFooterProps) {
         body: JSON.stringify({
           name: `${leadName.trim()} (${callbackRole})`,
           phone: leadPhone.trim(),
-          pageUrl: `/nextgen-school-technology (Footer Callback - ${callbackRole})`,
+          pageUrl: `/kenza (Footer Callback - ${callbackRole})`,
         }),
       });
       if (!res.ok) throw new Error("Could not submit callback request");
@@ -106,13 +106,13 @@ export function NgpFooter({ variant = "forest" }: NgpFooterProps) {
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Link
-              href="/nextgen-school-technology/for-school#school-enquiry"
+              href="/kenza/for-school#school-enquiry"
               className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#FFFFFF] text-[#145C43] hover:bg-[#ECFDF5] text-xs sm:text-sm font-extrabold shadow-sm transition-colors"
             >
               Book Campus Demo <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
-              href="/nextgen-school-technology/program"
+              href="/kenza/program"
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-bold transition-colors"
             >
               View Curriculum
@@ -125,7 +125,7 @@ export function NgpFooter({ variant = "forest" }: NgpFooterProps) {
           {/* Brand + Initiative + Callback Form */}
           <div className="lg:col-span-4 space-y-4">
             <div className="flex flex-col gap-2.5">
-              <Link href="/nextgen-school-technology" className="inline-block w-fit">
+              <Link href="/kenza" className="inline-block w-fit">
                 <NgpLogo layout="horizontal" />
               </Link>
 
@@ -255,37 +255,37 @@ export function NgpFooter({ variant = "forest" }: NgpFooterProps) {
                 </h4>
                 <ul className="space-y-2.5 text-xs sm:text-sm text-[#4E635D] dark:text-[#A9C2B8]">
                   <li>
-                    <Link href="/nextgen-school-technology" className={`${hoverText} transition-colors`}>
+                    <Link href="/kenza" className={`${hoverText} transition-colors`}>
                       Program Home
                     </Link>
                   </li>
                   <li>
-                    <Link href="/nextgen-school-technology/about" className={`${hoverText} transition-colors`}>
+                    <Link href="/kenza/about" className={`${hoverText} transition-colors`}>
                       About Initiative
                     </Link>
                   </li>
                   <li>
-                    <Link href="/nextgen-school-technology/program" className={`${hoverText} transition-colors`}>
+                    <Link href="/kenza/program" className={`${hoverText} transition-colors`}>
                       Full Curriculum
                     </Link>
                   </li>
                   <li>
-                    <Link href="/nextgen-school-technology/benefits" className={`${hoverText} transition-colors`}>
+                    <Link href="/kenza/benefits" className={`${hoverText} transition-colors`}>
                       Student Benefits
                     </Link>
                   </li>
                   <li>
-                    <Link href="/nextgen-school-technology/student-hub" className={`${hoverText} transition-colors`}>
+                    <Link href="/kenza/student-hub" className={`${hoverText} transition-colors`}>
                       Student Practice Hub
                     </Link>
                   </li>
                   <li>
-                    <Link href="/nextgen-school-technology/student-hub?tab=practicals" className={`${hoverText} transition-colors`}>
+                    <Link href="/kenza/student-hub?tab=practicals" className={`${hoverText} transition-colors`}>
                       Board Practicals
                     </Link>
                   </li>
                   <li>
-                    <Link href="/nextgen-school-technology/student-hub?tab=cheatsheets" className={`${hoverText} transition-colors`}>
+                    <Link href="/kenza/student-hub?tab=cheatsheets" className={`${hoverText} transition-colors`}>
                       Revision Cheat Sheets
                     </Link>
                   </li>
@@ -306,7 +306,7 @@ export function NgpFooter({ variant = "forest" }: NgpFooterProps) {
                 <ul className="space-y-2.5 text-xs sm:text-sm text-[#4E635D] dark:text-[#A9C2B8]">
                   <li>
                     <Link
-                      href="/nextgen-school-technology/program?grade=5-7"
+                      href="/kenza/program?grade=5-7"
                       className={`${hoverText} transition-colors flex items-center justify-between gap-1`}
                     >
                       <span>Class 5–7 Track</span>
@@ -317,7 +317,7 @@ export function NgpFooter({ variant = "forest" }: NgpFooterProps) {
                   </li>
                   <li>
                     <Link
-                      href="/nextgen-school-technology/program?grade=8-10"
+                      href="/kenza/program?grade=8-10"
                       className={`${hoverText} transition-colors`}
                     >
                       Class 8–10 Builders
@@ -325,14 +325,14 @@ export function NgpFooter({ variant = "forest" }: NgpFooterProps) {
                   </li>
                   <li>
                     <Link
-                      href="/nextgen-school-technology/program?grade=11-12"
+                      href="/kenza/program?grade=11-12"
                       className={`${hoverText} transition-colors`}
                     >
                       Class 11–12 Innovators
                     </Link>
                   </li>
                   <li>
-                    <Link href="/nextgen-school-technology#tracks" className={`${hoverText} transition-colors`}>
+                    <Link href="/kenza#tracks" className={`${hoverText} transition-colors`}>
                       Interactive Explorer
                     </Link>
                   </li>
@@ -357,30 +357,30 @@ export function NgpFooter({ variant = "forest" }: NgpFooterProps) {
                 </h4>
                 <ul className="space-y-2.5 text-xs sm:text-sm text-[#4E635D] dark:text-[#A9C2B8]">
                   <li>
-                    <Link href="/nextgen-school-technology/for-school" className={`${hoverText} transition-colors`}>
+                    <Link href="/kenza/for-school" className={`${hoverText} transition-colors`}>
                       Partner Your School
                     </Link>
                   </li>
                   <li>
                     <Link
-                      href="/nextgen-school-technology/for-school#models"
+                      href="/kenza/for-school#models"
                       className={`${hoverText} transition-colors`}
                     >
                       Partnership Models
                     </Link>
                   </li>
                   <li>
-                    <Link href="/nextgen-school-technology/login" className={`${hoverText} transition-colors`}>
+                    <Link href="/kenza/login" className={`${hoverText} transition-colors`}>
                       Student Login
                     </Link>
                   </li>
                   <li>
-                    <Link href="/nextgen-school-technology/signup" className={`${hoverText} transition-colors`}>
+                    <Link href="/kenza/signup" className={`${hoverText} transition-colors`}>
                       Student Sign Up
                     </Link>
                   </li>
                   <li>
-                    <Link href="/nextgen-school-technology/faq" className={`${hoverText} transition-colors`}>
+                    <Link href="/kenza/faq" className={`${hoverText} transition-colors`}>
                       School &amp; Parent FAQs
                     </Link>
                   </li>
@@ -480,10 +480,10 @@ export function NgpFooter({ variant = "forest" }: NgpFooterProps) {
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2 order-1 md:order-2">
             {[
-              { href: "/nextgen-school-technology/faq", label: "School FAQs" },
-              { href: "/nextgen-school-technology/privacy", label: "Student Privacy" },
-              { href: "/nextgen-school-technology/terms", label: "School Terms" },
-              { href: "/nextgen-school-technology/for-school#school-enquiry", label: "Campus Enquiry" },
+              { href: "/kenza/faq", label: "School FAQs" },
+              { href: "/kenza/privacy", label: "Student Privacy" },
+              { href: "/kenza/terms", label: "School Terms" },
+              { href: "/kenza/for-school#school-enquiry", label: "Campus Enquiry" },
             ].map((legal) => (
               <Link
                 key={legal.href}

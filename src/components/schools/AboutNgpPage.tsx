@@ -256,12 +256,12 @@ export function AboutNgpPage() {
   };
 
   const navItems = [
-    { href: "/nextgen-school-technology#home", label: "Home" },
-    { href: "/nextgen-school-technology/about", label: "About", active: true },
-    { href: "/nextgen-school-technology/program", label: "Program" },
-    { href: "/nextgen-school-technology/benefits", label: "Benefits" },
-    { href: "/nextgen-school-technology/student-hub", label: "Student Hub" },
-    { href: "/nextgen-school-technology/for-school", label: "For School" },
+    { href: "/kenza#home", label: "Home" },
+    { href: "/kenza/about", label: "About", active: true },
+    { href: "/kenza/program", label: "Program" },
+    { href: "/kenza/benefits", label: "Benefits" },
+    { href: "/kenza/student-hub", label: "Student Hub" },
+    { href: "/kenza/for-school", label: "For School" },
   ];
 
   return (
@@ -270,7 +270,7 @@ export function AboutNgpPage() {
         {/* Standalone Header */}
         <header className="sticky top-0 z-40 bg-[#FFFFFF]/95 dark:bg-[#081410]/95 backdrop-blur-md border-b border-[#E3ECE7] dark:border-[#1B332A]">
           <div className="container mx-auto px-4 sm:px-6 h-16 md:h-[74px] flex items-center justify-between gap-3">
-            <Link href="/nextgen-school-technology" className="min-w-0">
+            <Link href="/kenza" className="min-w-0">
               <NgpLogo />
             </Link>
 
@@ -321,7 +321,7 @@ export function AboutNgpPage() {
               )}
 
               <Link
-                href="/nextgen-school-technology#join-ngp"
+                href="/kenza#join-ngp"
                 className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#145C43] hover:bg-[#0F4633] text-white text-xs sm:text-sm font-bold shadow-sm transition-colors whitespace-nowrap"
               >
                 Enquire Now
@@ -367,7 +367,7 @@ export function AboutNgpPage() {
                   </Link>
                 )}
                 <Link
-                  href="/nextgen-school-technology#join-ngp"
+                  href="/kenza#join-ngp"
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex-1 text-center px-3 py-2.5 rounded-xl bg-[#145C43] text-white text-xs font-bold"
                 >
@@ -421,13 +421,13 @@ export function AboutNgpPage() {
 
                   <div className="flex flex-wrap gap-3 pt-1">
                     <Link
-                      href="/nextgen-school-technology/program"
+                      href="/kenza/program"
                       className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#145C43] hover:bg-[#0F4633] text-white text-sm font-bold transition-colors"
                     >
                       Explore Curriculum <ArrowRight className="w-4 h-4" />
                     </Link>
                     <Link
-                      href="/nextgen-school-technology/benefits"
+                      href="/kenza/benefits"
                       className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#FFFFFF] dark:bg-[#0D1E18] border border-[#DCE5E0] dark:border-[#1E3B31] text-[#253B35] dark:text-white hover:border-[#145C43] text-sm font-bold transition-colors"
                     >
                       View Benefits

@@ -238,13 +238,13 @@ export function Footer({ className }: { className?: string }) {
 
                                 <div className="flex flex-wrap items-center justify-center gap-2.5 shrink-0">
                                     <Link
-                                        href="/nextgen-school-technology/for-school"
+                                        href="/kenza/for-school"
                                         className="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 text-xs font-bold text-gray-200 hover:text-white transition-colors"
                                     >
                                         For Schools
                                     </Link>
                                     <Link
-                                        href="/nextgen-school-technology"
+                                        href="/kenza"
                                         className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-lg shadow-emerald-500/20 text-xs font-extrabold transition-all"
                                     >
                                         Explore School Tech <ExternalLink className="w-3.5 h-3.5" />

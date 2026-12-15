@@ -44,7 +44,7 @@ export function SchoolAuthShell({ mode, children }: SchoolAuthShellProps) {
         <header className="border-b border-[#DCE5E0] dark:border-[#1B332A] bg-[#FFFFFF]/95 dark:bg-[#081410]/95 backdrop-blur-md">
           <div className="container mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
             <Link
-              href="/nextgen-school-technology"
+              href="/kenza"
               className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#253B35] dark:text-[#E2ECE7] hover:text-[#145C43] transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -71,7 +71,7 @@ export function SchoolAuthShell({ mode, children }: SchoolAuthShellProps) {
                 )}
               </button>
               <Link
-                href={mode === "login" ? "/nextgen-school-technology/signup" : "/nextgen-school-technology/login"}
+                href={mode === "login" ? "/kenza/signup" : "/kenza/login"}
                 className="px-3.5 py-1.5 rounded-xl bg-[#145C43] hover:bg-[#0F4633] text-white text-xs font-bold transition-colors"
               >
                 {mode === "login" ? "Create Account" : "Student Login"}

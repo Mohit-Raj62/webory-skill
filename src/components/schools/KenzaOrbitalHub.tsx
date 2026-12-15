@@ -198,13 +198,13 @@ export function KenzaOrbitalHub() {
 
             <div className="pt-1 flex flex-wrap gap-3">
               <Link
-                href="/nextgen-school-technology/student-hub"
+                href="/kenza/student-hub"
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#145C43] hover:bg-[#0F4633] text-white text-sm font-bold shadow-sm transition-colors"
               >
                 Open Student Hub <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
-                href="/nextgen-school-technology/program"
+                href="/kenza/program"
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#FFFFFF] dark:bg-[#081410] border border-[#DCE5E0] dark:border-[#1E3B31] text-[#253B35] dark:text-white hover:border-[#145C43] text-sm font-bold transition-colors"
               >
                 Full Curriculum

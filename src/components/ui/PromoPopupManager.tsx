@@ -38,6 +38,7 @@ export default function PromoPopupManager() {
       pathname === "/signup" ||
       pathname?.startsWith("/forgot-password") ||
       pathname?.startsWith("/auth") ||
+      pathname?.startsWith("/kenza") ||
       pathname?.startsWith("/schools") ||
       pathname?.startsWith("/nextgen-genius-program") ||
       pathname?.startsWith("/nextgen-school-technology");
