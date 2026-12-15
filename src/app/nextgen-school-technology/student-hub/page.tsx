@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     url: "https://www.weboryskills.in/nextgen-school-technology/student-hub",
-    title: "Student Practice Hub | NEXT GEN SCHOOL TECHNOLOGY",
+    title: "Student Practice Hub | KENZA SCHOOL OF FUTURE SKILLS",
     description:
       "Run Class 5–12 Python & HTML board practicals live, practice quizzes with XP, and learn with the hint-first AI Study Buddy.",
   },

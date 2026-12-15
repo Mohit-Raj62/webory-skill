@@ -433,14 +433,14 @@ export function Navbar() {
                                             <div className="w-7 h-7 rounded-lg bg-white p-1 flex items-center justify-center shrink-0">
                                                 <img
                                                     src="/images/ngp/ngp-icon.png"
-                                                    alt="Next Gen School Technology"
+                                                    alt="KENZA School of Future Skills"
                                                     className="w-full h-full object-contain"
                                                 />
                                             </div>
                                             <div className="text-left min-w-0">
                                                 <div className="flex items-center gap-1.5">
                                                     <span className="text-xs font-extrabold text-white truncate">
-                                                        Next Gen School Tech
+                                                        KENZA School of Future Skills
                                                     </span>
                                                     <span className="text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 leading-none shrink-0">
                                                         5–12

@@ -4,13 +4,13 @@ import { NgpPolicyPage } from "@/components/schools/NgpPolicyPage";
 export const metadata: Metadata = {
   title: "School & Parent FAQs",
   description:
-    "Frequently asked questions for schools, teachers, parents, and Class 5–12 students using Next Gen School Technology.",
+    "Frequently asked questions for schools, teachers, parents, and Class 5–12 students using Kenza School of Future Skills.",
   alternates: {
     canonical: "/nextgen-school-technology/faq",
   },
   openGraph: {
     url: "https://www.weboryskills.in/nextgen-school-technology/faq",
-    title: "School & Parent FAQs | NEXT GEN SCHOOL TECHNOLOGY",
+    title: "School & Parent FAQs | KENZA SCHOOL OF FUTURE SKILLS",
     description:
       "Answers about CBSE/ICSE/NEP 2020 alignment, browser coding labs, child safety, and school partnerships.",
   },
@@ -23,10 +23,10 @@ export default function NextGenFaqPage() {
     mainEntity: [
       {
         "@type": "Question",
-        name: "What is NEXT GEN SCHOOL TECHNOLOGY?",
+        name: "What is KENZA SCHOOL OF FUTURE SKILLS?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "NEXT GEN SCHOOL TECHNOLOGY is a dedicated K-12 school initiative by Webory Skills built for Class 5 to Class 12 students, combining practical coding, Python, web creation, AI literacy, and hands-on projects.",
+          text: "KENZA SCHOOL OF FUTURE SKILLS is a dedicated K-12 school initiative by Webory Skills built for Class 5 to Class 12 students, combining practical coding, Python, web creation, AI literacy, and hands-on projects.",
         },
       },
       {

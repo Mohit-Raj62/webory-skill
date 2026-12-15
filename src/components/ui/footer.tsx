@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Facebook, Github, Instagram, Linkedin, Twitter, ExternalLink, Youtube, Sparkles } from "lucide-react";
 import { useAuth } from "@/components/auth/session-provider";
 import BorderGlow from "@/components/schools/BorderGlow";
+import { KenzaWordmark } from "@/components/schools/NgpLogo";
 
 export function Footer({ className }: { className?: string }) {
     const { user } = useAuth();
@@ -196,14 +197,17 @@ export function Footer({ className }: { className?: string }) {
                                     <div className="relative w-11 h-11 rounded-2xl bg-white p-2 flex items-center justify-center shadow-[0_0_24px_rgba(16,185,129,0.28)] shrink-0">
                                         <img
                                             src="/images/ngp/ngp-icon.png"
-                                            alt="Next Gen School Technology"
+                                            alt="KENZA School of Future Skills"
                                             className="w-full h-full object-contain"
                                         />
                                     </div>
                                     <div className="min-w-0 space-y-0.5">
                                         <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                                            <span className="text-sm sm:text-base font-black tracking-tight bg-gradient-to-r from-white via-emerald-200 to-teal-300 bg-clip-text text-transparent">
-                                                NEXT GEN SCHOOL TECHNOLOGY
+                                            <span className="text-sm sm:text-base font-black tracking-tight text-white">
+                                                <KenzaWordmark />{" "}
+                                                <span className="bg-gradient-to-r from-white via-emerald-200 to-teal-300 bg-clip-text text-transparent">
+                                                    SCHOOL OF FUTURE SKILLS
+                                                </span>
                                             </span>
                                             <span className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wide px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 shadow-[0_0_12px_rgba(16,185,129,0.15)] backdrop-blur-sm">
                                                 <Sparkles className="w-3 h-3 text-amber-300 shrink-0" />

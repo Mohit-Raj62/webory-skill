@@ -75,7 +75,7 @@ function SchoolSignupInner() {
             Webory Connected Student Registration
           </span>
           <h1 className="text-2xl sm:text-3xl font-black text-[#253B35] dark:text-white tracking-tight mt-1">
-            Create Your Next Gen Account
+            Create Your Kenza Account
           </h1>
           <p className="text-xs sm:text-sm text-[#4E635D] dark:text-[#A9C2B8] mt-1">
             One unified Webory Skills account for courses, cloud coding labs, and school certificates.
@@ -249,7 +249,7 @@ function SchoolSignupInner() {
                 className="mt-0.5 accent-[#145C43] w-4 h-4 rounded shrink-0"
               />
               <span>
-                I&apos;d like to receive Next Gen &amp; Webory Skills course updates and announcements.{" "}
+                I&apos;d like to receive Kenza &amp; Webory Skills course updates and announcements.{" "}
                 <span className="text-rose-500">*</span>
               </span>
             </label>

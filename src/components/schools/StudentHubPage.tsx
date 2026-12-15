@@ -83,7 +83,7 @@ export function StudentHubPage() {
   const [aiHistory, setAiHistory] = useState<{ role: "ai" | "user"; text: string }[]>([
     {
       role: "ai",
-      text: "Hi! I am your Next Gen Hint-First Study Buddy. Ask any Class 5–12 Python, HTML, Flowchart, or AI question — I will explain step by step so you understand why!",
+      text: "Hi! I am your Kenza Hint-First Study Buddy. Ask any Class 5–12 Python, HTML, Flowchart, or AI question — I will explain step by step so you understand why!",
     },
   ]);
 
@@ -228,7 +228,7 @@ export function StudentHubPage() {
           code: runnerCode,
           language: runnerLang,
           history: aiHistory,
-          message: `You are Next Gen Hint-First School Buddy for Indian Class 5-12 students. Explain simply, give a short hint or real-life example first rather than dumping a full solution: ${clean}`,
+          message: `You are Kenza Hint-First School Buddy for Indian Class 5-12 students. Explain simply, give a short hint or real-life example first rather than dumping a full solution: ${clean}`,
         }),
       });
       const data = await res.json();
@@ -266,7 +266,7 @@ export function StudentHubPage() {
     { name: "First Run", need: 100, emoji: "🚀" },
     { name: "Logic Explorer", need: 150, emoji: "🧩" },
     { name: "Code Builder", need: 225, emoji: "💻" },
-    { name: "Next Gen Hero", need: 300, emoji: "🏆" },
+    { name: "Kenza Hero", need: 300, emoji: "🏆" },
   ];
 
   const navItems = [
@@ -385,10 +385,10 @@ export function StudentHubPage() {
                 <div className="space-y-3 max-w-2xl">
                   <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FEF3C7] dark:bg-[#78350F]/40 border border-[#F59E0B]/30 text-xs font-extrabold text-[#92400E] dark:text-[#FCD34D]">
                     <Sparkles className="w-3.5 h-3.5 text-[#F59E0B]" />
-                    CLASS 5 – 12 DAILY STUDENT TOOLKIT
+                    CLASS 5 – 12 • LEARN • CREATE • INNOVATE
                   </div>
                   <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#253B35] dark:text-white leading-tight">
-                    Next Gen{" "}
+                    Kenza{" "}
                     <span className="text-[#145C43] dark:text-[#6EE7B7]">
                       Student Practice Hub
                     </span>

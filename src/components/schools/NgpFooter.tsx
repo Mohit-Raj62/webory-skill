@@ -69,7 +69,7 @@ export function NgpFooter({ variant = "forest" }: NgpFooterProps) {
       if (!res.ok) throw new Error("Could not submit callback request");
       setLeadName("");
       setLeadPhone("");
-      toast.success("Callback requested! Our Next Gen coordinator will call you shortly.");
+      toast.success("Callback requested! Our Kenza coordinator will call you shortly.");
     } catch {
       toast.error("Could not send callback right now. Please use the enquiry form.");
     } finally {
@@ -97,7 +97,7 @@ export function NgpFooter({ variant = "forest" }: NgpFooterProps) {
                 <School className="w-3.5 h-3.5" /> 7-Day Campus Setup
               </div>
               <h3 className="text-lg sm:text-2xl font-black tracking-tight">
-                Bring NEXT GEN SCHOOL TECHNOLOGY to Your School
+                Bring KENZA SCHOOL OF FUTURE SKILLS to Your School
               </h3>
               <p className="text-xs sm:text-sm text-white/85">
                 NEP 2020 aligned Coding, Python &amp; Safe AI for CBSE, ICSE &amp; State Board Classes 5–12.
@@ -166,8 +166,8 @@ export function NgpFooter({ variant = "forest" }: NgpFooterProps) {
 
             <p className="text-xs sm:text-sm text-[#4E635D] dark:text-[#B5CCC3] leading-relaxed">
               Practical school technology labs built for Class 5–12 learners with zero heavy setup.{" "}
-              <span className={`font-bold ${accentText}`}>
-                Learn Smart. Think Big. Build the Future.
+              <span className={`font-extrabold tracking-wide ${accentText}`}>
+                LEARN • CREATE • INNOVATE.
               </span>
             </p>
 
@@ -246,7 +246,7 @@ export function NgpFooter({ variant = "forest" }: NgpFooterProps) {
 
           {/* 4 Individual School Link Cards */}
           <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-            {/* Column 1: Next Gen Program */}
+            {/* Column 1: Kenza Program */}
             <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#0D1E18] border border-[#DCE5E0] dark:border-[#1E3B31] flex flex-col justify-between">
               <div>
                 <h4 className="text-sm font-extrabold text-[#253B35] dark:text-white mb-4 flex items-center gap-2">
@@ -471,7 +471,7 @@ export function NgpFooter({ variant = "forest" }: NgpFooterProps) {
           <p className="text-xs sm:text-sm text-[#4E635D] dark:text-[#A9C2B8] order-2 md:order-1">
             © {new Date().getFullYear()}{" "}
             <span className="font-extrabold text-[#253B35] dark:text-white">
-              NEXT GEN SCHOOL TECHNOLOGY
+              KENZA SCHOOL OF FUTURE SKILLS
             </span>{" "}
             — Made in India.{" "}
             <span className={`font-extrabold ${accentText}`}>

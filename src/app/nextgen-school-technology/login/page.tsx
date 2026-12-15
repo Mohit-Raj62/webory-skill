@@ -45,7 +45,7 @@ function SchoolLoginInner() {
 
   useEffect(() => {
     if (searchParams.get("signup") === "success") {
-      setSuccess("Account created successfully! Sign in below to enter your Webory & Next Gen portal.");
+      setSuccess("Account created successfully! Sign in below to enter your Webory & Kenza portal.");
     }
     const err = searchParams.get("error");
     if (err) {
@@ -240,7 +240,7 @@ function SchoolLoginInner() {
             Webory Connected Student Portal
           </span>
           <h1 className="text-2xl sm:text-3xl font-black text-[#253B35] dark:text-white tracking-tight mt-1">
-            Sign in to Next Gen
+            Sign in to Kenza
           </h1>
           <p className="text-xs sm:text-sm text-[#4E635D] dark:text-[#A9C2B8] mt-1">
             Use your Webory Skills account to access courses, labs, and certificates.
@@ -483,7 +483,7 @@ function SchoolLoginInner() {
         )}
 
         <p className="text-center text-xs sm:text-sm text-[#4E635D] dark:text-[#A9C2B8] pt-1">
-          New to Webory Skills &amp; Next Gen?{" "}
+          New to Webory Skills &amp; Kenza?{" "}
           <Link
             href="/nextgen-school-technology/signup"
             className="font-extrabold text-[#145C43] dark:text-[#8CD4B8] hover:underline"

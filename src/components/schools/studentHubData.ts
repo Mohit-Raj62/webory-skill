@@ -174,14 +174,14 @@ export const STARTER_PROJECTS: StarterProject[] = [
     code: `<div style="font-family: system-ui, sans-serif; padding: 18px; background: #FFFFFF; border-radius: 16px; border: 2px solid #145C43;">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
     <strong style="color:#145C43; font-size:17px;">Class 7B — Tuesday Lab Schedule</strong>
-    <span style="background:#FEF3C7; color:#92400E; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:700;">Next Gen Track</span>
+    <span style="background:#FEF3C7; color:#92400E; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:700;">Kenza Track</span>
   </div>
   <table style="width:100%; border-collapse:collapse; font-size:13px;">
     <tr style="background:#F3F6F4; text-align:left;">
       <th style="padding:8px;">Period</th><th style="padding:8px;">Subject</th><th style="padding:8px;">Activity</th>
     </tr>
     <tr><td style="padding:8px; border-top:1px solid #E3ECE7;">09:00 AM</td><td style="padding:8px; border-top:1px solid #E3ECE7;">Science</td><td style="padding:8px; border-top:1px solid #E3ECE7;">Solar Energy Model</td></tr>
-    <tr><td style="padding:8px; border-top:1px solid #E3ECE7;">10:00 AM</td><td style="padding:8px; border-top:1px solid #E3ECE7;">Next Gen Coding</td><td style="padding:8px; border-top:1px solid #E3ECE7;">Python Loops Lab</td></tr>
+    <tr><td style="padding:8px; border-top:1px solid #E3ECE7;">10:00 AM</td><td style="padding:8px; border-top:1px solid #E3ECE7;">Kenza Coding</td><td style="padding:8px; border-top:1px solid #E3ECE7;">Python Loops Lab</td></tr>
     <tr><td style="padding:8px; border-top:1px solid #E3ECE7;">11:00 AM</td><td style="padding:8px; border-top:1px solid #E3ECE7;">Mathematics</td><td style="padding:8px; border-top:1px solid #E3ECE7;">Geometry Puzzles</td></tr>
   </table>
 </div>`,

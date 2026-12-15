@@ -28,17 +28,17 @@ export function SchoolPartnerForm() {
     try {
       const subject =
         role === "school"
-          ? `[Next Gen School Partnership] ${schoolOrClass} (${city || "India"})`
-          : `[Next Gen Student Enrollment] ${name} - ${schoolOrClass}`;
+          ? `[Kenza School Partnership] ${schoolOrClass} (${city || "India"})`
+          : `[Kenza Student Enrollment] ${name} - ${schoolOrClass}`;
 
       const message = [
-        `Initiative: NEXT GEN SCHOOL TECHNOLOGY`,
+        `Initiative: KENZA SCHOOL OF FUTURE SKILLS`,
         `Applicant Type: ${role === "school" ? "School / Principal / Teacher" : "Student / Parent"}`,
         `Name: ${name}`,
         `Phone / WhatsApp: ${phone || "Not provided"}`,
         `${role === "school" ? "School Name & Student Strength" : "Class / Grade & School"}: ${schoolOrClass}`,
         `City / State: ${city || "Not provided"}`,
-        `Message: ${notes || "Interested in Next Gen School Technology."}`,
+        `Message: ${notes || "Interested in Kenza School of Future Skills."}`,
       ].join("\n");
 
       const res = await fetch("/api/contact", {
@@ -58,7 +58,7 @@ export function SchoolPartnerForm() {
       }
 
       setSubmitted(true);
-      toast.success("Enquiry received! Our Next Gen coordinator will contact you soon.");
+      toast.success("Enquiry received! Our Kenza coordinator will contact you soon.");
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Something went wrong";
       toast.error(msg);
@@ -74,7 +74,7 @@ export function SchoolPartnerForm() {
           <CheckCircle2 className="w-8 h-8" />
         </div>
         <h3 className="text-2xl font-extrabold text-[#253B35] dark:text-white">
-          Thank You for Connecting with Next Gen
+          Thank You for Connecting with Kenza
         </h3>
         <p className="text-sm sm:text-base text-[#4E635D] dark:text-[#A9C2B8] max-w-md mx-auto">
           We have received your request, <strong>{name}</strong>. Our school partnership team will share the brochure, curriculum details, and demo schedule shortly.

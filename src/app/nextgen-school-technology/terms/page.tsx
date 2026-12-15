@@ -4,7 +4,7 @@ import { NgpPolicyPage } from "@/components/schools/NgpPolicyPage";
 export const metadata: Metadata = {
   title: "School Partnership & Program Terms",
   description:
-    "Terms and guidelines for partner schools, educators, parents, and students in Next Gen School Technology.",
+    "Terms and guidelines for partner schools, educators, parents, and students in Kenza School of Future Skills.",
   alternates: {
     canonical: "/nextgen-school-technology/terms",
   },

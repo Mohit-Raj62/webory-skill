@@ -83,7 +83,7 @@ const PROGRAM_DATA: Record<GradeBand, GradeProgramData> = {
     totalDuration: "18 Weeks (1 Academic Term)",
     hoursPerWeek: "2 Hours / Week",
     prerequisites: "No prior coding needed; basic computer familiarity",
-    certification: "Next Gen Foundation Explorer Certificate",
+    certification: "Kenza Foundation Explorer Certificate",
     tools: [
       "Flowcharts",
       "HTML5 & CSS3",
@@ -233,7 +233,7 @@ const PROGRAM_DATA: Record<GradeBand, GradeProgramData> = {
           {
             week: "Week 18",
             topic: "Showcase & Term Evaluation",
-            activity: "Present project + complete final Next Gen Foundation quiz",
+            activity: "Present project + complete final Kenza Foundation quiz",
           },
         ],
         assessment: "Final Term Quiz + Project Presentation",
@@ -252,7 +252,7 @@ const PROGRAM_DATA: Record<GradeBand, GradeProgramData> = {
     totalDuration: "18 Weeks (1 Academic Term)",
     hoursPerWeek: "2.5–3 Hours / Week",
     prerequisites: "Basic logic or Class 5–7 fundamentals helpful (guided bridge included)",
-    certification: "Next Gen Applied Builder Verified Certificate",
+    certification: "Kenza Applied Builder Verified Certificate",
     tools: [
       "Python 3",
       "JavaScript",
@@ -416,7 +416,7 @@ const PROGRAM_DATA: Record<GradeBand, GradeProgramData> = {
     totalDuration: "18 Weeks (1 Academic Term)",
     hoursPerWeek: "3 Hours / Week",
     prerequisites: "Class 10 math/computing familiarity recommended",
-    certification: "Next Gen Senior Innovator QR Credential",
+    certification: "Kenza Senior Innovator QR Credential",
     tools: [
       "Python + Data",
       "SQL Concepts",
@@ -831,7 +831,7 @@ export function ProgramNgpPage() {
                 <div className="lg:col-span-7 space-y-5">
                   <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FEF3C7] text-[#92400E] text-xs font-extrabold tracking-wide">
                     <BookOpen className="w-3.5 h-3.5 text-[#D97706]" />
-                    NEXT GEN CURRICULUM &amp; SYLLABUS
+                    KENZA CURRICULUM &amp; SYLLABUS
                   </div>
 
                   <p className="text-xs sm:text-sm font-extrabold uppercase tracking-[0.14em] text-[#BFDBFE]">
@@ -1273,7 +1273,7 @@ export function ProgramNgpPage() {
                   Side-by-Side Comparison
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-black text-[#0F172A] dark:text-white tracking-tight">
-                  Compare All Three Next Gen Tracks
+                  Compare All Three Kenza Tracks
                 </h2>
               </div>
 
@@ -1324,7 +1324,7 @@ export function ProgramNgpPage() {
                   Flexible Formats
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-black text-[#0F172A] dark:text-white tracking-tight">
-                  How Schools &amp; Students Attend Next Gen
+                  How Schools &amp; Students Attend Kenza
                 </h2>
               </div>
 
@@ -1407,7 +1407,7 @@ export function ProgramNgpPage() {
                   { icon: Terminal, title: "DevLab Browser IDE", href: "/playground" },
                   { icon: Layers, title: "LogicRoom Visuals", href: "/viz" },
                   { icon: Cpu, title: "AI Study Buddy", href: "/ai-weboryskills" },
-                  { icon: Globe, title: "Live Next Gen Sandbox", href: "/nextgen-school-technology#try-lab" },
+                  { icon: Globe, title: "Live Kenza Sandbox", href: "/nextgen-school-technology#try-lab" },
                 ].map((tool) => {
                   const Icon = tool.icon;
                   return (
@@ -1436,7 +1436,7 @@ export function ProgramNgpPage() {
                   Bring This Curriculum to Your Students
                 </h3>
                 <p className="text-xs sm:text-sm text-white/85 max-w-xl">
-                  Request a school syllabus walkthrough or enroll students into our guided Webory Skills Next Gen batches.
+                  Request a school syllabus walkthrough or enroll students into our guided Webory Skills Kenza batches.
                 </p>
               </div>
               <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">

@@ -89,6 +89,9 @@ export function SchoolAuthShell({ mode, children }: SchoolAuthShellProps) {
                 <NgpLogo variant="light" />
 
                 <div className="space-y-2 pt-1">
+                  <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#FDE68A]">
+                    LEARN • CREATE • INNOVATE
+                  </p>
                   <h2 className="text-2xl sm:text-3xl font-black leading-tight">
                     Learn Smart. Think Big. Build the Future.
                   </h2>
@@ -97,7 +100,7 @@ export function SchoolAuthShell({ mode, children }: SchoolAuthShellProps) {
                 <div className="rounded-2xl overflow-hidden border border-white/15">
                   <img
                     src="/images/ngp/hero-students.jpg"
-                    alt="School students learning with Webory Skills Next Gen"
+                    alt="School students learning with Webory Skills Kenza School of Future Skills"
                     className="w-full h-44 object-cover object-top"
                   />
                 </div>
@@ -128,7 +131,7 @@ export function SchoolAuthShell({ mode, children }: SchoolAuthShellProps) {
         <footer className="border-t border-[#DCE5E0] dark:border-[#1B332A] bg-[#FFFFFF] dark:bg-[#081410] py-4 px-4 text-center text-xs text-[#4E635D] dark:text-[#A9C2B8]">
           © {new Date().getFullYear()} Webory Skills —{" "}
           <strong className="text-[#253B35] dark:text-white">
-            NEXT GEN SCHOOL TECHNOLOGY
+            KENZA SCHOOL OF FUTURE SKILLS
           </strong>{" "}
           • Connected to Webory Unified Student Portal
         </footer>

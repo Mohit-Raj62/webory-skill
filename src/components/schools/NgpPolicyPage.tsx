@@ -30,8 +30,8 @@ interface PolicySection {
 
 const FAQ_ITEMS = [
   {
-    q: "What is NEXT GEN SCHOOL TECHNOLOGY?",
-    a: "NEXT GEN SCHOOL TECHNOLOGY is a dedicated K-12 school initiative by Webory Skills built for Class 5 to Class 12 students, combining practical coding, Python, web creation, AI literacy, and hands-on projects.",
+    q: "What is KENZA SCHOOL OF FUTURE SKILLS?",
+    a: "KENZA SCHOOL OF FUTURE SKILLS is a dedicated K-12 school initiative by Webory Skills built for Class 5 to Class 12 students, combining practical coding, Python, web creation, AI literacy, and hands-on projects.",
   },
   {
     q: "How does a school launch this inside existing computer periods?",
@@ -59,7 +59,7 @@ const PRIVACY_SECTIONS: PolicySection[] = [
   {
     title: "1. Student-First & Ad-Free Learning",
     badge: "Child Safety",
-    body: "NEXT GEN SCHOOL TECHNOLOGY is strictly ad-free and free from behavioral ad targeting. Student learning workspaces never show third-party ads or sponsored popups.",
+    body: "KENZA SCHOOL OF FUTURE SKILLS is strictly ad-free and free from behavioral ad targeting. Student learning workspaces never show third-party ads or sponsored popups.",
     bullets: [
       "Zero third-party advertising trackers or marketing data brokers",
       "Isolated coding sandboxes safe for Class 5–12 minors",
@@ -102,7 +102,7 @@ const TERMS_SECTIONS: PolicySection[] = [
   {
     title: "1. School Program Scope & Eligibility",
     badge: "Class 5–12",
-    body: "NEXT GEN SCHOOL TECHNOLOGY provides structured digital literacy, coding, Python, web, and AI modules tailored for partner schools and individual Class 5–12 learners.",
+    body: "KENZA SCHOOL OF FUTURE SKILLS provides structured digital literacy, coding, Python, web, and AI modules tailored for partner schools and individual Class 5–12 learners.",
     bullets: [
       "Grade tracks structured across Foundation (5–7), Builders (8–10), and Innovators (11–12)",
       "Partner schools receive cohort onboarding, teacher support, and curriculum guides",
@@ -184,14 +184,14 @@ export function NgpPolicyPage({ mode }: { mode: NgpPolicyMode }) {
       pill: "School & Parent Helpdesk",
       title: "Frequently Asked Questions",
       subtitle:
-        "Clear answers for Principals, Teachers, Parents, and Class 5–12 Students about Next Gen School Technology.",
+        "Clear answers for Principals, Teachers, Parents, and Class 5–12 Students about Kenza School of Future Skills.",
     },
     privacy: {
       icon: Lock,
       pill: "Child-Safe Digital Policy",
       title: "Student Privacy & Safety Policy",
       subtitle:
-        "How Next Gen School Technology protects Class 5–12 student data with an ad-free, school-supervised workspace.",
+        "How Kenza School of Future Skills protects Class 5–12 student data with an ad-free, school-supervised workspace.",
     },
     terms: {
       icon: FileText,
@@ -292,7 +292,7 @@ export function NgpPolicyPage({ mode }: { mode: NgpPolicyMode }) {
               </div>
 
               <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#059669] dark:text-[#6EE7B7]">
-                NEXT GEN SCHOOL TECHNOLOGY — A SCHOOL INITIATIVE BY WEBORY SKILLS
+                KENZA SCHOOL OF FUTURE SKILLS — INVENTED BY WEBORY SKILLS
               </p>
 
               <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-[#253B35] dark:text-white leading-tight">

@@ -4,16 +4,16 @@ import { NextGenGeniusPage } from "@/components/schools/NextGenGeniusPage";
 export const metadata: Metadata = {
   title: {
     absolute:
-      "NEXT GEN SCHOOL TECHNOLOGY | Coding & AI Lab for Class 5–12 Schools | Webory Skills",
+      "KENZA SCHOOL OF FUTURE SKILLS | Coding & AI Lab for Class 5–12 Schools | Webory Skills",
   },
   description:
-    "Learn Smart. Think Big. Build the Future. Next Gen School Technology empowers Class 5–12 school students in India with CBSE/ICSE & NEP 2020 aligned coding, Python, HTML, AI Study Buddy, and verified certificates.",
+    "Learn Smart. Think Big. Build the Future. Kenza School of Future Skills empowers Class 5–12 school students in India with CBSE/ICSE & NEP 2020 aligned coding, Python, HTML, AI Study Buddy, and verified certificates.",
   alternates: {
     canonical: "/nextgen-school-technology",
   },
   openGraph: {
     url: "https://www.weboryskills.in/nextgen-school-technology",
-    title: "NEXT GEN SCHOOL TECHNOLOGY | Coding & AI Lab for Schools (Class 5–12)",
+    title: "KENZA SCHOOL OF FUTURE SKILLS | Coding & AI Lab for Schools (Class 5–12)",
     description:
       "Browser-based Python & HTML labs, Class 5–12 Board Practicals, AI Study Buddy, and school tech programs by Webory Skills.",
     images: ["/images/ngp/hero-students.jpg"],
@@ -26,7 +26,7 @@ export default function NextGenSchoolTechnologyPage() {
     "@graph": [
       {
         "@type": "Course",
-        name: "Next Gen School Technology — Class 5–12 Coding & AI Lab",
+        name: "Kenza School of Future Skills — Class 5–12 Coding & AI Lab",
         description:
           "Structured coding, Python, Web Development, Logic Flowcharts, and AI Literacy curriculum designed for CBSE, ICSE, and State Board schools under NEP 2020.",
         provider: {

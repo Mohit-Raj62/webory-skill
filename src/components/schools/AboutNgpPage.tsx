@@ -203,7 +203,7 @@ const SAFETY_STANDARDS = [
 
 const ABOUT_FAQS = [
   {
-    q: "Why did Webory Skills launch Next Gen School Technology?",
+    q: "Why did Webory Skills launch Kenza School of Future Skills?",
     a: "To give Class 5–12 students hands-on coding and AI confidence years before college.",
   },
   {
@@ -386,7 +386,7 @@ export function AboutNgpPage() {
                 <div className="lg:col-span-7 space-y-5">
                   <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FEF3C7] dark:bg-[#78350F]/40 border border-[#F59E0B]/30 text-xs font-extrabold text-[#92400E] dark:text-[#FCD34D]">
                     <ShieldCheck className="w-4 h-4" />
-                    About Next Gen School Technology
+                    About Kenza School of Future Skills
                   </div>
 
                   <p className="text-xs sm:text-sm font-extrabold uppercase tracking-[0.14em] text-[#059669] dark:text-[#6EE7B7]">

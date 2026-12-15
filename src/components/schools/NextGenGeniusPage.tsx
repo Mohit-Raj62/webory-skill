@@ -9,6 +9,8 @@ import { NgpFooter } from "@/components/schools/NgpFooter";
 import { JuniorCodeLab } from "@/components/schools/JuniorCodeLab";
 import { GradeExplorer } from "@/components/schools/GradeExplorer";
 import { SchoolPartnerForm } from "@/components/schools/SchoolPartnerForm";
+import { KenzaOrbitalHub } from "@/components/schools/KenzaOrbitalHub";
+import { KenzaJourneyStack } from "@/components/schools/KenzaJourneyStack";
 import ScrollExpand from "./ScrollExpand";
 import BorderGlow from "./BorderGlow";
 import FlowingMenu from "./FlowingMenu";
@@ -144,7 +146,7 @@ export function NextGenGeniusPage() {
 
   return (
     <div className={isDark ? "dark" : ""}>
-      <div className="min-h-screen flex flex-col bg-[#FFFFFF] dark:bg-[#081410] text-[#253B35] dark:text-[#EEF3F0] transition-colors duration-300 relative overflow-x-hidden">
+      <div className="min-h-screen flex flex-col bg-[#FFFFFF] dark:bg-[#081410] text-[#253B35] dark:text-[#EEF3F0] transition-colors duration-300 relative overflow-x-clip">
         {/* Standalone Header */}
         <header className="sticky top-0 z-40 bg-[#FFFFFF]/95 dark:bg-[#081410]/95 backdrop-blur-md border-b border-[#E3ECE7] dark:border-[#1B332A]">
           <div className="container mx-auto px-4 sm:px-6 h-16 md:h-[74px] flex items-center justify-between gap-3">
@@ -265,7 +267,7 @@ export function NextGenGeniusPage() {
                       <GraduationCap className="w-3 h-3" /> CLASS 5 – 12
                     </span>
                     <span className="text-[11px] font-extrabold text-[#92400E] dark:text-[#FCD34D] tracking-wide">
-                      NEXT GEN SCHOOL TECHNOLOGY
+                      KENZA SCHOOL OF FUTURE SKILLS
                     </span>
                   </div>
 
@@ -333,11 +335,11 @@ export function NextGenGeniusPage() {
                         <Code2 className="w-5 h-5" />
                       </div>
                       <div className="leading-snug min-w-0">
-                        <div className="text-xs font-extrabold text-[#253B35] dark:text-white">
-                          Coding • Python • AI • Projects
+                        <div className="text-xs font-black tracking-wider text-[#253B35] dark:text-white">
+                          LEARN • CREATE • INNOVATE
                         </div>
                         <div className="text-[11px] font-semibold text-[#059669] dark:text-[#6EE7B7]">
-                          100% Practical School Lab
+                          Coding • Python • AI • Real Student Projects
                         </div>
                       </div>
                     </div>
@@ -497,6 +499,9 @@ export function NextGenGeniusPage() {
             </div>
           </section>
 
+          {/* ORBITAL SKILL ECOSYSTEM HUB */}
+          <KenzaOrbitalHub />
+
           {/* VISUAL GALLERY STRIP */}
           <section className="container mx-auto px-4 sm:px-6 pb-12 lg:pb-16">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -549,7 +554,7 @@ export function NextGenGeniusPage() {
             <div className="rounded-3xl overflow-hidden border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#0B2219] shadow-md h-[420px] sm:h-[520px] relative">
               <ScrollExpand
                 src="/images/ngp/tech-exhibition.jpg"
-                alt="School students showcasing Next Gen coding and AI builds"
+                alt="School students showcasing Kenza School of Future Skills coding and AI builds"
                 title="Built for Schools"
                 scrollHint="Scroll inside the frame"
                 startWidth={42}
@@ -621,6 +626,9 @@ export function NextGenGeniusPage() {
             </div>
           </section>
 
+          {/* STICKY STACKING LEARNING JOURNEY */}
+          <KenzaJourneyStack />
+
           {/* 6. GRADE-WISE PATHWAY + LIVE COURSES */}
           <section id="tracks" className="container mx-auto px-4 sm:px-6 py-12 lg:py-16">
             <div className="text-center max-w-xl mx-auto mb-10 space-y-2">
@@ -685,7 +693,7 @@ export function NextGenGeniusPage() {
                 showArrow
                 imageShape="pill"
                 intro
-                ariaLabel="Next Gen School Technology Grade Programs"
+                ariaLabel="Kenza School of Future Skills Grade Programs"
               />
             </div>
 

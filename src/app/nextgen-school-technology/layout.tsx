@@ -3,13 +3,14 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: {
     default:
-      "NEXT GEN SCHOOL TECHNOLOGY | Coding & AI Lab for Schools (Class 5–12) | Webory Skills",
-    template: "%s | NEXT GEN SCHOOL TECHNOLOGY",
+      "KENZA SCHOOL OF FUTURE SKILLS | Coding & AI Lab for Schools (Class 5–12) | Webory Skills",
+    template: "%s | KENZA SCHOOL OF FUTURE SKILLS",
   },
   description:
-    "Technology Built for Better Learning. Next Gen School Technology — an NEP 2020 aligned Coding, Python, Web & AI Lab by Webory Skills for Class 5–12 school students in India.",
+    "Technology Built for Better Learning. Kenza School of Future Skills — an NEP 2020 aligned Coding, Python, Web & AI Lab invented by Webory Skills for Class 5–12 school students in India.",
   keywords: [
-    "Next Gen School Technology",
+    "Kenza School of Future Skills",
+    "Kenza coding platform India",
     "school coding platform India",
     "Class 5 to 12 coding curriculum",
     "NEP 2020 coding AI lab",
@@ -26,8 +27,8 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_IN",
     url: "https://www.weboryskills.in/nextgen-school-technology",
-    siteName: "NEXT GEN SCHOOL TECHNOLOGY — Webory Skills",
-    title: "NEXT GEN SCHOOL TECHNOLOGY | Coding & AI Lab for Class 5–12 Schools",
+    siteName: "KENZA SCHOOL OF FUTURE SKILLS — Webory Skills",
+    title: "KENZA SCHOOL OF FUTURE SKILLS | Coding & AI Lab for Class 5–12 Schools",
     description:
       "NEP 2020 & CBSE/ICSE aligned coding, Python, web creation, AI literacy, and interactive practice labs for Class 5–12 school students.",
     images: [
@@ -35,13 +36,13 @@ export const metadata: Metadata = {
         url: "/images/ngp/hero-students.jpg",
         width: 1200,
         height: 630,
-        alt: "Next Gen School Technology — School Coding and AI Lab by Webory Skills",
+        alt: "Kenza School of Future Skills — School Coding and AI Lab by Webory Skills",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "NEXT GEN SCHOOL TECHNOLOGY | Coding & AI Lab for Schools",
+    title: "KENZA SCHOOL OF FUTURE SKILLS | Coding & AI Lab for Schools",
     description:
       "Empowering Class 5–12 school students with browser-based Python, HTML, AI Study Buddy, and board practical labs.",
     images: ["/images/ngp/hero-students.jpg"],
@@ -60,13 +61,13 @@ export default function NextGenSchoolTechnologyLayout({
   const orgJsonLd = {
     "@context": "https://schema.org",
     "@type": "EducationalOrganization",
-    name: "NEXT GEN SCHOOL TECHNOLOGY",
-    alternateName: "Next Gen School Technology by Webory Skills",
+    name: "KENZA SCHOOL OF FUTURE SKILLS",
+    alternateName: "Kenza School of Future Skills by Webory Skills",
     url: "https://www.weboryskills.in/nextgen-school-technology",
     logo: "https://www.weboryskills.in/images/ngp/ngp-icon.png",
     image: "https://www.weboryskills.in/images/ngp/hero-students.jpg",
     description:
-      "NEP 2020 aligned Coding, Python, Web Development, and AI Literacy platform for Class 5–12 schools in India, built by Webory Skills.",
+      "NEP 2020 aligned Coding, Python, Web Development, and AI Literacy platform for Class 5–12 schools in India, invented by Webory Skills.",
     areaServed: "IN",
     parentOrganization: {
       "@type": "Organization",

@@ -358,7 +358,7 @@ export function BenefitsNgpPage() {
               <h2 className="text-2xl sm:text-4xl font-black text-center text-[#253B35] dark:text-white tracking-tight">
                 Traditional Classes vs.{" "}
                 <span className="underline decoration-[#10B981] decoration-4 underline-offset-4">
-                  Next Gen
+                  Kenza
                 </span>
               </h2>
 
@@ -368,7 +368,7 @@ export function BenefitsNgpPage() {
                     <tr className="border-b border-[#E3ECE7] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#081410] text-xs font-extrabold uppercase tracking-wider">
                       <th className="p-4 text-[#4E635D] dark:text-[#A9C2B8]">Focus</th>
                       <th className="p-4 text-[#64748B]">Conventional</th>
-                      <th className="p-4 text-[#059669] dark:text-[#6EE7B7]">With Next Gen</th>
+                      <th className="p-4 text-[#059669] dark:text-[#6EE7B7]">With Kenza</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#E3ECE7] dark:divide-[#1E3B31] text-xs sm:text-sm">

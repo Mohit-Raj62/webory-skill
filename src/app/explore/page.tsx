@@ -84,7 +84,7 @@ const MENU_RAIL_CATEGORIES: Category[] = [
                 verified: true
             },
             { 
-                label: "NEXT GEN SCHOOL TECH", 
+                label: "KENZA SCHOOL OF FUTURE SKILLS", 
                 href: "/nextgen-school-technology", 
                 icon: School, 
                 badge: "CLASS 5-12", 

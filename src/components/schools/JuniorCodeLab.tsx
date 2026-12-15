@@ -24,7 +24,7 @@ const CODE_TEMPLATES = [
     id: "rocket",
     label: "Rocket Countdown (Python)",
     language: "python" as const,
-    code: `pilot = "Aarav"\nprint(f"Welcome to Next Gen Space Lab, {pilot}!")\nfor count in range(5, 0, -1):\n    print(f"T-minus {count}...")\nprint("LIFTOFF! Mission Ready!")`,
+    code: `pilot = "Aarav"\nprint(f"Welcome to Kenza Space Lab, {pilot}!")\nfor count in range(5, 0, -1):\n    print(f"T-minus {count}...")\nprint("LIFTOFF! Mission Ready!")`,
   },
   {
     id: "tables",
@@ -82,7 +82,7 @@ export function JuniorCodeLab() {
   // Live HTML & CSS Studio state
   const [htmlCode, setHtmlCode] = useState(
     `<div style="font-family: sans-serif; padding: 20px; background: #F3F6F4; border-radius: 16px; border: 2px solid #145C43;">
-  <span style="background: #145C43; color: #fff; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;">Next Gen STUDENT PROJECT</span>
+  <span style="background: #145C43; color: #fff; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;">KENZA STUDENT PROJECT</span>
   <h2 style="color: #253B35; margin: 12px 0 6px;">Eco-Campus Science Club</h2>
   <p style="color: #4E635D; font-size: 14px; margin: 0 0 12px;">We build solar models, smart plant sensors, and clean school apps!</p>
   <button style="background: #145C43; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700;">Join Our Club</button>
@@ -97,7 +97,7 @@ export function JuniorCodeLab() {
   >([
     {
       role: "ai",
-      text: "Hi! I am your Next Gen AI Study Buddy. Ask me anything about Python, HTML, or how your code works!",
+      text: "Hi! I am your Kenza AI Study Buddy. Ask me anything about Python, HTML, or how your code works!",
     },
   ]);
 
@@ -213,7 +213,7 @@ export function JuniorCodeLab() {
             <span className="w-2.5 h-2.5 rounded-full bg-[#145C43]" />
           </div>
           <span className="ml-1 text-xs sm:text-sm font-bold text-[#253B35] dark:text-[#EEF3F0]">
-            Next Gen Interactive Lab
+            Kenza Interactive Lab
           </span>
           <span className="hidden md:inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#145C43]/10 dark:bg-[#145C43]/30 text-[#145C43] dark:text-[#8CD4B8]">
             <Sparkles className="w-3 h-3" /> Live Cloud Engine
@@ -396,7 +396,7 @@ export function JuniorCodeLab() {
           <div className="max-w-3xl mx-auto space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-[#145C43] dark:text-[#8CD4B8]">
-                Ask Next Gen AI Study Buddy
+                Ask Kenza AI Study Buddy
               </span>
               <Link
                 href="/ai-weboryskills"
