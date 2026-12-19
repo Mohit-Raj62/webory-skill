@@ -79,120 +79,123 @@ export function NgpFooter({ variant = "forest" }: NgpFooterProps) {
 
   return (
     <footer
-      className={`border-t pt-10 pb-8 ${
+      className={`border-t pt-8 sm:pt-10 pb-8 sm:pb-10 overflow-x-clip ${
         isBlue
           ? "border-[#E2E8F0] dark:border-[#1E293B] bg-[#F1F5F9] dark:bg-[#0B1120]"
           : "border-[#DCE5E0] dark:border-[#1B332A] bg-[#F3F6F4] dark:bg-[#0A1712]"
       }`}
     >
-      <div className="container mx-auto px-4 sm:px-6 space-y-8">
+      <div className="container mx-auto px-4 sm:px-6 space-y-6 sm:space-y-8">
         {/* Top School CTA Strip */}
         <div
-          className={`rounded-3xl bg-gradient-to-r ${bannerGradient} border-b-4 text-white px-5 py-6 sm:px-8 sm:py-7 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-5`}
+          className={`rounded-2xl sm:rounded-3xl bg-gradient-to-r ${bannerGradient} border-b-4 text-white p-5 sm:px-8 sm:py-7 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-5`}
         >
-          <div className="flex items-start gap-4">
-            <NgpLogo compact variant="light" className="hidden sm:flex mt-1" />
-            <div className="space-y-1.5">
+          <div className="flex items-start gap-3.5 sm:gap-4 min-w-0">
+            <NgpLogo compact variant="light" className="hidden sm:flex mt-1 shrink-0" />
+            <div className="space-y-1.5 min-w-0">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-[#FDE68A] text-[10px] font-extrabold uppercase tracking-wider">
-                <School className="w-3.5 h-3.5" /> 7-Day Campus Setup
+                <School className="w-3.5 h-3.5 shrink-0" /> 7-Day Campus Setup
               </div>
-              <h3 className="text-lg sm:text-2xl font-black tracking-tight">
+              <h3 className="text-base sm:text-xl lg:text-2xl font-black tracking-tight leading-snug">
                 Bring KENZA SCHOOL OF FUTURE SKILLS to Your School
               </h3>
-              <p className="text-xs sm:text-sm text-white/85">
+              <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
                 NEP 2020 aligned Coding, Python &amp; Safe AI for CBSE, ICSE &amp; State Board Classes 5–12.
               </p>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 w-full lg:w-auto shrink-0">
             <Link
               href="/kenza/for-school#school-enquiry"
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#FFFFFF] text-[#145C43] hover:bg-[#ECFDF5] text-xs sm:text-sm font-extrabold shadow-sm transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#FFFFFF] text-[#145C43] hover:bg-[#ECFDF5] text-xs sm:text-sm font-extrabold shadow-sm transition-colors whitespace-nowrap"
             >
-              Book Campus Demo <ArrowRight className="w-4 h-4" />
+              Book Campus Demo <ArrowRight className="w-4 h-4 shrink-0" />
             </Link>
             <Link
               href="/kenza/program"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-bold transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-bold transition-colors whitespace-nowrap"
             >
               View Curriculum
             </Link>
           </div>
         </div>
 
-        {/* Main Footer Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-7">
+        {/* Main Footer Grid: Stacked on mobile, 2-col brand+form on tablet, split left+2x2 on laptop, left+4-col on xl */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7">
           {/* Brand + Initiative + Callback Form */}
-          <div className="lg:col-span-4 space-y-4">
-            <div className="flex flex-col gap-2.5">
-              <Link href="/kenza" className="inline-block w-fit">
-                <NgpLogo layout="horizontal" />
-              </Link>
+          <div className="lg:col-span-5 xl:col-span-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-5 lg:gap-4 items-start">
+            <div className="space-y-4 min-w-0">
+              <div className="flex flex-col gap-2.5 min-w-0">
+                <Link href="/kenza" className="inline-block max-w-full w-fit">
+                  <NgpLogo layout="horizontal" />
+                </Link>
 
-              <div
-                className={`inline-flex flex-wrap items-center gap-2.5 sm:gap-3 px-3.5 py-2.5 rounded-2xl border shadow-sm w-fit ${
-                  isBlue
-                    ? "bg-gradient-to-r from-[#FFFFFF] via-[#F8FAFC] to-[#EFF6FF] dark:from-[#0F172A] dark:via-[#131F38] dark:to-[#172554]/60 border-[#CBD5E1] dark:border-[#1E3A8A]/60"
-                    : "bg-gradient-to-r from-[#FFFFFF] via-[#F8FBF9] to-[#ECFDF5] dark:from-[#0D1E18] dark:via-[#0F241D] dark:to-[#112A22] border-[#CFE0D8] dark:border-[#23473A]"
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#F59E0B] ring-4 ring-[#F59E0B]/20 shrink-0" />
-                  <span className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#4E635D] dark:text-[#A9C2B8]">
-                    An Initiative by
+                <div
+                  className={`inline-flex flex-wrap items-center gap-2 sm:gap-3 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl border shadow-sm max-w-full w-fit ${
+                    isBlue
+                      ? "bg-gradient-to-r from-[#FFFFFF] via-[#F8FAFC] to-[#EFF6FF] dark:from-[#0F172A] dark:via-[#131F38] dark:to-[#172554]/60 border-[#CBD5E1] dark:border-[#1E3A8A]/60"
+                      : "bg-gradient-to-r from-[#FFFFFF] via-[#F8FBF9] to-[#ECFDF5] dark:from-[#0D1E18] dark:via-[#0F241D] dark:to-[#112A22] border-[#CFE0D8] dark:border-[#23473A]"
+                  }`}
+                >
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="w-2 h-2 rounded-full bg-[#F59E0B] ring-4 ring-[#F59E0B]/20 shrink-0" />
+                    <span className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#4E635D] dark:text-[#A9C2B8]">
+                      An Initiative by
+                    </span>
+                  </div>
+                  <span className="hidden min-[400px]:inline-block h-4 w-px bg-[#DCE5E0] dark:bg-[#23473A]" aria-hidden="true" />
+                  <span className="font-black text-sm tracking-tight text-[#253B35] dark:text-white pt-1 shrink-0">
+                    WEBORY{" "}
+                    <span className={isBlue ? "text-[#1D4ED8] dark:text-[#60A5FA]" : "text-[#145C43] dark:text-[#6EE7B7]"}>
+                      <span className="relative inline-block">
+                        <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-[#FF9933]" />
+                        S
+                      </span>
+                      <span className="relative inline-block">
+                        <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-[#FFFFFF] border border-[#CBD5E1]" />
+                        K
+                      </span>
+                      <span className="relative inline-block">
+                        <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-[#138808]" />
+                        I
+                      </span>
+                      LLS
+                    </span>
                   </span>
                 </div>
-                <span className="h-4 w-px bg-[#DCE5E0] dark:bg-[#23473A]" aria-hidden="true" />
-                <span className="font-black text-sm tracking-tight text-[#253B35] dark:text-white pt-1">
-                  WEBORY{" "}
-                  <span className={isBlue ? "text-[#1D4ED8] dark:text-[#60A5FA]" : "text-[#145C43] dark:text-[#6EE7B7]"}>
-                    <span className="relative inline-block">
-                      <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-[#FF9933]" />
-                      S
-                    </span>
-                    <span className="relative inline-block">
-                      <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-[#FFFFFF] border border-[#CBD5E1]" />
-                      K
-                    </span>
-                    <span className="relative inline-block">
-                      <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-[#138808]" />
-                      I
-                    </span>
-                    LLS
-                  </span>
-                </span>
               </div>
-            </div>
 
-            <p className="text-xs sm:text-sm text-[#4E635D] dark:text-[#B5CCC3] leading-relaxed">
-              Practical school technology labs built for Class 5–12 learners with zero heavy setup.{" "}
-              <span className={`font-extrabold tracking-wide ${accentText}`}>
-                LEARN • CREATE • INNOVATE.
-              </span>
-            </p>
-
-            {/* Quick Trust Pills */}
-            <div className="flex flex-wrap gap-1.5">
-              {["Class 5–12", "NEP 2020 Ready", "CBSE • ICSE • State", "100% Ad-Free"].map((badge) => (
-                <span
-                  key={badge}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFFFFF] dark:bg-[#0D1E18] border border-[#DCE5E0] dark:border-[#1E3B31] text-[10px] font-extrabold text-[#253B35] dark:text-[#D1FAE5]"
-                >
-                  <ShieldCheck className="w-3 h-3 text-[#10B981]" />
-                  {badge}
+              <p className="text-xs sm:text-sm text-[#4E635D] dark:text-[#B5CCC3] leading-relaxed">
+                Practical school technology labs built for Class 5–12 learners with zero heavy setup.{" "}
+                <span className={`font-extrabold tracking-wide ${accentText}`}>
+                  LEARN • CREATE • INNOVATE.
                 </span>
-              ))}
+              </p>
+
+              {/* Quick Trust Pills */}
+              <div className="flex flex-wrap gap-1.5">
+                {["Class 5–12", "NEP 2020 Ready", "CBSE • ICSE • State", "100% Ad-Free"].map((badge) => (
+                  <span
+                    key={badge}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFFFFF] dark:bg-[#0D1E18] border border-[#DCE5E0] dark:border-[#1E3B31] text-[10px] font-extrabold text-[#253B35] dark:text-[#D1FAE5]"
+                  >
+                    <ShieldCheck className="w-3 h-3 text-[#10B981] shrink-0" />
+                    {badge}
+                  </span>
+                ))}
+              </div>
             </div>
 
             {/* Role-Based Quick Callback Request */}
             <form
               onSubmit={handleQuickLead}
-              className="p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#0D1E18] border border-[#DCE5E0] dark:border-[#1E3B31] space-y-2.5"
+              className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#0D1E18] border border-[#DCE5E0] dark:border-[#1E3B31] space-y-2.5 w-full min-w-0"
             >
               <div
                 className={`text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1.5 ${accentText}`}
               >
-                <PhoneCall className="w-3.5 h-3.5" /> Request School / Parent Callback
+                <PhoneCall className="w-3.5 h-3.5 shrink-0" />
+                <span>Request School / Parent Callback</span>
               </div>
 
               <div className="grid grid-cols-3 gap-1.5">
@@ -201,7 +204,7 @@ export function NgpFooter({ variant = "forest" }: NgpFooterProps) {
                     key={roleOption}
                     type="button"
                     onClick={() => setCallbackRole(roleOption)}
-                    className={`py-1.5 px-1 rounded-lg text-[10px] font-extrabold border transition-colors truncate ${
+                    className={`py-1.5 px-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold border transition-colors truncate ${
                       callbackRole === roleOption
                         ? "bg-[#145C43] border-[#145C43] text-white"
                         : "bg-[#F3F6F4] dark:bg-[#0A1712] border-[#DCE5E0] dark:border-[#1E3B31] text-[#4E635D] dark:text-[#A9C2B8]"
@@ -218,14 +221,14 @@ export function NgpFooter({ variant = "forest" }: NgpFooterProps) {
                   value={leadName}
                   onChange={(e) => setLeadName(e.target.value)}
                   placeholder="Your Name"
-                  className="px-3 py-2 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#0A1712] text-xs text-[#253B35] dark:text-white placeholder:text-[#7D918B] focus:outline-none focus:ring-2 focus:ring-[#145C43]"
+                  className="w-full min-w-0 px-3 py-2.5 sm:py-2 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#0A1712] text-sm sm:text-xs text-[#253B35] dark:text-white placeholder:text-[#7D918B] focus:outline-none focus:ring-2 focus:ring-[#145C43]"
                 />
                 <input
                   type="tel"
                   value={leadPhone}
                   onChange={(e) => setLeadPhone(e.target.value)}
                   placeholder="Phone / WhatsApp"
-                  className="px-3 py-2 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#0A1712] text-xs text-[#253B35] dark:text-white placeholder:text-[#7D918B] focus:outline-none focus:ring-2 focus:ring-[#145C43]"
+                  className="w-full min-w-0 px-3 py-2.5 sm:py-2 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#0A1712] text-sm sm:text-xs text-[#253B35] dark:text-white placeholder:text-[#7D918B] focus:outline-none focus:ring-2 focus:ring-[#145C43]"
                 />
               </div>
               <button
@@ -244,8 +247,8 @@ export function NgpFooter({ variant = "forest" }: NgpFooterProps) {
             </form>
           </div>
 
-          {/* 4 Individual School Link Cards */}
-          <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+          {/* 4 Individual School Link Cards (1-col mobile, 2x2 tablet/laptop, 4-col wide desktop) */}
+          <div className="lg:col-span-7 xl:col-span-8 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             {/* Column 1: Kenza Program */}
             <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#0D1E18] border border-[#DCE5E0] dark:border-[#1E3B31] flex flex-col justify-between">
               <div>
@@ -400,18 +403,18 @@ export function NgpFooter({ variant = "forest" }: NgpFooterProps) {
                 </h4>
 
                 <div className="space-y-2 text-[11px] text-[#4E635D] dark:text-[#A9C2B8]">
-                  <p className="flex items-start gap-1.5">
+                  <p className="flex items-start gap-2">
                     <Mail className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${accentText}`} />
-                    <span className="min-w-0 truncate">
+                    <span className="min-w-0 flex-1 break-all">
                       <span className="block font-bold text-[#253B35] dark:text-white">Schools Desk</span>
                       <a href="mailto:info@weboryskills.in" className={hoverText}>
                         info@weboryskills.in
                       </a>
                     </span>
                   </p>
-                  <p className="flex items-start gap-1.5">
+                  <p className="flex items-start gap-2">
                     <Mail className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${accentText}`} />
-                    <span className="min-w-0 truncate">
+                    <span className="min-w-0 flex-1 break-all">
                       <span className="block font-bold text-[#253B35] dark:text-white">Student Support</span>
                       <a href="mailto:support@weboryskills.in" className={hoverText}>
                         support@weboryskills.in
@@ -467,8 +470,8 @@ export function NgpFooter({ variant = "forest" }: NgpFooterProps) {
         </div>
 
         {/* Bottom Individual School Legal Bar */}
-        <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#0D1E18] border border-[#DCE5E0] dark:border-[#1E3B31] px-5 py-4 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
-          <p className="text-xs sm:text-sm text-[#4E635D] dark:text-[#A9C2B8] order-2 md:order-1">
+        <div className="rounded-2xl bg-[#FFFFFF] dark:bg-[#0D1E18] border border-[#DCE5E0] dark:border-[#1E3B31] px-4 py-4 sm:px-5 flex flex-col lg:flex-row items-center justify-between gap-4 text-center lg:text-left">
+          <p className="text-xs sm:text-sm text-[#4E635D] dark:text-[#A9C2B8] order-2 lg:order-1 leading-relaxed">
             © {new Date().getFullYear()}{" "}
             <span className="font-extrabold text-[#253B35] dark:text-white">
               KENZA SCHOOL OF FUTURE SKILLS
@@ -478,7 +481,7 @@ export function NgpFooter({ variant = "forest" }: NgpFooterProps) {
               Made for Young Innovators.
             </span>
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-2 order-1 md:order-2">
+          <div className="w-full lg:w-auto grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2 order-1 lg:order-2">
             {[
               { href: "/kenza/faq", label: "School FAQs" },
               { href: "/kenza/privacy", label: "Student Privacy" },
@@ -488,7 +491,7 @@ export function NgpFooter({ variant = "forest" }: NgpFooterProps) {
               <Link
                 key={legal.href}
                 href={legal.href}
-                className={`px-3 py-1.5 rounded-lg bg-[#F3F6F4] dark:bg-[#0A1712] border border-[#DCE5E0] dark:border-[#1E3B31] text-[11px] font-bold text-[#4E635D] dark:text-[#A9C2B8] ${hoverText} transition-colors`}
+                className={`text-center px-3 py-2 sm:py-1.5 rounded-lg bg-[#F3F6F4] dark:bg-[#0A1712] border border-[#DCE5E0] dark:border-[#1E3B31] text-[11px] font-bold text-[#4E635D] dark:text-[#A9C2B8] ${hoverText} transition-colors whitespace-nowrap`}
               >
                 {legal.label}
               </Link>

@@ -234,7 +234,7 @@ export function JuniorCodeLab() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id as LabTab)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-all ${
                   activeTab === tab.id
                     ? "bg-[#145C43] text-white shadow-sm"
                     : "text-[#4E635D] dark:text-[#A9C2B8] hover:text-[#145C43]"
@@ -295,7 +295,7 @@ export function JuniorCodeLab() {
                   rows={7}
                   spellCheck={false}
                   aria-label="Editable student code"
-                  className="w-full bg-transparent text-xs sm:text-sm font-mono text-white leading-relaxed focus:outline-none resize-y selectable"
+                  className="w-full bg-transparent text-sm sm:text-xs font-mono text-white leading-relaxed focus:outline-none resize-y selectable"
                 />
                 <div className="flex flex-wrap items-center gap-2.5 mt-4 pt-3 border-t border-white/10">
                   <button
@@ -369,7 +369,7 @@ export function JuniorCodeLab() {
                 rows={9}
                 spellCheck={false}
                 aria-label="Editable HTML snippet"
-                className="w-full flex-1 bg-transparent text-xs font-mono text-white leading-relaxed focus:outline-none resize-y selectable"
+                className="w-full flex-1 bg-transparent text-sm sm:text-xs font-mono text-white leading-relaxed focus:outline-none resize-y selectable"
               />
             </div>
 
@@ -457,7 +457,7 @@ export function JuniorCodeLab() {
                 value={aiQuestion}
                 onChange={(e) => setAiQuestion(e.target.value)}
                 placeholder="Ask any coding, AI, or school tech question..."
-                className="flex-1 min-w-0 px-4 py-2.5 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#0A1712] text-sm text-[#253B35] dark:text-white placeholder:text-[#7D918B] focus:outline-none focus:ring-2 focus:ring-[#145C43]"
+                className="flex-1 min-w-0 px-4 py-2.5 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#0A1712] text-base sm:text-sm text-[#253B35] dark:text-white placeholder:text-[#7D918B] focus:outline-none focus:ring-2 focus:ring-[#145C43]"
               />
               <button
                 type="submit"

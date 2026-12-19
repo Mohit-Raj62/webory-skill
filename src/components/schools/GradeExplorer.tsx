@@ -156,7 +156,7 @@ export function GradeExplorer() {
   return (
     <div className="space-y-6">
       {/* Grade Selector Pills */}
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className="grid grid-cols-1 sm:flex sm:flex-wrap justify-center gap-2.5 sm:gap-3">
         {GRADE_TRACKS.map((track) => {
           const Icon = track.icon;
           const isActive = track.id === selected;
@@ -165,7 +165,7 @@ export function GradeExplorer() {
               key={track.id}
               type="button"
               onClick={() => setSelected(track.id)}
-              className={`flex items-center gap-3 px-5 py-3.5 rounded-2xl border text-left transition-all duration-200 ${
+              className={`w-full sm:w-auto flex items-center gap-3 px-4 sm:px-5 py-3 sm:py-3.5 rounded-2xl border text-left transition-all duration-200 ${
                 isActive
                   ? "border-[#145C43] bg-[#145C43] text-white shadow-md shadow-[#145C43]/15"
                   : "border-[#DCE5E0] dark:border-[#1E3B31] bg-[#FFFFFF] dark:bg-[#0D1E18] text-[#253B35] dark:text-[#E2ECE7] hover:border-[#145C43]"

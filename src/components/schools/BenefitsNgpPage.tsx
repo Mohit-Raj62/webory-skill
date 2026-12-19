@@ -142,7 +142,7 @@ export function BenefitsNgpPage() {
 
   return (
     <div className={isDark ? "dark" : ""}>
-      <div className="min-h-screen flex flex-col bg-[#FFFFFF] dark:bg-[#081410] text-[#253B35] dark:text-[#EEF3F0] transition-colors duration-300 relative overflow-x-hidden">
+      <div className="min-h-screen flex flex-col bg-[#FFFFFF] dark:bg-[#081410] text-[#253B35] dark:text-[#EEF3F0] transition-colors duration-300 relative overflow-x-clip">
         {/* Standalone Header */}
         <header className="sticky top-0 z-40 bg-[#FFFFFF]/95 dark:bg-[#081410]/95 backdrop-blur-md border-b border-[#E3ECE7] dark:border-[#1B332A]">
           <div className="container mx-auto px-4 sm:px-6 h-16 md:h-[74px] flex items-center justify-between gap-3">
@@ -407,7 +407,7 @@ export function BenefitsNgpPage() {
                 <p className="text-sm text-[#4E635D] dark:text-[#A9C2B8]">
                   Earn milestone XP and QR-verified Webory Skills certificates.
                 </p>
-                <div className="rounded-2xl overflow-hidden border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#FFFFFF] dark:bg-[#0D1E18] p-3 shadow-sm max-w-md flex flex-col sm:flex-row items-center gap-3">
+                <div className="rounded-2xl overflow-hidden border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#FFFFFF] dark:bg-[#0D1E18] p-3 shadow-sm w-full sm:max-w-md flex flex-col sm:flex-row items-center gap-3">
                   <img
                     src="/sample-certificate.jpg"
                     alt="Sample Webory Skills QR-Verified Certificate"

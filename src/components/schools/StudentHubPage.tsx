@@ -283,7 +283,7 @@ export function StudentHubPage() {
 
   return (
     <div className={isDark ? "dark" : ""}>
-      <div className="min-h-screen flex flex-col bg-[#FFFFFF] dark:bg-[#081410] text-[#253B35] dark:text-[#EEF3F0] transition-colors duration-300 relative overflow-x-hidden">
+      <div className="min-h-screen flex flex-col bg-[#FFFFFF] dark:bg-[#081410] text-[#253B35] dark:text-[#EEF3F0] transition-colors duration-300 relative overflow-x-clip">
         {/* Standalone Header */}
         <header className="sticky top-0 z-40 bg-[#FFFFFF]/95 dark:bg-[#081410]/95 backdrop-blur-md border-b border-[#E3ECE7] dark:border-[#1B332A]">
           <div className="container mx-auto px-4 sm:px-6 h-16 md:h-[74px] flex items-center justify-between gap-3">
@@ -399,7 +399,7 @@ export function StudentHubPage() {
                 </div>
 
                 {/* Live Student XP & Badges Pill */}
-                <div className="rounded-3xl bg-[#FFFFFF] dark:bg-[#0D1E18] border border-[#DCE5E0] dark:border-[#1E3B31] p-4 sm:p-5 shadow-sm space-y-3 shrink-0 lg:min-w-[300px]">
+                <div className="w-full lg:w-auto lg:min-w-[300px] rounded-3xl bg-[#FFFFFF] dark:bg-[#0D1E18] border border-[#DCE5E0] dark:border-[#1E3B31] p-4 sm:p-5 shadow-sm space-y-3 shrink-0">
                   <div className="flex items-center justify-between gap-4">
                     <div className="flex items-center gap-2">
                       <div className="w-10 h-10 rounded-xl bg-[#FEF3C7] text-[#D97706] flex items-center justify-center">
@@ -441,7 +441,7 @@ export function StudentHubPage() {
 
               {/* Tool Switcher + Class Band Filter */}
               <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pt-2">
-                <div className="flex flex-wrap gap-2">
+                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 md:flex-wrap md:overflow-visible md:pb-0">
                   {TABS.map((tab) => {
                     const Icon = tab.icon;
                     const active = activeTab === tab.id;
@@ -450,7 +450,7 @@ export function StudentHubPage() {
                         key={tab.id}
                         type="button"
                         onClick={() => setActiveTab(tab.id)}
-                        className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold border transition-all ${
+                        className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold border whitespace-nowrap shrink-0 transition-all ${
                           active
                             ? "bg-[#145C43] border-[#145C43] text-white shadow-sm"
                             : "bg-[#FFFFFF] dark:bg-[#0D1E18] border-[#DCE5E0] dark:border-[#1E3B31] text-[#253B35] dark:text-[#E2ECE7] hover:border-[#145C43]"
@@ -464,13 +464,13 @@ export function StudentHubPage() {
                 </div>
 
                 {(activeTab === "practicals" || activeTab === "projects" || activeTab === "quizzes") && (
-                  <div className="flex items-center gap-1.5 bg-[#FFFFFF] dark:bg-[#0D1E18] border border-[#DCE5E0] dark:border-[#1E3B31] p-1 rounded-2xl w-fit">
+                  <div className="grid grid-cols-4 sm:flex items-center gap-1 bg-[#FFFFFF] dark:bg-[#0D1E18] border border-[#DCE5E0] dark:border-[#1E3B31] p-1 rounded-2xl w-full sm:w-fit">
                     {(["All", "5-7", "8-10", "11-12"] as GradeFilter[]).map((g) => (
                       <button
                         key={g}
                         type="button"
                         onClick={() => setGradeFilter(g)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-colors ${
+                        className={`px-2 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold whitespace-nowrap transition-colors ${
                           gradeFilter === g
                             ? "bg-[#145C43] text-white"
                             : "text-[#4E635D] dark:text-[#A9C2B8] hover:text-[#145C43]"
@@ -719,7 +719,7 @@ export function StudentHubPage() {
                     value={aiInput}
                     onChange={(e) => setAiInput(e.target.value)}
                     placeholder="Ask a Python, HTML, Flowchart, or Science concept question..."
-                    className="flex-1 px-4 py-3 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#081410] text-sm text-[#253B35] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#145C43]"
+                    className="flex-1 min-w-0 px-4 py-3 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#081410] text-base sm:text-sm text-[#253B35] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#145C43]"
                   />
                   <button
                     type="submit"
@@ -768,15 +768,15 @@ export function StudentHubPage() {
                             key={row.syntax}
                             className="rounded-xl bg-[#F3F6F4] dark:bg-[#081410] border border-[#DCE5E0] dark:border-[#1E3B31] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                           >
-                            <div>
-                              <code className="text-xs font-extrabold text-[#145C43] dark:text-[#6EE7B7]">
+                            <div className="min-w-0">
+                              <code className="text-xs font-extrabold text-[#145C43] dark:text-[#6EE7B7] break-words">
                                 {row.syntax}
                               </code>
                               <div className="text-xs text-[#253B35] dark:text-[#E2ECE7] mt-0.5">
                                 {row.meaning}
                               </div>
                             </div>
-                            <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#FFFFFF] dark:bg-[#0D1E18] border border-[#DCE5E0] dark:border-[#1E3B31] text-[#4E635D] dark:text-[#A9C2B8] shrink-0">
+                            <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#FFFFFF] dark:bg-[#0D1E18] border border-[#DCE5E0] dark:border-[#1E3B31] text-[#4E635D] dark:text-[#A9C2B8] w-fit sm:max-w-[48%] break-words">
                               {row.example}
                             </span>
                           </div>
@@ -833,13 +833,13 @@ export function StudentHubPage() {
                 id="hub-live-runner"
                 className="scroll-mt-24 rounded-3xl border-2 border-[#145C43]/30 dark:border-[#1E3B31] bg-[#FFFFFF] dark:bg-[#0D1E18] overflow-hidden shadow-md"
               >
-                <div className="px-5 py-4 bg-[#F3F6F4] dark:bg-[#0A1712] border-b border-[#E3ECE7] dark:border-[#1E3B31] flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <Terminal className="w-4 h-4 text-[#145C43] dark:text-[#6EE7B7]" />
-                    <span className="text-sm font-black text-[#253B35] dark:text-white">
+                <div className="px-4 sm:px-5 py-4 bg-[#F3F6F4] dark:bg-[#0A1712] border-b border-[#E3ECE7] dark:border-[#1E3B31] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Terminal className="w-4 h-4 text-[#145C43] dark:text-[#6EE7B7] shrink-0" />
+                    <span className="text-xs sm:text-sm font-black text-[#253B35] dark:text-white truncate">
                       Live Practice Runner: {runnerTitle}
                     </span>
-                    <span className="px-2 py-0.5 rounded-full bg-[#D1FAE5] text-[#065F46] text-[10px] font-extrabold uppercase">
+                    <span className="px-2 py-0.5 rounded-full bg-[#D1FAE5] text-[#065F46] text-[10px] font-extrabold uppercase shrink-0">
                       {runnerLang}
                     </span>
                   </div>
@@ -848,7 +848,7 @@ export function StudentHubPage() {
                       type="button"
                       onClick={runLiveCode}
                       disabled={isRunning}
-                      className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#145C43] hover:bg-[#0F4633] disabled:opacity-60 text-white text-xs font-extrabold transition-colors"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:py-2 rounded-xl bg-[#145C43] hover:bg-[#0F4633] disabled:opacity-60 text-white text-xs font-extrabold transition-colors shrink-0"
                     >
                       {isRunning ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
                       {isRunning ? "Running..." : "Run Live (+10 XP)"}

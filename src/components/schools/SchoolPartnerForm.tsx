@@ -137,7 +137,7 @@ export function SchoolPartnerForm() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={role === "school" ? "e.g., Dr. Sunita Verma" : "e.g., Riya Sharma"}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#0A1712] text-sm text-[#253B35] dark:text-white placeholder:text-[#7D918B] focus:outline-none focus:ring-2 focus:ring-[#145C43]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#0A1712] text-base sm:text-sm text-[#253B35] dark:text-white placeholder:text-[#7D918B] focus:outline-none focus:ring-2 focus:ring-[#145C43]"
           />
         </div>
         <div>
@@ -150,7 +150,7 @@ export function SchoolPartnerForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="office@school.edu.in"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#0A1712] text-sm text-[#253B35] dark:text-white placeholder:text-[#7D918B] focus:outline-none focus:ring-2 focus:ring-[#145C43]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#0A1712] text-base sm:text-sm text-[#253B35] dark:text-white placeholder:text-[#7D918B] focus:outline-none focus:ring-2 focus:ring-[#145C43]"
           />
         </div>
         <div>
@@ -162,7 +162,7 @@ export function SchoolPartnerForm() {
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="+91 98XXXXXXXX"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#0A1712] text-sm text-[#253B35] dark:text-white placeholder:text-[#7D918B] focus:outline-none focus:ring-2 focus:ring-[#145C43]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#0A1712] text-base sm:text-sm text-[#253B35] dark:text-white placeholder:text-[#7D918B] focus:outline-none focus:ring-2 focus:ring-[#145C43]"
           />
         </div>
         <div>
@@ -174,7 +174,7 @@ export function SchoolPartnerForm() {
             value={city}
             onChange={(e) => setCity(e.target.value)}
             placeholder="e.g., Patna, Bihar"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#0A1712] text-sm text-[#253B35] dark:text-white placeholder:text-[#7D918B] focus:outline-none focus:ring-2 focus:ring-[#145C43]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#0A1712] text-base sm:text-sm text-[#253B35] dark:text-white placeholder:text-[#7D918B] focus:outline-none focus:ring-2 focus:ring-[#145C43]"
           />
         </div>
       </div>
@@ -212,7 +212,7 @@ export function SchoolPartnerForm() {
               ? "Looking for annual Coding & AI curriculum, teacher workshops, or campus demo..."
               : "Interested in Python basics, AI projects, or student batch registration..."
           }
-          className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#0A1712] text-sm text-[#253B35] dark:text-white placeholder:text-[#7D918B] focus:outline-none focus:ring-2 focus:ring-[#145C43] resize-none"
+          className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#0A1712] text-base sm:text-sm text-[#253B35] dark:text-white placeholder:text-[#7D918B] focus:outline-none focus:ring-2 focus:ring-[#145C43] resize-none"
         />
       </div>
 

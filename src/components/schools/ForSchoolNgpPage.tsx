@@ -157,7 +157,7 @@ export function ForSchoolNgpPage() {
 
   return (
     <div className={isDark ? "dark" : ""}>
-      <div className="min-h-screen flex flex-col bg-[#FFFFFF] dark:bg-[#081410] text-[#253B35] dark:text-[#EEF3F0] transition-colors duration-300 relative overflow-x-hidden">
+      <div className="min-h-screen flex flex-col bg-[#FFFFFF] dark:bg-[#081410] text-[#253B35] dark:text-[#EEF3F0] transition-colors duration-300 relative overflow-x-clip">
         {/* Standalone Header */}
         <header className="sticky top-0 z-40 bg-[#FFFFFF]/95 dark:bg-[#081410]/95 backdrop-blur-md border-b border-[#E3ECE7] dark:border-[#1B332A]">
           <div className="container mx-auto px-4 sm:px-6 h-16 md:h-[74px] flex items-center justify-between gap-3">
@@ -411,13 +411,13 @@ export function ForSchoolNgpPage() {
                       <div className="text-xs font-bold text-[#4E635D] dark:text-[#A9C2B8]">
                         1. Student Strength
                       </div>
-                      <div className="grid grid-cols-3 gap-2">
+                      <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                         {(["100-250", "250-600", "600+"] as const).map((s) => (
                           <button
                             key={s}
                             type="button"
                             onClick={() => setStrength(s)}
-                            className={`py-2 px-3 rounded-xl text-xs font-bold border transition-colors ${
+                            className={`py-2 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold border whitespace-nowrap transition-colors ${
                               strength === s
                                 ? "bg-[#145C43] text-white border-[#145C43]"
                                 : "bg-[#F3F6F4] dark:bg-[#0A1712] text-[#253B35] dark:text-[#E2ECE7] border-[#DCE5E0] dark:border-[#1E3B31]"
@@ -433,13 +433,13 @@ export function ForSchoolNgpPage() {
                       <div className="text-xs font-bold text-[#4E635D] dark:text-[#A9C2B8]">
                         2. Target Classes
                       </div>
-                      <div className="grid grid-cols-3 gap-2">
+                      <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                         {(["5-8", "5-10", "5-12"] as const).map((g) => (
                           <button
                             key={g}
                             type="button"
                             onClick={() => setGrades(g)}
-                            className={`py-2 px-3 rounded-xl text-xs font-bold border transition-colors ${
+                            className={`py-2 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold border whitespace-nowrap transition-colors ${
                               grades === g
                                 ? "bg-[#145C43] text-white border-[#145C43]"
                                 : "bg-[#F3F6F4] dark:bg-[#0A1712] text-[#253B35] dark:text-[#E2ECE7] border-[#DCE5E0] dark:border-[#1E3B31]"
@@ -541,7 +541,7 @@ export function ForSchoolNgpPage() {
                     className="w-full h-56 object-cover object-top rounded-2xl"
                   />
                 </div>
-                <div className="rounded-2xl p-4 bg-[#FFFFFF] dark:bg-[#0D1E18] border border-[#DCE5E0] dark:border-[#1E3B31] flex items-center justify-between gap-4 shadow-sm">
+                <div className="rounded-2xl p-4 bg-[#FFFFFF] dark:bg-[#0D1E18] border border-[#DCE5E0] dark:border-[#1E3B31] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
                   <div className="space-y-0.5">
                     <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#059669] dark:text-[#6EE7B7]">
                       Co-Branded School Kit

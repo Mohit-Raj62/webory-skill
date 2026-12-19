@@ -707,7 +707,7 @@ export function ProgramNgpPage() {
 
   return (
     <div className={isDark ? "dark" : ""}>
-      <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#090D16] text-[#0F172A] dark:text-[#F1F5F9] transition-colors duration-300 relative overflow-x-hidden">
+      <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#090D16] text-[#0F172A] dark:text-[#F1F5F9] transition-colors duration-300 relative overflow-x-clip">
         {/* Standalone Header */}
         <header className="sticky top-0 z-40 bg-[#FFFFFF]/95 dark:bg-[#0B1120]/95 backdrop-blur-md border-b border-[#E2E8F0] dark:border-[#1E293B]">
           <div className="container mx-auto px-4 sm:px-6 h-16 md:h-[74px] flex items-center justify-between gap-3">
@@ -850,7 +850,7 @@ export function ProgramNgpPage() {
                   </p>
 
                   {/* Grade Selector Tabs */}
-                  <div className="pt-2 flex flex-wrap gap-2.5">
+                  <div className="pt-2 grid grid-cols-1 sm:flex sm:flex-wrap gap-2.5">
                     {(Object.keys(PROGRAM_DATA) as GradeBand[]).map((band) => {
                       const item = PROGRAM_DATA[band];
                       const selected = activeGrade === band;
@@ -859,7 +859,7 @@ export function ProgramNgpPage() {
                           key={band}
                           type="button"
                           onClick={() => handleGradeSwitch(band, true)}
-                          className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all ${
+                          className={`w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all text-left sm:text-center ${
                             selected
                               ? "bg-[#FFFFFF] text-[#1E3A8A] shadow-md"
                               : "bg-white/15 hover:bg-white/25 text-white border border-white/20"

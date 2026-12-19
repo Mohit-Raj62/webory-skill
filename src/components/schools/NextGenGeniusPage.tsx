@@ -551,7 +551,7 @@ export function NextGenGeniusPage() {
 
           {/* INTERACTIVE SCROLL EXPAND SHOWCASE */}
           <section className="container mx-auto px-4 sm:px-6 pb-12 lg:pb-16">
-            <div className="rounded-3xl overflow-hidden border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#0B2219] shadow-md h-[420px] sm:h-[520px] relative">
+            <div className="rounded-3xl overflow-hidden border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#0B2219] shadow-md h-[340px] sm:h-[460px] lg:h-[520px] relative">
               <ScrollExpand
                 src="/images/ngp/tech-exhibition.jpg"
                 alt="School students showcasing Kenza School of Future Skills coding and AI builds"
@@ -810,7 +810,7 @@ export function NextGenGeniusPage() {
                 </div>
 
                 <div className="lg:col-span-6 p-4 sm:p-6">
-                  <div className="relative w-full h-[480px] sm:h-[600px] rounded-3xl overflow-hidden bg-gradient-to-b from-[#FFFFFF] via-[#ECFDF5] to-[#DCECE4] dark:from-[#0B2219] dark:via-[#0D2A1F] dark:to-[#081410] border border-[#DCE5E0] dark:border-[#1E3B31] shadow-inner">
+                  <div className="relative w-full h-[360px] sm:h-[480px] lg:h-[580px] rounded-3xl overflow-hidden bg-gradient-to-b from-[#FFFFFF] via-[#ECFDF5] to-[#DCECE4] dark:from-[#0B2219] dark:via-[#0D2A1F] dark:to-[#081410] border border-[#DCE5E0] dark:border-[#1E3B31] shadow-inner">
                     <Lanyard
                       frontImage="/images/ngp/ngp-card-front.png"
                       backImage="/images/ngp/ngp-card-back.png"
@@ -848,7 +848,7 @@ export function NextGenGeniusPage() {
             <div className="rounded-3xl bg-[#F3F6F4] dark:bg-[#0D1E18] border border-[#DCE5E0] dark:border-[#1E3B31] border-l-4 border-l-[#145C43] overflow-hidden">
               <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
                 <div className="lg:col-span-5 p-5 pb-0 lg:p-6">
-                  <div className="relative w-full h-[320px] sm:h-[420px] lg:h-[460px] rounded-2xl overflow-hidden border border-[#DCE5E0] dark:border-[#1E3B31] shadow-sm bg-[#145C43]">
+                  <div className="relative w-full h-[260px] sm:h-[380px] lg:h-[460px] rounded-2xl overflow-hidden border border-[#DCE5E0] dark:border-[#1E3B31] shadow-sm bg-[#145C43]">
                     <DitherVeil
                       src="/images/ngp/school-campus.jpg"
                       pattern="floyd"

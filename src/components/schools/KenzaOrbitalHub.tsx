@@ -132,8 +132,8 @@ const SKILL_NODES: SkillNode[] = [
 ];
 
 const CENTER = 240;
-const INNER_R = 112;
-const OUTER_R = 190;
+const INNER_R = 96;
+const OUTER_R = 172;
 
 function polarPoint(ring: "inner" | "outer", angleDeg: number) {
   const rad = (angleDeg * Math.PI) / 180;
@@ -150,7 +150,7 @@ export function KenzaOrbitalHub() {
 
   return (
     <section className="container mx-auto px-4 sm:px-6 py-10 lg:py-16">
-      <div className="rounded-3xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-gradient-to-br from-[#F8FBFA] via-[#FFFFFF] to-[#F3F6F4] dark:from-[#0A1712] dark:via-[#0D1E18] dark:to-[#081410] p-6 sm:p-10 lg:p-12 shadow-sm overflow-hidden">
+      <div className="rounded-3xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-gradient-to-br from-[#F8FBFA] via-[#FFFFFF] to-[#F3F6F4] dark:from-[#0A1712] dark:via-[#0D1E18] dark:to-[#081410] p-5 sm:p-10 lg:p-12 shadow-sm overflow-x-clip">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* Left Content */}
           <div className="lg:col-span-5 space-y-5">
@@ -213,7 +213,7 @@ export function KenzaOrbitalHub() {
           </div>
 
           {/* Right Orbital Skill Network (Rotating Dual Orbits + Center KENZA Logo) */}
-          <div className="lg:col-span-7 flex items-center justify-center">
+          <div className="lg:col-span-7 flex items-center justify-center px-2 sm:px-0">
             <style>{`
               @keyframes kenzaOrbitCw {
                 from { transform: rotate(0deg); }
