@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion } from "framer-motion";
 import {
   Home,
   GraduationCap,
@@ -29,9 +29,11 @@ interface TabItem {
 }
 
 export function MobileBottomNav() {
+  const [mounted, setMounted] = useState(false);
   const [isHiddenByMain, setIsHiddenByMain] = useState(false);
   const [isStandalone, setIsStandalone] = useState(false);
   const [ngpDark, setNgpDark] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const { user } = useAuth();
 
@@ -63,6 +65,7 @@ export function MobileBottomNav() {
       }
     };
 
+    setMounted(true);
     checkStandalone();
     syncNgpTheme();
 
@@ -118,7 +121,55 @@ export function MobileBottomNav() {
     }
   }, [isStandalone, isRestrictedPage, isHiddenByMain]);
 
-  if (!isStandalone || isRestrictedPage || isHiddenByMain) return null;
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const vv = window.visualViewport;
+    if (!vv) return;
+
+    let rafId = 0;
+    let lastBottom = "0px";
+
+    const syncViewportBottom = () => {
+      rafId = 0;
+      const el = containerRef.current;
+      if (!el) return;
+
+      // Ignore pinch-zoom scaling; only lock against scroll/toolbar viewport drift at 1x scale
+      if (Math.abs((vv.scale || 1) - 1) > 0.01) {
+        if (lastBottom !== "0px") {
+          lastBottom = "0px";
+          el.style.bottom = "0px";
+        }
+        return;
+      }
+
+      const layoutHeight = window.innerHeight || document.documentElement.clientHeight;
+      const offset = Math.max(0, Math.round(layoutHeight - (vv.offsetTop + vv.height)));
+      const nextBottom = `${offset}px`;
+      if (nextBottom !== lastBottom) {
+        lastBottom = nextBottom;
+        el.style.bottom = nextBottom;
+      }
+    };
+
+    const scheduleSync = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(syncViewportBottom);
+      }
+    };
+
+    vv.addEventListener("resize", scheduleSync, { passive: true });
+    vv.addEventListener("scroll", scheduleSync, { passive: true });
+    scheduleSync();
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      vv.removeEventListener("resize", scheduleSync);
+      vv.removeEventListener("scroll", scheduleSync);
+    };
+  }, [mounted, isStandalone, isRestrictedPage, isHiddenByMain]);
+
+  if (!mounted || !isStandalone || isRestrictedPage || isHiddenByMain) return null;
 
   const tabs: TabItem[] = isNgpRoute
     ? [
@@ -204,15 +255,24 @@ export function MobileBottomNav() {
 
   const isLightNgp = isNgpRoute && !ngpDark;
 
-  return (
+  return createPortal(
     <div
+      ref={containerRef}
       className="lg:hidden fixed inset-x-0 bottom-0 z-[100] px-3 pb-[calc(10px+env(safe-area-inset-bottom,0px))] pointer-events-none print:!hidden"
-      style={{ WebkitTransform: "translateZ(0)", transform: "translateZ(0)" }}
+      style={{
+        position: "fixed",
+        left: 0,
+        right: 0,
+        bottom: 0,
+        WebkitTransform: "translate3d(0, 0, 0)",
+        transform: "translate3d(0, 0, 0)",
+        WebkitBackfaceVisibility: "hidden",
+        backfaceVisibility: "hidden",
+        willChange: "transform",
+        contain: "layout style",
+      }}
     >
-      <motion.nav
-        initial={{ y: 40, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ type: "spring", stiffness: 320, damping: 28 }}
+      <nav
         aria-label="Mobile App Navigation"
         className={cn(
           "pointer-events-auto mx-auto max-w-md rounded-[22px] backdrop-blur-2xl backdrop-saturate-150 px-1.5 py-1.5 flex items-center justify-between gap-0.5 transition-colors duration-300",
@@ -231,17 +291,11 @@ export function MobileBottomNav() {
               href={tab.href}
               className="relative flex-1 min-w-0 select-none [-webkit-tap-highlight-color:transparent]"
             >
-              <motion.div
-                whileTap={{ scale: 0.92 }}
-                transition={{ type: "spring", stiffness: 450, damping: 26 }}
-                className="relative flex flex-col items-center justify-center h-[54px] rounded-2xl px-1"
-              >
+              <div className="relative flex flex-col items-center justify-center h-[54px] rounded-2xl px-1 active:scale-95 transition-transform duration-150">
                 {tab.isActive && (
-                  <motion.div
-                    layoutId="mobile-tab-pill"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  <div
                     className={cn(
-                      "absolute inset-0 rounded-2xl -z-10",
+                      "absolute inset-0 rounded-2xl -z-10 transition-colors duration-200",
                       isLightNgp
                         ? "bg-[#ECFDF5] border border-[#145C43]/15"
                         : isNgpRoute
@@ -301,11 +355,12 @@ export function MobileBottomNav() {
                 >
                   {tab.label}
                 </span>
-              </motion.div>
+              </div>
             </Link>
           );
         })}
-      </motion.nav>
-    </div>
+      </nav>
+    </div>,
+    document.body
   );
 }
