@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { NgpLogo } from "@/components/schools/NgpLogo";
 import { NgpFooter } from "@/components/schools/NgpFooter";
+import { useIsStandaloneApp } from "@/components/schools/useIsStandaloneApp";
 import { useAuth } from "@/components/auth/session-provider";
 import {
   Sun,
@@ -646,6 +647,7 @@ export function ProgramNgpPage() {
   const [mounted, setMounted] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeGrade, setActiveGrade] = useState<GradeBand>("5-7");
+  const isStandalone = useIsStandaloneApp();
   const [expandedModule, setExpandedModule] = useState<string | null>(null);
   const [liveCourses, setLiveCourses] = useState<LiveCourse[]>([]);
 
@@ -769,18 +771,20 @@ export function ProgramNgpPage() {
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
 
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen((prev) => !prev)}
-                aria-label="Toggle Menu"
-                className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl border border-[#CBD5E1] dark:border-[#334155] bg-[#F1F5F9] dark:bg-[#1E293B] text-[#0F172A] dark:text-white"
-              >
-                {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-              </button>
+              {!isStandalone && (
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen((prev) => !prev)}
+                  aria-label="Toggle Menu"
+                  className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl border border-[#CBD5E1] dark:border-[#334155] bg-[#F1F5F9] dark:bg-[#1E293B] text-[#0F172A] dark:text-white"
+                >
+                  {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+                </button>
+              )}
             </div>
           </div>
 
-          {mobileMenuOpen && (
+          {mobileMenuOpen && !isStandalone && (
             <div className="lg:hidden border-t border-[#E2E8F0] dark:border-[#1E293B] bg-[#FFFFFF] dark:bg-[#0B1120] px-4 py-4 space-y-3">
               <div className="grid grid-cols-2 gap-2">
                 {navItems.map((item) => (

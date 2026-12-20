@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { NgpLogo } from "@/components/schools/NgpLogo";
 import { NgpFooter } from "@/components/schools/NgpFooter";
+import { useIsStandaloneApp } from "@/components/schools/useIsStandaloneApp";
 import { useAuth } from "@/components/auth/session-provider";
 import {
   Sun,
@@ -105,6 +106,7 @@ export function BenefitsNgpPage() {
   const [mounted, setMounted] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [audience, setAudience] = useState<AudienceKey>("students");
+  const isStandalone = useIsStandaloneApp();
 
   useEffect(() => {
     setMounted(true);
@@ -204,18 +206,20 @@ export function BenefitsNgpPage() {
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
 
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen((prev) => !prev)}
-                aria-label="Toggle Menu"
-                className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#0F211B] text-[#253B35] dark:text-white"
-              >
-                {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-              </button>
+              {!isStandalone && (
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen((prev) => !prev)}
+                  aria-label="Toggle Menu"
+                  className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#0F211B] text-[#253B35] dark:text-white"
+                >
+                  {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+                </button>
+              )}
             </div>
           </div>
 
-          {mobileMenuOpen && (
+          {mobileMenuOpen && !isStandalone && (
             <div className="lg:hidden border-t border-[#E3ECE7] dark:border-[#1B332A] bg-[#FFFFFF] dark:bg-[#081410] px-4 py-4 space-y-3">
               <div className="grid grid-cols-2 gap-2">
                 {navItems.map((item) => (

@@ -9,6 +9,7 @@ import { NgpFooter } from "@/components/schools/NgpFooter";
 import { JuniorCodeLab } from "@/components/schools/JuniorCodeLab";
 import { GradeExplorer } from "@/components/schools/GradeExplorer";
 import { SchoolPartnerForm } from "@/components/schools/SchoolPartnerForm";
+import { useIsStandaloneApp } from "@/components/schools/useIsStandaloneApp";
 import { KenzaOrbitalHub } from "@/components/schools/KenzaOrbitalHub";
 import { KenzaJourneyStack } from "@/components/schools/KenzaJourneyStack";
 import ScrollExpand from "./ScrollExpand";
@@ -111,6 +112,7 @@ export function NextGenGeniusPage() {
   const [mounted, setMounted] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const isStandalone = useIsStandaloneApp();
 
   useEffect(() => {
     setMounted(true);
@@ -204,18 +206,20 @@ export function NextGenGeniusPage() {
                 <ArrowRight className="w-3.5 h-3.5" />
               </a>
 
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen((prev) => !prev)}
-                aria-label="Toggle Menu"
-                className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#0F211B] text-[#253B35] dark:text-white"
-              >
-                {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-              </button>
+              {!isStandalone && (
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen((prev) => !prev)}
+                  aria-label="Toggle Menu"
+                  className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#0F211B] text-[#253B35] dark:text-white"
+                >
+                  {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+                </button>
+              )}
             </div>
           </div>
 
-          {mobileMenuOpen && (
+          {mobileMenuOpen && !isStandalone && (
             <div className="lg:hidden border-t border-[#E3ECE7] dark:border-[#1B332A] bg-[#FFFFFF] dark:bg-[#081410] px-4 py-4 space-y-3">
               <div className="grid grid-cols-2 gap-2">
                 {navItems.map((item) => (
