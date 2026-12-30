@@ -3,6 +3,7 @@ import { Hero } from "@/components/landing/hero";
 import nextDynamic from 'next/dynamic';
 
 const WhyWeboryAndTrust = nextDynamic(() => import('@/components/landing/why-webory-trust').then(mod => mod.WhyWeboryAndTrust));
+const TracxnRecognition = nextDynamic(() => import('@/components/landing/tracxn-recognition').then(mod => mod.TracxnRecognition));
 const EnrolledCourses = nextDynamic(() => import('@/components/landing/enrolled-courses').then(mod => mod.EnrolledCourses));
 const AppliedInternships = nextDynamic(() => import('@/components/landing/applied-internships').then(mod => mod.AppliedInternships));
 const CoursesPreview = nextDynamic(() => import('@/components/landing/courses-preview').then(mod => mod.CoursesPreview));
@@ -93,6 +94,12 @@ export default async function Home() {
             <ScrollReveal style="fade-up">
                 <Suspense fallback={<FeatureSkeleton />}>
                     <WhyWeboryAndTrust />
+                </Suspense>
+            </ScrollReveal>
+
+            <ScrollReveal style="fade-up">
+                <Suspense fallback={<SectionSkeleton height="h-[220px]" />}>
+                    <TracxnRecognition />
                 </Suspense>
             </ScrollReveal>
 

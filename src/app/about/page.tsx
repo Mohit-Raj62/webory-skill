@@ -5,6 +5,7 @@ import { Navbar } from "@/components/ui/navbar";
 import { Footer } from "@/components/ui/footer";
 import { HeroSection } from "@/components/about/HeroSection";
 import { TechStack } from "@/components/about/TechStack";
+import { IndustryPresence } from "@/components/about/IndustryPresence";
 import dbConnect from "@/lib/db";
 import User from "@/models/User";
 import Internship from "@/models/Internship";
@@ -249,6 +250,7 @@ export default async function AboutPage() {
 
             <HeroSection />
             <TrustAccreditationSection />
+            <IndustryPresence />
             <TechStack />
             <StatsSection stats={stats} />
             <LeadershipSection />
