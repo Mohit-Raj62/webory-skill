@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, Suspense } from "react";
+import { formatPhoneWithStdCode } from "@/lib/phone";
+import { PhoneInput } from "@/components/ui/phone-input";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { SchoolAuthShell } from "@/components/schools/SchoolAuthShell";
@@ -25,7 +27,7 @@ function SchoolSignupInner() {
     firstName: "",
     lastName: "",
     email: "",
-    phone: "",
+    phone: "+91 ",
     password: "",
     referralCode: refCode,
     legalAccepted: false,
@@ -41,8 +43,15 @@ function SchoolSignupInner() {
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setError("");
+
+    const emailLower = formData.email.trim().toLowerCase();
+    if (!emailLower.endsWith("@gmail.com")) {
+      setError("Student email must be a valid @gmail.com address.");
+      return;
+    }
+
+    setLoading(true);
 
     try {
       const res = await fetch("/api/auth/signup", {
@@ -138,9 +147,11 @@ function SchoolSignupInner() {
                   type="email"
                   name="email"
                   required
+                  pattern="^[a-zA-Z0-9._%+-]+@gmail\.com$"
+                  title="Please enter a valid @gmail.com email address"
                   value={formData.email}
                   onChange={handleChange}
-                  placeholder="student@example.com"
+                  placeholder="student@gmail.com"
                   className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#0A1712] text-sm text-[#253B35] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#145C43]"
                 />
               </div>
@@ -150,18 +161,12 @@ function SchoolSignupInner() {
               <label className="block text-xs font-bold text-[#253B35] dark:text-[#E2ECE7] mb-1.5">
                 Phone / Parent Phone *
               </label>
-              <div className="relative">
-                <Phone className="w-4 h-4 text-[#7D918B] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="tel"
-                  name="phone"
-                  required
-                  value={formData.phone}
-                  onChange={handleChange}
-                  placeholder="+91 98XXXXXXXX"
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#0A1712] text-sm text-[#253B35] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#145C43]"
-                />
-              </div>
+              <PhoneInput
+                value={formData.phone}
+                onChange={(val) => setFormData((prev) => ({ ...prev, phone: val }))}
+                selectClassName="py-2.5 px-2.5 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#0A1712] text-xs sm:text-sm text-[#253B35] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#145C43] shrink-0"
+                inputClassName="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#0A1712] text-sm text-[#253B35] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#145C43]"
+              />
             </div>
           </div>
 

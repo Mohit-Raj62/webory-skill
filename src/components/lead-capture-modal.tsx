@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { formatPhoneWithStdCode } from "@/lib/phone";
+import { PhoneInput } from "@/components/ui/phone-input";
 import {
   Dialog,
   DialogContent,
@@ -27,7 +29,7 @@ export function LeadCaptureModal({ courseId, courseName }: LeadCaptureModalProps
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
-    phone: "",
+    phone: "+91 ",
   });
   const pathname = usePathname();
 
@@ -119,14 +121,12 @@ export function LeadCaptureModal({ courseId, courseName }: LeadCaptureModalProps
             </div>
             <div className="grid gap-2">
               <Label htmlFor="phone">Phone Number</Label>
-              <Input
+              <PhoneInput
                 id="phone"
-                name="phone"
                 value={formData.phone}
-                onChange={handleChange}
-                placeholder="Enter mobile number"
-                type="tel"
-                required
+                onChange={(val) => setFormData((prev) => ({ ...prev, phone: val }))}
+                selectClassName="h-10 rounded-md border border-input bg-background px-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-ring shrink-0"
+                inputClassName="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
             </div>
           </div>

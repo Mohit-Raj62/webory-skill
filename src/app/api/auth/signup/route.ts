@@ -13,9 +13,17 @@ export async function POST(req: Request) {
     const { firstName, lastName, email, password, phone, referralCode, termsAccepted, privacyAccepted, marketingAccepted } =
       await req.json();
 
-    if (!firstName || !lastName || !email || !password || !termsAccepted || !privacyAccepted || !marketingAccepted) {
+    if (!firstName || !lastName || !email || !password || !phone || !termsAccepted || !privacyAccepted || !marketingAccepted) {
       return NextResponse.json(
         { error: "Missing required fields or mandatory consent not provided" },
+        { status: 400 },
+      );
+    }
+
+    const phoneRegex = /^\+[1-9]\d{0,3}[\s-]?\d{10}$/;
+    if (!phoneRegex.test(String(phone).trim())) {
+      return NextResponse.json(
+        { error: "Phone number must include country/STD code followed by 10 digits (e.g. +91 9876543210)" },
         { status: 400 },
       );
     }

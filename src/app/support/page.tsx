@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { formatPhoneWithStdCode } from "@/lib/phone";
+import { PhoneInput } from "@/components/ui/phone-input";
 import { Navbar } from "@/components/ui/navbar";
 import { Footer } from "@/components/ui/footer";
 import Link from "next/link";
@@ -181,7 +183,7 @@ export default function SupportPage() {
     const [formData, setFormData] = useState({
         name: "",
         email: "",
-        phone: "",
+        phone: "+91 ",
         category: "certificate",
         subject: "",
         message: ""
@@ -217,7 +219,7 @@ export default function SupportPage() {
             setFormData({
                 name: "",
                 email: "",
-                phone: "",
+                phone: "+91 ",
                 category: selectedCategory,
                 subject: "",
                 message: ""
@@ -751,13 +753,12 @@ export default function SupportPage() {
 
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                                         <div className="space-y-1 sm:space-y-1.5">
-                                            <label className="text-xs font-semibold text-slate-300">WhatsApp / Phone Number</label>
-                                            <input
-                                                type="tel"
-                                                placeholder="10-digit mobile number"
+                                            <label className="text-xs font-semibold text-slate-300">WhatsApp / Phone Number *</label>
+                                            <PhoneInput
                                                 value={formData.phone}
-                                                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                                                className="w-full bg-[#070b13] border border-slate-800 rounded-xl px-3 py-2 sm:px-3.5 sm:py-2.5 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-blue-500/50 font-mono"
+                                                onChange={(val) => setFormData({ ...formData, phone: val })}
+                                                selectClassName="bg-[#070b13] border border-slate-800 rounded-xl px-2.5 py-2 sm:py-2.5 text-xs text-white focus:outline-none focus:border-blue-500/50 font-mono shrink-0"
+                                                inputClassName="w-full bg-[#070b13] border border-slate-800 rounded-xl px-3 py-2 sm:px-3.5 sm:py-2.5 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-blue-500/50 font-mono"
                                             />
                                         </div>
                                         <div className="space-y-1 sm:space-y-1.5">

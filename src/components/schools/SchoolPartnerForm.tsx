@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { formatPhoneWithStdCode } from "@/lib/phone";
+import { PhoneInput } from "@/components/ui/phone-input";
 import { Send, CheckCircle2, School, GraduationCap, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -10,7 +12,7 @@ export function SchoolPartnerForm() {
   const [role, setRole] = useState<InquiryRole>("school");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
+  const [phone, setPhone] = useState("+91 ");
   const [schoolOrClass, setSchoolOrClass] = useState("");
   const [city, setCity] = useState("");
   const [notes, setNotes] = useState("");
@@ -147,6 +149,8 @@ export function SchoolPartnerForm() {
           <input
             type="email"
             required
+            pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.(in|com)$"
+            title="Please enter a valid school email ending with .in or .com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="office@school.edu.in"
@@ -155,14 +159,13 @@ export function SchoolPartnerForm() {
         </div>
         <div>
           <label className="block text-xs font-bold text-[#253B35] dark:text-[#E2ECE7] mb-1.5">
-            Phone / WhatsApp
+            Phone / WhatsApp *
           </label>
-          <input
-            type="tel"
+          <PhoneInput
             value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="+91 98XXXXXXXX"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#0A1712] text-base sm:text-sm text-[#253B35] dark:text-white placeholder:text-[#7D918B] focus:outline-none focus:ring-2 focus:ring-[#145C43]"
+            onChange={setPhone}
+            selectClassName="py-2.5 px-2.5 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#0A1712] text-xs sm:text-sm text-[#253B35] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#145C43] shrink-0"
+            inputClassName="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE5E0] dark:border-[#1E3B31] bg-[#F3F6F4] dark:bg-[#0A1712] text-base sm:text-sm text-[#253B35] dark:text-white placeholder:text-[#7D918B] focus:outline-none focus:ring-2 focus:ring-[#145C43]"
           />
         </div>
         <div>

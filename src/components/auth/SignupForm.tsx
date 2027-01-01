@@ -2,6 +2,8 @@
 
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { formatPhoneWithStdCode } from "@/lib/phone";
+import { PhoneInput } from "@/components/ui/phone-input";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, Lock, Mail, User, Loader2, Phone, Hash, ArrowRight } from "lucide-react";
@@ -16,7 +18,7 @@ export function SignupForm() {
         firstName: "",
         lastName: "",
         email: "",
-        phone: "",
+        phone: "+91 ",
         password: "",
         confirmPassword: "",
         referralCode: refCode,
@@ -147,22 +149,10 @@ export function SignupForm() {
 
                     <div className="space-y-1.5">
                         <label className="text-xs font-medium text-zinc-300 block">Phone Number</label>
-                        <div className={`relative transition-all duration-200 rounded-xl bg-[#06080c] border ${focusedField === 'phone' ? 'border-blue-500/70 ring-2 ring-blue-500/15' : 'border-white/10 hover:border-white/20'}`}>
-                            <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500">
-                                <Phone size={16} />
-                            </div>
-                            <input
-                                type="tel"
-                                name="phone"
-                                required
-                                value={formData.phone}
-                                onFocus={() => setFocusedField('phone')}
-                                onBlur={() => setFocusedField(null)}
-                                onChange={handleChange}
-                                className="w-full h-12 sm:h-11 bg-transparent border-none pl-10 pr-3.5 text-white placeholder-zinc-600 focus:outline-none focus:ring-0 text-base sm:text-sm"
-                                placeholder="+91 98765 43210"
-                            />
-                        </div>
+                        <PhoneInput
+                            value={formData.phone}
+                            onChange={(val) => setFormData((prev) => ({ ...prev, phone: val }))}
+                        />
                     </div>
                 </div>
 
